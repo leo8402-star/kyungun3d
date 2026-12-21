@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>대구경운초등학교 3D 메타버스 | 꿈과 사랑과 창의가 있는 학교</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -154,6 +154,124 @@
     #hud-bell-banner {
       animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
+
+    /* =====================================================================
+       V14: FULL MOBILE RESPONSIVE OPTIMIZATION (360px ~ 639px)
+       Desktop layout (>=640px) remains untouched!
+       ===================================================================== */
+    html, body {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+      overscroll-behavior: none;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @media (max-width: 639px) {
+      /* Prevent iOS zoom on input focus & keep flex inputs shrinkable */
+      input[type="text"], input[type="number"], textarea, select {
+        font-size: 16px !important;
+        min-width: 0;
+      }
+
+      /* 1. Title Screen: safe area padding, compact card, crisp wrapping */
+      #title-screen {
+        padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)) 12px !important;
+      }
+      #title-screen > div {
+        padding: 16px !important;
+        max-height: 94dvh !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        width: 100% !important;
+      }
+
+      /* 2. In-Game Top HUD: compact spacing & zero horizontal overflow */
+      #hud-container .pointer-events-auto button,
+      #hud-container .pointer-events-auto .btn-voxel {
+        touch-action: manipulation;
+      }
+      #hud-container > div:first-child {
+        padding-top: max(8px, env(safe-area-inset-top)) !important;
+        padding-left: 8px !important;
+        padding-right: 8px !important;
+        gap: 6px !important;
+      }
+
+      /* Dynamic banners centered within 94vw */
+      #gym-scoreboard, #ox-banner, #fever-banner {
+        max-width: 94vw !important;
+      }
+      #toast-box {
+        top: max(70px, calc(env(safe-area-inset-top) + 64px)) !important;
+        max-width: 90vw !important;
+        width: max-content !important;
+        text-align: center !important;
+        font-size: 12px !important;
+        padding: 8px 14px !important;
+        line-height: 1.35 !important;
+      }
+
+      /* 3. Bottom Mobile Controls: no overlap between joystick, action buttons, prompt & shot gauge */
+      #joystick-zone {
+        width: 104px !important;
+        height: 104px !important;
+        left: 12px !important;
+        bottom: max(16px, env(safe-area-inset-bottom)) !important;
+      }
+      #interact-prompt {
+        bottom: calc(134px + env(safe-area-inset-bottom)) !important;
+        max-width: 90vw !important;
+      }
+      #btn-interact-prompt {
+        font-size: 13px !important;
+        padding: 8px 14px !important;
+        white-space: nowrap !important;
+      }
+      #hud-shot-gauge {
+        width: 90vw !important;
+        max-width: 340px !important;
+        bottom: calc(138px + env(safe-area-inset-bottom)) !important;
+        padding: 10px 12px !important;
+      }
+
+      #btn-gym-shoot, #btn-gym-steal {
+        min-height: 36px !important;
+        padding: 6px 12px !important;
+        font-size: 13px !important;
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
+      }
+      #hud-shot-gauge {
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+        bottom: calc(170px + env(safe-area-inset-bottom)) !important;
+        z-index: 45 !important;
+      }
+      #interact-prompt {
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+        bottom: calc(170px + env(safe-area-inset-bottom)) !important;
+      }
+      /* 4. All Modals: fit cleanly inside mobile viewport even with soft keyboard */
+      .modal-backdrop {
+        padding: 12px !important;
+      }
+      .modal-backdrop > div {
+        width: 100% !important;
+        max-width: min(94vw, 28rem) !important;
+        max-height: 88dvh !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        padding: 16px !important;
+      }
+      .modal-backdrop input[type="text"] {
+        min-width: 0 !important;
+      }
+      .modal-backdrop button {
+        touch-action: manipulation;
+      }
+    }
   </style>
 </head>
 <body>
@@ -171,7 +289,7 @@
 
   <!-- ==================== 1. TITLE SCREEN (LIVE 3D BLUR + COMPACT CARD) ==================== -->
   <div id="title-screen" class="fixed inset-0 z-40 flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl max-w-md w-full p-6 border-4 border-amber-400 my-auto">
+    <div class="bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl max-w-md w-full p-5 sm:p-6 border-4 border-amber-400 my-auto overflow-hidden">
 
       <!-- Header: School Emblem & Slogan -->
       <div class="flex flex-col items-center text-center pb-4 mb-4 border-b border-slate-200">
@@ -189,22 +307,22 @@
       </div>
 
       <!-- Room Number Entry Bar (Same Room Number = Multiplayer Together) -->
-      <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 mb-4">
-        <div class="flex items-center justify-between mb-1.5">
-          <label for="title-room-input" class="text-xs font-bold text-sky-900">🚪 동시접속 방 번호 (같은 번호 입력)</label>
-          <div class="flex items-center gap-1.5">
-            <span id="title-live-count" class="text-[11px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">
+      <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 mb-4 overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
+          <label for="title-room-input" class="text-xs font-bold text-sky-900 leading-tight">🚪 동시접속 방 번호</label>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span id="title-live-count" class="whitespace-nowrap shrink-0 text-[11px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">
               0 / 30명
             </span>
-            <button id="btn-title-roster-open" type="button" class="text-[11px] font-bold bg-white hover:bg-sky-100 text-sky-700 px-2 py-0.5 rounded-full border border-sky-300">
+            <button id="btn-title-roster-open" type="button" class="whitespace-nowrap shrink-0 text-[11px] font-bold bg-white hover:bg-sky-100 text-sky-700 px-2 py-0.5 rounded-full border border-sky-300">
               👥 접속자
             </button>
           </div>
         </div>
-        <div class="flex gap-2">
+        <div class="flex items-stretch gap-2 w-full">
           <input id="title-room-input" type="text" maxlength="12" placeholder="예: 101, 3-2" value="101"
-            class="flex-1 px-3 py-2 rounded-xl border-2 border-sky-300 bg-white font-game text-base text-slate-800 uppercase focus:outline-none focus:border-sky-500" />
-          <button id="btn-title-room-apply" type="button" class="btn-voxel bg-sky-500 hover:bg-sky-400 text-white px-4 py-2 rounded-xl font-game text-sm">
+            class="flex-1 min-w-0 w-full h-11 px-3 py-2 rounded-xl border-2 border-sky-300 bg-white font-game text-base text-slate-800 uppercase focus:outline-none focus:border-sky-500" />
+          <button id="btn-title-room-apply" type="button" class="btn-voxel bg-sky-500 hover:bg-sky-400 text-white whitespace-nowrap shrink-0 h-11 px-4 rounded-xl font-game text-sm flex items-center justify-center">
             방 확인
           </button>
         </div>
@@ -321,9 +439,6 @@
         <div class="flex flex-wrap justify-end items-center gap-1.5 pointer-events-auto">
           <button id="btn-ox-start" type="button" class="hidden btn-voxel bg-rose-500 hover:bg-rose-400 text-white px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-2xl font-game text-xs sm:text-sm border-2 border-rose-600 shrink-0">
             ⭕❌ OX 퀴즈
-          </button>
-          <button id="btn-photo-snap" type="button" title="경운 스냅샷 찰칵" class="btn-voxel bg-white/95 hover:bg-pink-50 text-slate-800 px-2.5 py-1.5 sm:py-2 rounded-2xl font-game text-xs sm:text-sm border-2 border-pink-300 shrink-0">
-            📷
           </button>
           <button id="btn-open-gm" type="button" class="hidden btn-voxel bg-rose-600 hover:bg-rose-500 text-white px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-2xl font-game text-xs sm:text-sm border-2 border-amber-300 shrink-0">
             🛡️ GM
@@ -484,21 +599,21 @@
       </div>
       <form id="chat-form" class="flex gap-1.5">
         <input id="chat-input" type="text" maxlength="50" placeholder="채팅 입력 (Enter)..."
-          class="flex-1 px-3 py-2 rounded-xl bg-white/90 text-slate-800 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-sky-400" />
-        <button type="submit" class="btn-voxel bg-sky-500 hover:bg-sky-400 text-white px-3 py-2 rounded-xl text-xs font-bold">전송</button>
+          class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white/90 text-slate-800 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-sky-400" />
+        <button type="submit" class="btn-voxel whitespace-nowrap shrink-0 bg-sky-500 hover:bg-sky-400 text-white px-3 py-2 rounded-xl text-xs font-bold">전송</button>
       </form>
     </div>
 
-    <!-- Mobile Compact Emote Toggle & Mini Bar -->
-    <div class="sm:hidden fixed top-28 right-2 z-30 flex flex-col items-end gap-1 pointer-events-auto">
-      <button type="button" id="btn-mobile-emotes" title="동작" class="btn-voxel bg-amber-300/95 hover:bg-amber-200 px-2.5 py-1 rounded-full text-[11px] font-game text-amber-950 border border-amber-400 shadow">🎭 동작</button>
-      <div id="mobile-emote-bar" class="hidden grid grid-cols-3 gap-1 bg-slate-900/80 backdrop-blur p-1 rounded-xl border border-white/20 shadow-lg">
-        <button type="button" data-emote="wave" title="손인사" class="btn-voxel px-2 py-1 rounded-lg bg-white/90 text-[11px] font-bold text-slate-800">1👋</button>
-        <button type="button" data-emote="cheer" title="만세!" class="btn-voxel px-2 py-1 rounded-lg bg-white/90 text-[11px] font-bold text-slate-800">2🙌</button>
-        <button type="button" data-emote="bow" title="인사" class="btn-voxel px-2 py-1 rounded-lg bg-white/90 text-[11px] font-bold text-slate-800">3🙇</button>
-        <button type="button" data-emote="spin" title="빙글빙글" class="btn-voxel px-2 py-1 rounded-lg bg-white/90 text-[11px] font-bold text-slate-800">4🌀</button>
-        <button type="button" data-emote="dance" title="댄스" class="btn-voxel px-2 py-1 rounded-lg bg-white/90 text-[11px] font-bold text-slate-800">5💃</button>
-        <button type="button" data-emote="sit" title="앉기" class="btn-voxel px-2 py-1 rounded-lg bg-white/90 text-[11px] font-bold text-slate-800">6🪑</button>
+    <!-- Mobile Always-Visible 1-Row Emote Bar (1~6) -->
+    <div class="sm:hidden fixed left-3 bottom-[126px] z-30 flex items-center gap-1 pointer-events-auto" style="bottom: calc(126px + env(safe-area-inset-bottom)); max-width: calc(100vw - 24px);">
+      <button type="button" id="btn-mobile-emotes" title="동작 접기/펼치기" class="btn-voxel bg-amber-300/95 hover:bg-amber-200 px-1.5 h-8 rounded-xl text-[11px] font-game text-amber-950 border border-amber-400 shadow shrink-0">🎭</button>
+      <div id="mobile-emote-bar" class="flex items-center gap-1 bg-slate-900/75 backdrop-blur px-1.5 py-1 rounded-xl border border-white/20 shadow-lg">
+        <button type="button" data-emote="wave" title="손인사 (1)" class="btn-voxel px-1.5 h-7 rounded-lg bg-white/90 text-[11px] font-bold text-slate-800 whitespace-nowrap shrink-0">1👋</button>
+        <button type="button" data-emote="cheer" title="만세! (2)" class="btn-voxel px-1.5 h-7 rounded-lg bg-white/90 text-[11px] font-bold text-slate-800 whitespace-nowrap shrink-0">2🙌</button>
+        <button type="button" data-emote="bow" title="인사 (3)" class="btn-voxel px-1.5 h-7 rounded-lg bg-white/90 text-[11px] font-bold text-slate-800 whitespace-nowrap shrink-0">3🙇</button>
+        <button type="button" data-emote="spin" title="빙글 (4)" class="btn-voxel px-1.5 h-7 rounded-lg bg-white/90 text-[11px] font-bold text-slate-800 whitespace-nowrap shrink-0">4🌀</button>
+        <button type="button" data-emote="dance" title="댄스 (5)" class="btn-voxel px-1.5 h-7 rounded-lg bg-white/90 text-[11px] font-bold text-slate-800 whitespace-nowrap shrink-0">5💃</button>
+        <button type="button" data-emote="sit" title="앉기 (6)" class="btn-voxel px-1.5 h-7 rounded-lg bg-white/90 text-[11px] font-bold text-slate-800 whitespace-nowrap shrink-0">6🪑</button>
       </div>
     </div>
 
@@ -591,8 +706,8 @@
       <!-- Manual Room Number Change -->
       <div class="flex gap-1.5 mb-3">
         <input id="input-room-code" type="text" maxlength="12" placeholder="방 번호 (예: 101, 3-2)"
-          class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold uppercase bg-slate-50 focus:outline-none focus:border-sky-500" />
-        <button id="btn-change-room" type="button" class="btn-voxel bg-amber-400 text-amber-950 px-3 py-2 rounded-xl text-xs font-bold">
+          class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold uppercase bg-slate-50 focus:outline-none focus:border-sky-500" />
+        <button id="btn-change-room" type="button" class="btn-voxel whitespace-nowrap shrink-0 bg-amber-400 text-amber-950 px-3 py-2 rounded-xl text-xs font-bold">
           방 변경
         </button>
       </div>
@@ -817,9 +932,6 @@
     </div>
   </div>
 
-  <!-- Camera Snapshot Flash Overlay -->
-  <div id="photo-flash-overlay" class="fixed inset-0 bg-white pointer-events-none opacity-0 transition-opacity duration-300 z-[999]"></div>
-
   <!-- Reusable Mini Event Modal (Wish / Traffic / Clean / TV / Shoot / Fortune / Lunch / Bingo) -->
   <div id="modal-mini-event" class="modal-backdrop" onclick="if(event.target === this) closeModal('modal-mini-event')">
     <div class="bg-white rounded-3xl max-w-md w-full p-5 text-center shadow-2xl border-4 border-emerald-400 relative">
@@ -873,8 +985,8 @@
       <div id="gb-list" class="bg-slate-50 rounded-2xl p-3 h-48 overflow-y-auto space-y-2 mb-3 border border-slate-200 text-xs"></div>
       <form id="gb-form" class="flex gap-2 mb-3">
         <input id="gb-input" type="text" maxlength="60" placeholder="내용을 입력하세요..."
-          class="flex-1 px-3 py-2 rounded-xl border-2 border-slate-200 text-xs font-semibold focus:outline-none focus:border-teal-500" />
-        <button type="submit" class="btn-voxel bg-teal-500 text-white px-4 py-2 rounded-xl font-game text-sm">등록</button>
+          class="flex-1 min-w-0 px-3 py-2 rounded-xl border-2 border-slate-200 text-xs font-semibold focus:outline-none focus:border-teal-500" />
+        <button type="submit" class="btn-voxel whitespace-nowrap shrink-0 bg-teal-500 text-white px-4 py-2 rounded-xl font-game text-sm">등록</button>
       </form>
       <button type="button" onclick="closeModal('modal-guestbook')" class="btn-voxel w-full py-2 rounded-xl bg-slate-200 text-slate-700 font-game text-base">닫기</button>
     </div>
@@ -891,8 +1003,8 @@
       <div id="mobile-chat-log" class="bg-slate-100 rounded-xl p-2.5 h-44 overflow-y-auto space-y-1 mb-2 text-xs text-slate-700"></div>
       <form id="mobile-chat-form" class="flex gap-2 mb-2">
         <input id="mobile-chat-input" type="text" maxlength="50" placeholder="메시지 입력..."
-          class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-        <button type="submit" class="btn-voxel bg-sky-500 text-white px-4 py-2 rounded-xl text-xs font-bold">전송</button>
+          class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+        <button type="submit" class="btn-voxel whitespace-nowrap shrink-0 bg-sky-500 text-white px-4 py-2 rounded-xl text-xs font-bold">전송</button>
       </form>
       <button type="button" onclick="closeModal('modal-mobile-chat')" class="btn-voxel w-full py-2 rounded-xl bg-slate-200 text-slate-700 font-game text-sm">닫기</button>
     </div>
@@ -5710,20 +5822,6 @@
       }
     }, 120000);
 
-    function takePhotoSnapshot() {
-      const flash = document.getElementById('photo-flash-overlay');
-      if (flash) {
-        flash.style.opacity = '0.88';
-        setTimeout(() => { flash.style.opacity = '0'; }, 120);
-      }
-      playSFX('pickup');
-      spawnConfetti(playerPos, 16);
-      unlockTitle('photographer');
-      showBubble(myLabelEl, '찰칵! 김치~ 📸');
-      showToast('📸 오늘의 경운 스냅샷을 남겼어요!');
-    }
-
-
     // =========================================================================
     // V7: REAL 3D PARABOLIC BASKETBALL SHOT + 6 CLASSROOM/LIBRARY MINIGAMES
     // =========================================================================
@@ -8358,7 +8456,6 @@
     document.getElementById('btn-gm-bell').addEventListener('click', () => { closeModal('modal-gm'); handleGMAction({ action: 'bell' }, true); });
     document.getElementById('btn-gm-tag').addEventListener('click', () => { closeModal('modal-gm'); handleGMAction({ action: 'tag_toggle' }, true); });
     document.getElementById('btn-gm-fever').addEventListener('click', () => { closeModal('modal-gm'); triggerFeverEvent('double_star', 30, true); });
-    document.getElementById('btn-photo-snap').addEventListener('click', takePhotoSnapshot);
     document.getElementById('btn-gym-shoot').addEventListener('click', shootGymBasketball);
     document.getElementById('btn-gym-steal').addEventListener('click', tryStealGymBall);
     document.getElementById('btn-toggle-emotes').addEventListener('click', (e) => {
@@ -8378,9 +8475,7 @@
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         playEmote(btn.dataset.emote, true);
-        if (mobileEmoteBar && !mobileEmoteBar.classList.contains('hidden')) {
-          mobileEmoteBar.classList.add('hidden');
-        }
+        // Keep compact mobile 1-row emote bar accessible after tap
       });
     });
     document.getElementById('btn-shot-fire').addEventListener('click', launchTimedShot);
