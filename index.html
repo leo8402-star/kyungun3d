@@ -521,6 +521,45 @@
   <!-- ==================== 3. MODALS (ALL HIDDEN BY DEFAULT VIA .modal-backdrop) ==================== -->
 
   <!-- Toast Message -->
+
+  <!-- V11: 본관 교실·특별실 선택 허브 모달 -->
+  <div id="modal-room-select" class="modal-backdrop">
+    <div class="bg-white rounded-3xl p-5 sm:p-6 max-w-md w-[92%] shadow-2xl border-4 border-sky-400 text-center">
+      <div class="text-4xl mb-1">🏫</div>
+      <h2 class="font-game text-2xl text-slate-800 mb-1">본관 교실 · 특별실 이동</h2>
+      <p class="text-xs sm:text-sm text-slate-500 font-semibold mb-4">들어가고 싶은 교실을 선택하세요!</p>
+      <div class="grid grid-cols-2 gap-2.5 mb-4">
+        <button type="button" data-goto-zone="classroom" class="btn-voxel py-3.5 px-2 rounded-2xl bg-blue-50 hover:bg-blue-100 border-2 border-blue-300 text-blue-900 font-game text-base">
+          <div class="text-2xl mb-0.5">📝</div>대표 교실
+        </button>
+        <button type="button" data-goto-zone="science" class="btn-voxel py-3.5 px-2 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-300 text-emerald-900 font-game text-base">
+          <div class="text-2xl mb-0.5">🔬</div>과학실
+        </button>
+        <button type="button" data-goto-zone="english" class="btn-voxel py-3.5 px-2 rounded-2xl bg-indigo-50 hover:bg-indigo-100 border-2 border-indigo-300 text-indigo-900 font-game text-base">
+          <div class="text-2xl mb-0.5">🔤</div>영어실
+        </button>
+        <button type="button" data-goto-zone="music" class="btn-voxel py-3.5 px-2 rounded-2xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-300 text-amber-900 font-game text-base">
+          <div class="text-2xl mb-0.5">🎵</div>음악실
+        </button>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" data-goto-zone="outdoor" class="btn-voxel flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">🏃 운동장으로</button>
+        <button type="button" id="btn-close-room-select" class="btn-voxel flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- V11: 과학실 / 영어실 / 음악실 통합 이벤트 모달 -->
+  <div id="modal-v11-event" class="modal-backdrop">
+    <div class="bg-white rounded-3xl p-5 sm:p-6 max-w-lg w-[94%] shadow-2xl border-4 border-emerald-400 text-center max-h-[90vh] overflow-y-auto">
+      <div id="v11-ev-icon" class="text-4xl mb-1">🔬</div>
+      <h2 id="v11-ev-title" class="font-game text-2xl text-slate-800 mb-1">특별실 이벤트</h2>
+      <p id="v11-ev-desc" class="text-xs sm:text-sm text-slate-500 font-semibold mb-3"></p>
+      <div id="v11-ev-body" class="space-y-3"></div>
+      <button type="button" id="btn-close-v11-event" class="btn-voxel mt-4 w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm">닫기</button>
+    </div>
+  </div>
+
   <div id="toast-box" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[60] bg-slate-800 text-white px-5 py-2.5 rounded-full shadow-xl font-bold text-sm border-2 border-amber-400"></div>
 
   <!-- Room Number & Connected Roster Popup Modal -->
@@ -900,7 +939,10 @@
       { id: 'eco_keeper', name: '환경 지킴이', cond: '운동장 쓰레기 3개 줍기' },
       { id: 'photographer', name: '찰칵 포토그래퍼', cond: '경운 스냅샷 찍기' },
       { id: 'memory_master', name: '기억력 천재', cond: '교실 4x3 기억력 카드 클리어' },
-      { id: 'word_master', name: '말솜씨 달인', cond: '도서관 끝말잇기 5연속 성공' }
+      { id: 'word_master', name: '말솜씨 달인', cond: '도서관 끝말잇기 5연속 성공' },
+      { id: 'little_scientist', name: '꼬마 과학자', cond: '태양계 행성 순서 챌린지 성공' },
+      { id: 'english_master', name: '영어 마스터', cond: '영어 발음 듣기·맞추기 클리어' },
+      { id: 'kyungwoon_musician', name: '경운 음악가', cond: '그랜드 피아노 멜로디 따라 치기 완주' }
     ];
 
 
@@ -1914,12 +1956,15 @@
       outdoor: new THREE.Group(),
       classroom: new THREE.Group(),
       gym: new THREE.Group(),
-      library: new THREE.Group()
+      library: new THREE.Group(),
+      science: new THREE.Group(),
+      english: new THREE.Group(),
+      music: new THREE.Group()
     };
     Object.values(zoneGroups).forEach(g => scene.add(g));
 
-    const zoneInteractables = { outdoor: [], classroom: [], gym: [], library: [] };
-    const zoneColliders = { outdoor: [], classroom: [], gym: [], library: [] };
+    const zoneInteractables = { outdoor: [], classroom: [], gym: [], library: [], science: [], english: [], music: [] };
+    const zoneColliders = { outdoor: [], classroom: [], gym: [], library: [], science: [], english: [], music: [] };
     const animatedObjects = [];
     const driftingClouds = [];
     const wavingFlags = [];
@@ -4149,7 +4194,7 @@
       });
 
       // ---------------- 3 INDOOR ENTRY PORTALS ----------------
-      const pClass = createPortal(0, -26.5, 0x3B82F6, '📝 교실 들어가기', 'classroom');
+      const pClass = createPortal(0, -26.5, 0x3B82F6, '🏫 본관 교실·특별실', 'room_select');
       const pGym = createPortal(-30.5, -4, 0xEF4444, '⚽ 체육관 들어가기', 'gym');
       const pLib = createPortal(-30.5, 21, 0xF59E0B, '📚 도서관 들어가기', 'library');
       g.add(pClass.group, pGym.group, pLib.group);
@@ -4325,6 +4370,9 @@
         radius: 3.0
       });
       const exitP = createPortal(-13.2, -10.2, 0x10B981, '🏃 운동장으로 나가기', 'outdoor');
+      const roomHubP = createPortal(12.2, -10.2, 0x6366F1, '🚪 다른 실 이동', 'room_select');
+      g.add(roomHubP.group);
+      zoneInteractables.classroom.push(roomHubP);
       g.add(exitP.group);
       zoneInteractables.classroom.push(exitP);
     }
@@ -4726,7 +4774,266 @@
     buildGymZone();
     buildLibraryZone();
 
+    // =========================================================================
+    // V11: BUILD ZONE 5 (SCIENCE LAB), ZONE 6 (ENGLISH ROOM), ZONE 7 (MUSIC ROOM)
+    // =========================================================================
+    function makeTextTexture(title, sub, bgColor = '#0F766E', textColor = '#FFFFFF', w = 512, h = 160) {
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = bgColor;
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(6, 6, w - 12, h - 12);
+      ctx.fillStyle = textColor;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = `bold ${Math.round(h * 0.28)}px sans-serif`;
+      ctx.fillText(title, w / 2, h * 0.38);
+      ctx.font = `600 ${Math.round(h * 0.14)}px sans-serif`;
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      ctx.fillText(sub, w / 2, h * 0.72);
+      return new THREE.CanvasTexture(c);
+    }
+
+    function buildSpecialRoomShell(zone, floorColor, wallColor, trimColor, boardTitle, boardSub, boardBg, boardFg) {
+      const g = zoneGroups[zone];
+      const W = 34, D = 26, H = 9;
+      // Floor
+      makeBox(W, 0.4, D, floorColor, 0, -0.2, 0, g, false);
+      // North, West, East solid walls
+      makeBox(W, H, 0.6, wallColor, 0, H / 2, -D / 2, g, false);
+      makeBox(0.6, H, D, wallColor, -W / 2, H / 2, 0, g, false);
+      makeBox(0.6, H, D, wallColor, W / 2, H / 2, 0, g, false);
+      // South transparent cutaway glass rail
+      const rail = new THREE.Mesh(
+        new THREE.BoxGeometry(W, 1.3, 0.25),
+        new THREE.MeshLambertMaterial({ color: trimColor, transparent: true, opacity: 0.28 })
+      );
+      rail.position.set(0, 0.65, D / 2);
+      g.add(rail);
+      // Trim moldings
+      makeBox(W, 0.5, 0.8, trimColor, 0, 0.25, -D / 2 + 0.1, g, false);
+      makeBox(0.8, 0.5, D, trimColor, -W / 2 + 0.1, 0.25, 0, g, false);
+      makeBox(0.8, 0.5, D, trimColor, W / 2 - 0.1, 0.25, 0, g, false);
+      // Front chalkboard / poster
+      makeBox(15, 4.4, 0.3, 0x78350F, 0, 4.8, -D / 2 + 0.45, g, false);
+      const tex = makeTextTexture(boardTitle, boardSub, boardBg, boardFg, 512, 160);
+      const board = new THREE.Mesh(
+        new THREE.PlaneGeometry(14.2, 3.8),
+        new THREE.MeshBasicMaterial({ map: tex })
+      );
+      board.position.set(0, 4.8, -D / 2 + 0.65);
+      g.add(board);
+      // Wall colliders
+      zoneColliders[zone].push(
+        { minX: -W / 2 - 1, maxX: W / 2 + 1, minZ: -D / 2 - 1, maxZ: -D / 2 + 0.8 },
+        { minX: -W / 2 - 1, maxX: W / 2 + 1, minZ: D / 2 - 0.6, maxZ: D / 2 + 1 },
+        { minX: -W / 2 - 1, maxX: -W / 2 + 0.8, minZ: -D / 2 - 1, maxZ: D / 2 + 1 },
+        { minX: W / 2 - 0.8, maxX: W / 2 + 1, minZ: -D / 2 - 1, maxZ: D / 2 + 1 }
+      );
+      // Exit + Room Hub portals
+      const exitP = createPortal(-10.5, 10.2, 0x10B981, '🏃 운동장으로 나가기', 'outdoor');
+      const hubP = createPortal(10.5, 10.2, 0x6366F1, '🚪 다른 실 이동', 'room_select');
+      g.add(exitP.group);
+      g.add(hubP.group);
+      zoneInteractables[zone].push(exitP, hubP);
+      return g;
+    }
+
+    function createV11Station(zone, x, z, colorHex, label, v11Kind) {
+      const g = zoneGroups[zone];
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(0.95, 1.35, 24),
+        new THREE.MeshBasicMaterial({ color: colorHex, side: THREE.DoubleSide })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(x, 0.06, z);
+      g.add(ring);
+      animatedObjects.push({ mesh: ring, type: 'portal', baseY: 0.06, phase: x * 0.4 + z * 0.3 });
+      zoneInteractables[zone].push({
+        type: 'v11_event',
+        v11Kind,
+        label,
+        pos: new THREE.Vector3(x, 0, z),
+        radius: 2.8
+      });
+    }
+
+    function buildScienceZone() {
+      const g = buildSpecialRoomShell(
+        'science', 0xE2F3F0, 0xF1F5F9, 0x0D9488,
+        '🔬 경운 과학실험실', '호기심으로 탐구하는 즐거운 과학 시간', '#0F766E', '#FEF9C3'
+      );
+      // Lab tile checkerboard strips
+      for (let i = -3; i <= 3; i++) {
+        makeBox(0.18, 0.04, 24, 0xCBD5E1, i * 4.5, 0.02, 0, g, false);
+      }
+      // 3 Lab benches with voxel flasks, beakers & microscope
+      const benchZ = [-6.5, -0.5, 5.2];
+      benchZ.forEach((bz, bi) => {
+        [-7.5, 7.5].forEach((bx, side) => {
+          makeBox(6.8, 1.25, 2.2, 0x334155, bx, 0.65, bz, g, true);
+          makeBox(7.0, 0.16, 2.4, 0xE2E8F0, bx, 1.32, bz, g, false);
+          zoneColliders.science.push({ minX: bx - 3.6, maxX: bx + 3.6, minZ: bz - 1.3, maxZ: bz + 1.3 });
+          // Colorful voxel flasks/beakers
+          const colors = [0x38BDF8, 0xF43F5E, 0xFACC15, 0x4ADE80];
+          makeBox(0.45, 0.85, 0.45, colors[(bi + side) % 4], bx - 1.8, 1.82, bz, g, false);
+          makeBox(0.4, 0.65, 0.4, colors[(bi + side + 1) % 4], bx - 0.9, 1.72, bz + 0.25, g, false);
+          // Microscope prop
+          makeBox(0.45, 0.18, 0.65, 0x1E293B, bx + 1.8, 1.49, bz, g, false);
+          makeBox(0.22, 0.72, 0.22, 0x475569, bx + 1.9, 1.85, bz - 0.15, g, false);
+          makeBox(0.2, 0.5, 0.2, 0x94A3B8, bx + 1.75, 2.05, bz + 0.1, g, false);
+        });
+      });
+      // Center experiment table
+      makeBox(4.4, 1.3, 2.4, 0x0F766E, 0, 0.65, -4.5, g, true);
+      makeBox(4.6, 0.18, 2.6, 0xF8FAFC, 0, 1.34, -4.5, g, false);
+      makeBox(0.65, 1.1, 0.65, 0x22D3EE, -1.0, 1.95, -4.5, g, false);
+      makeBox(0.65, 0.95, 0.65, 0xFB7185, 0.0, 1.87, -4.5, g, false);
+      makeBox(0.65, 1.05, 0.65, 0xFDE047, 1.0, 1.92, -4.5, g, false);
+      zoneColliders.science.push({ minX: -2.4, maxX: 2.4, minZ: -5.9, maxZ: -3.1 });
+
+      // Hanging Solar System Model (Sun + 8 Planets)
+      const sun = new THREE.Mesh(new THREE.SphereGeometry(0.95, 16, 16), new THREE.MeshBasicMaterial({ color: 0xF59E0B }));
+      sun.position.set(0, 6.2, 1.5);
+      g.add(sun);
+      const planetMeta = [
+        [1.9, 0.22, 0x94A3B8], [2.7, 0.3, 0xFDE68A], [3.5, 0.32, 0x3B82F6], [4.3, 0.26, 0xEF4444],
+        [5.4, 0.52, 0xD97706], [6.5, 0.44, 0xFCD34D], [7.5, 0.34, 0x38BDF8], [8.4, 0.32, 0x1D4ED8]
+      ];
+      planetMeta.forEach(([r, sz, col], idx) => {
+        const ang = idx * 0.85;
+        const p = new THREE.Mesh(new THREE.SphereGeometry(sz, 12, 12), new THREE.MeshLambertMaterial({ color: col }));
+        p.position.set(Math.cos(ang) * r, 6.1, 1.5 + Math.sin(ang) * r * 0.55);
+        g.add(p);
+        animatedObjects.push({ mesh: p, type: 'float', baseY: 6.1, phase: idx });
+      });
+
+      // Periodic table wall poster
+      const pTex = makeTextTexture('원소 주기율표', 'H · He · Li · Be · B · C · N · O', '#1E3A8A', '#FDE047', 256, 160);
+      const pBoard = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 3.2), new THREE.MeshBasicMaterial({ map: pTex }));
+      pBoard.position.set(-16.55, 4.7, -2.5);
+      pBoard.rotation.y = Math.PI / 2;
+      g.add(pBoard);
+
+      // 3 Interactive Event Stations
+      createV11Station('science', 0, -1.6, 0x10B981, '[E] 🧪 비커 색깔·물질 실험', 'sci_lab');
+      createV11Station('science', -6.8, -9.2, 0x3B82F6, '[E] ⚡ 과학 상식 스피드 퀴즈', 'sci_quiz');
+      createV11Station('science', 6.8, -9.2, 0xF59E0B, '[E] 🪐 태양계 행성 순서 챌린지', 'sci_solar');
+    }
+
+    function buildEnglishZone() {
+      const g = buildSpecialRoomShell(
+        'english', 0xEEF2FF, 0xFFF7ED, 0x6366F1,
+        '🔤 English Zone', 'A B C · Hello, Friends! Let\'s Speak!', '#312E81', '#FDE68A'
+      );
+      // Pastel world rug in center
+      makeBox(12, 0.06, 8, 0xC7D2FE, 0, 0.03, 0, g, false);
+      makeBox(10.8, 0.07, 6.8, 0xE0E7FF, 0, 0.035, 0, g, false);
+      // 3 Round conversation tables with pastel chairs
+      const tbls = [[-7.2, -2.8, 0x818CF8], [7.2, -2.8, 0x34D399], [0, 3.2, 0xFB7185]];
+      tbls.forEach(([tx, tz, cHex]) => {
+        const top = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.1, 0.22, 18), new THREE.MeshLambertMaterial({ color: 0xFFFFFF }));
+        top.position.set(tx, 1.15, tz);
+        g.add(top);
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.36, 1.1, 10), new THREE.MeshLambertMaterial({ color: cHex }));
+        leg.position.set(tx, 0.55, tz);
+        g.add(leg);
+        zoneColliders.english.push({ minX: tx - 2.1, maxX: tx + 2.1, minZ: tz - 2.1, maxZ: tz + 2.1 });
+        for (let i = 0; i < 4; i++) {
+          const a = i * Math.PI / 2 + 0.4;
+          makeBox(0.85, 0.6, 0.85, cHex, tx + Math.cos(a) * 2.8, 0.3, tz + Math.sin(a) * 2.8, g, false);
+        }
+      });
+      // Spinning Globe on pedestal
+      makeBox(1.4, 1.6, 1.4, 0x78350F, 0, 0.8, -6.8, g, true);
+      const globe = new THREE.Mesh(new THREE.SphereGeometry(0.95, 16, 16), new THREE.MeshLambertMaterial({ color: 0x2563EB }));
+      globe.position.set(0, 2.55, -6.8);
+      g.add(globe);
+      animatedObjects.push({ mesh: globe, type: 'spin', baseY: 2.55, phase: 0 });
+      zoneColliders.english.push({ minX: -0.9, maxX: 0.9, minZ: -7.7, maxZ: -5.9 });
+
+      // World Flags & ABC Side Posters
+      const flagColors = [0xEF4444, 0x3B82F6, 0x10B981, 0xF59E0B, 0xEC4899, 0x6366F1, 0x14B8A6];
+      flagColors.forEach((fc, idx) => {
+        makeBox(1.1, 0.75, 0.12, fc, -9 + idx * 3, 7.6, -12.3, g, false);
+      });
+      const abcTex = makeTextTexture('A B C D E F G', 'Hello · Smile · Dream · Share', '#4338CA', '#FFFFFF', 256, 160);
+      const abcBoard = new THREE.Mesh(new THREE.PlaneGeometry(6.0, 3.2), new THREE.MeshBasicMaterial({ map: abcTex }));
+      abcBoard.position.set(-16.55, 4.7, -1.5);
+      abcBoard.rotation.y = Math.PI / 2;
+      g.add(abcBoard);
+
+      // 3 Interactive Event Stations
+      createV11Station('english', -7.2, 1.0, 0x6366F1, '[E] ⏱️ 20초 영단어 매칭', 'eng_vocab');
+      createV11Station('english', 7.2, 1.0, 0x10B981, '[E] 💬 영어 회화 빈칸 퀴즈', 'eng_convo');
+      createV11Station('english', 0, -4.2, 0xEC4899, '[E] 🔊 발음 듣기 & 맞추기', 'eng_listen');
+    }
+
+    function buildMusicZone() {
+      const g = buildSpecialRoomShell(
+        'music', 0xDFBA8C, 0xFEF3C7, 0xD97706,
+        '🎵 경운 음악실', '도레미파솔라시도! 즐거운 합주 시간', '#78350F', '#FEF08A'
+      );
+      // Warm wood stage planks
+      for (let i = -5; i <= 5; i++) {
+        makeBox(0.14, 0.03, 24, 0xC69C6D, i * 2.8, 0.015, 0, g, false);
+      }
+      // 3D Grand Piano on front-left stage
+      makeBox(6.4, 0.35, 5.4, 0xB45309, -6.5, 0.17, -5.2, g, false);
+      // Piano body + wing curve
+      makeBox(3.8, 0.9, 2.8, 0x111827, -6.8, 1.65, -5.4, g, true);
+      makeBox(2.3, 0.88, 2.0, 0x111827, -5.0, 1.65, -5.9, g, false);
+      // White & black piano keys
+      makeBox(3.4, 0.22, 0.72, 0xFFFFFF, -6.8, 1.48, -3.9, g, false);
+      for (let k = 0; k < 7; k++) {
+        if (k === 2 || k === 6) continue;
+        makeBox(0.24, 0.24, 0.42, 0x0F172A, -8.1 + k * 0.44, 1.62, -4.05, g, false);
+      }
+      // Open lid prop
+      const lid = makeBox(3.7, 0.12, 2.6, 0x1F2937, -6.8, 2.55, -5.7, g, false);
+      lid.rotation.x = 0.38;
+      // Legs & bench
+      [[-8.3, -6.4], [-5.2, -6.4], [-8.3, -4.3], [-4.3, -5.4]].forEach(([lx, lz]) => {
+        makeBox(0.28, 1.25, 0.28, 0x111827, lx, 0.62, lz, g, false);
+      });
+      makeBox(2.1, 0.75, 0.75, 0x3F3F46, -6.8, 0.4, -2.5, g, false);
+      zoneColliders.music.push({ minX: -9.0, maxX: -3.6, minZ: -7.1, maxZ: -3.4 });
+
+      // Giant Rainbow Xylophone / Rhythm Mat on right
+      const xyloColors = [0xEF4444, 0xF97316, 0xFACC15, 0x22C55E, 0x06B6D4, 0x3B82F6, 0x8B5CF6, 0xEC4899];
+      xyloColors.forEach((col, i) => {
+        const barH = 2.6 - i * 0.16;
+        makeBox(0.82, 0.14, barH * 1.45, col, 3.2 + i * 0.95, 0.08, -2.5, g, false);
+      });
+      // Music stands
+      [[-1.8, 2.5], [1.8, 2.5]].forEach(([sx, sz]) => {
+        makeBox(0.18, 1.6, 0.18, 0x1E293B, sx, 0.8, sz, g, false);
+        const desk = makeBox(1.2, 0.85, 0.1, 0xFEF9C3, sx, 1.65, sz, g, false);
+        desk.rotation.x = -0.45;
+      });
+      // Treble clef & notes wall mural
+      const mTex = makeTextTexture('🎼 ♪ ♫ ♬ ♩', '학교종 · 작은 별 · 나비야', '#92400E', '#FEF08A', 256, 160);
+      const mBoard = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 3.2), new THREE.MeshBasicMaterial({ map: mTex }));
+      mBoard.position.set(16.55, 4.7, -1.5);
+      mBoard.rotation.y = -Math.PI / 2;
+      g.add(mBoard);
+
+      // 3 Interactive Event Stations
+      createV11Station('music', -6.8, -0.5, 0xF59E0B, '[E] 🎹 그랜드 피아노 연주·따라치기', 'mus_piano');
+      createV11Station('music', 6.5, 1.2, 0xEC4899, '[E] 🎶 리듬 박자 맞추기 게임', 'mus_rhythm');
+      createV11Station('music', 0, -5.8, 0x3B82F6, '[E] 🎵 음악 상식·악기 퀴즈', 'mus_quiz');
+    }
+
+    buildScienceZone();
+    buildEnglishZone();
+    buildMusicZone();
+
     let toastTimer = null;
+    let v11Interval = null;
+    let v11RhythmRaf = null;
     function clearToastNow() {
       if (typeof toastTimer !== 'undefined' && toastTimer) {
         clearTimeout(toastTimer);
@@ -4769,7 +5076,9 @@
         }
       }
       // 6. Close any open modal left over from previous zone
-      ['modal-mini-event', 'modal-quiz', 'modal-classroom-event', 'modal-math'].forEach(id => {
+      if (typeof clearV11Timers === 'function') clearV11Timers();
+      try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+      ['modal-mini-event', 'modal-quiz', 'modal-classroom-event', 'modal-math', 'modal-room-select', 'modal-v11-event'].forEach(id => {
         const m = document.getElementById(id);
         if (m && m.classList.contains('is-open')) m.classList.remove('is-open');
       });
@@ -4779,15 +5088,18 @@
       Object.keys(zoneGroups).forEach(k => {
         zoneGroups[k].visible = (k === zone);
       });
-      const bgColors = { outdoor: 0x93D2F0, classroom: 0xFBF4D8, gym: 0xDCE5EE, library: 0xF9ECC9 };
+      const bgColors = { outdoor: 0x93D2F0, classroom: 0xFBF4D8, gym: 0xDCE5EE, library: 0xF9ECC9, science: 0xDFF4F1, english: 0xEEF2FF, music: 0xFDF2D0 };
       scene.background = new THREE.Color(bgColors[zone] || 0x93D2F0);
       scene.fog = zone === 'outdoor' ? new THREE.Fog(0x93D2F0, 72, 160) : null;
 
       const meta = {
         outdoor: { icon: '🏫', name: '야외 운동장' },
         classroom: { icon: '📝', name: '대표 교실' },
-        gym: { icon: '⚽', name: '경운체육관' },
-        library: { icon: '📚', name: '경운 도서관' }
+        gym: { icon: '🏀', name: '경운체육관' },
+        library: { icon: '📚', name: '경운 도서관' },
+        science: { icon: '🔬', name: '과학실' },
+        english: { icon: '🔤', name: '영어실' },
+        music: { icon: '🎵', name: '음악실' }
       }[zone];
       if (renderer && renderer.shadowMap && renderer.shadowMap.enabled) {
         renderer.shadowMap.needsUpdate = true;
@@ -5902,6 +6214,476 @@
       }
     }
 
+
+    // =========================================================================
+    // V11: SCIENCE, ENGLISH & MUSIC ROOM EVENTS (9 ACTIVITIES + 3 QUIZ BANKS)
+    // =========================================================================
+    function clearV11Timers() {
+      if (v11Interval) { clearInterval(v11Interval); v11Interval = null; }
+      if (v11RhythmRaf) { cancelAnimationFrame(v11RhythmRaf); v11RhythmRaf = null; }
+    }
+
+    const SCI_QUIZ_POOL = [
+      { q: '물이 얼음이 되는 온도는 몇 도인가요?', opts: ['0℃', '50℃', '100℃', '-100℃'], ans: 0 },
+      { q: '식물이 햇빛으로 양분을 만드는 과정은?', opts: ['증산 작용', '광합성', '호흡', '증발'], ans: 1 },
+      { q: '자석의 같은 극(N극과 N극)끼리는 어떻게 될까요?', opts: ['서로 끌어당긴다', '서로 밀어낸다', '변화가 없다', '녹는다'], ans: 1 },
+      { q: '소리가 전달될 수 없는 곳은?', opts: ['공기', '물', '진공(우주)', '철'], ans: 2 },
+      { q: '지구가 하루에 한 바퀴 스스로 도는 운동은?', opts: ['공전', '자전', '진동', '반사'], ans: 1 },
+      { q: '사람의 몸에서 피를 온몸으로 보내는 기관은?', opts: ['폐', '위', '심장', '간'], ans: 2 },
+      { q: '물이 끓어 수증기로 변하는 온도는?', opts: ['60℃', '80℃', '100℃', '120℃'], ans: 2 },
+      { q: '전기가 잘 통하는 물질(도체)은?', opts: ['고무', '나무', '구리', '유리'], ans: 2 },
+      { q: '공기 중 가장 많은 비율을 차지하는 기체는?', opts: ['산소', '질소', '이산화탄소', '헬륨'], ans: 1 },
+      { q: '낮과 밤이 생기는 이유는 지구의 무엇 때문일까요?', opts: ['자전', '달의 모양', '구름', '바닷물'], ans: 0 },
+      { q: '곤충의 다리는 모두 몇 개인가요?', opts: ['4개', '6개', '8개', '10개'], ans: 1 },
+      { q: '빛이 거울에 부딪혀 튕겨 나가는 현상은?', opts: ['굴절', '반사', '흡수', '확산'], ans: 1 },
+      { q: '태양계에서 가장 큰 행성은?', opts: ['지구', '화성', '목성', '금성'], ans: 2 },
+      { q: '고리가 가장 크고 뚜렷한 태양계 행성은?', opts: ['수성', '토성', '지구', '해왕성'], ans: 1 },
+      { q: '달의 중력은 지구 중력의 약 몇 분의 1일까요?', opts: ['1/2', '1/6', '1/10', '2배'], ans: 1 },
+      { q: '식물의 뿌리가 주로 하는 역할은?', opts: ['꽃 피우기', '광합성', '물과 양분 흡수', '씨앗 퍼뜨리기'], ans: 2 }
+    ];
+
+    const ENG_VOCAB_POOL = [
+      { w: 'apple', k: '사과', h: '빨간 과일' }, { w: 'school', k: '학교', h: '공부하는 곳' },
+      { w: 'friend', k: '친구', h: '함께 노는 짝꿍' }, { w: 'library', k: '도서관', h: '책이 많은 곳' },
+      { w: 'science', k: '과학', h: '실험하고 탐구!' }, { w: 'music', k: '음악', h: '노래와 악기' },
+      { w: 'teacher', k: '선생님', h: '가르쳐 주시는 분' }, { w: 'happy', k: '행복한', h: '기분 좋은 마음' },
+      { w: 'star', k: '별', h: '밤하늘에 반짝' }, { w: 'book', k: '책', h: '읽는 물건' },
+      { w: 'pencil', k: '연필', h: '글씨 쓰는 학용품' }, { w: 'water', k: '물', h: '목마를 때 마셔요' },
+      { w: 'rabbit', k: '토끼', h: '귀가 긴 동물' }, { w: 'dog', k: '강아지', h: '멍멍 짖는 친구' },
+      { w: 'cat', k: '고양이', h: '야옹 우는 친구' }, { w: 'sun', k: '태양', h: '낮에 밝은 해' },
+      { w: 'moon', k: '달', h: '밤에 뜨는 위성' }, { w: 'rainbow', k: '무지개', h: '일곱 색깔 아치' },
+      { w: 'flower', k: '꽃', h: '화단에 활짝 피는' }, { w: 'morning', k: '아침', h: '해가 뜨는 시간' },
+      { w: 'smile', k: '미소', h: '환하게 웃는 얼굴' }, { w: 'dream', k: '꿈', h: '소중한 미래 목표' },
+      { w: 'yellow', k: '노란색', h: '바나나 색깔' }, { w: 'blue', k: '파란색', h: '하늘과 바다 색' }
+    ];
+
+    const ENG_CONVO_POOL = [
+      { q: '아침에 친구를 만났을 때: "Good (   )!"', opts: ['morning', 'night', 'bye', 'stop'], ans: 0 },
+      { q: '안부를 물을 때: "How (   ) you?"', opts: ['is', 'are', 'am', 'do'], ans: 1 },
+      { q: '고마움을 전할 때: "Thank (   ) very much!"', opts: ['me', 'he', 'you', 'it'], ans: 2 },
+      { q: '사과할 때: "I\'m (   )."', opts: ['happy', 'sorry', 'tall', 'hungry'], ans: 1 },
+      { q: '자기소개: "My (   ) is Minji."', opts: ['book', 'name', 'color', 'time'], ans: 1 },
+      { q: '이름을 물을 때: "(   ) is your name?"', opts: ['What', 'Where', 'When', 'How'], ans: 0 },
+      { q: '좋아하는 과일을 말할 때: "I (   ) apples."', opts: ['like', 'go', 'sleep', 'run'], ans: 0 },
+      { q: '도움을 요청할 때: "(   ) me, where is the library?"', opts: ['Excuse', 'Open', 'Close', 'Run'], ans: 0 },
+      { q: '헤어질 때 인사: "See you (   )!"', opts: ['tomorrow', 'yesterday', 'name', 'apple'], ans: 0 },
+      { q: '날씨 표현: "It\'s (   ) today." (맑아요)', opts: ['rainy', 'sunny', 'cold', 'dark'], ans: 1 },
+      { q: '부탁할 때: "Open your book, (   )."', opts: ['please', 'never', 'bye', 'no'], ans: 0 },
+      { q: '칭찬할 때: "Great (   )!"', opts: ['job', 'bed', 'rain', 'pen'], ans: 0 },
+      { q: '나이를 말할 때: "I am ten years (   )."', opts: ['new', 'old', 'big', 'fast'], ans: 1 },
+      { q: '시간을 물을 때: "What (   ) is it?"', opts: ['color', 'time', 'food', 'day'], ans: 1 },
+      { q: '학교 가기 전: "Let\'s go to (   )!"', opts: ['school', 'sky', 'fish', 'desk'], ans: 0 },
+      { q: '축하 인사: "(   ) birthday to you!"', opts: ['Happy', 'Slow', 'Small', 'Short'], ans: 0 }
+    ];
+
+    const MUS_QUIZ_POOL = [
+      { q: '계이름 "도-레-미-파-솔-라-시-도"에서 가장 높은 음은?', opts: ['도(낮은)', '미', '솔', '높은 도'], ans: 3 },
+      { q: '피아노의 흰 건반과 검은 건반 중, 반음을 주로 누르는 것은?', opts: ['검은 건반', '페달', '의자', '보면대'], ans: 0 },
+      { q: '4분음표 한 개는 몇 박자일까요? (4/4박자 기준)', opts: ['반 박자', '1박자', '2박자', '4박자'], ans: 1 },
+      { q: '활로 줄을 문질러 소리 내는 현악기는?', opts: ['바이올린', '트럼펫', '심벌즈', '실로폰'], ans: 0 },
+      { q: '입으로 불어서 소리를 내는 목관악기는?', opts: ['피아노', '리코더', '탬버린', '북'], ans: 1 },
+      { q: '두드려서 소리 내는 타악기가 아닌 것은?', opts: ['캐스터네츠', '소고', '플룻', '실로폰'], ans: 2 },
+      { q: '"운명 교향곡"을 작곡한 음악가는?', opts: ['베토벤', '세종대왕', '에디슨', '이순신'], ans: 0 },
+      { q: '악보 맨 앞에 그려져 음의 높낮이를 정하는 기호는?', opts: ['높은음자리표', '느낌표', '화살표', '물음표'], ans: 0 },
+      { q: '점점 크게 연주하라는 악상 기호는?', opts: ['크레센도(<)', '데크레센도(>)', '스타카토', '도돌이표'], ans: 0 },
+      { q: '"아주 작게" 연주하라는 기호는?', opts: ['f', 'ff', 'p', 'mf'], ans: 2 },
+      { q: '노래나 연주를 "아주 빠르게" 하라는 말은?', opts: ['프레스토', '아다지오', '안단테', '피아노'], ans: 0 },
+      { q: '우리나라 전통 현악기 가야금의 줄은 원래 몇 줄일까요?', opts: ['4줄', '6줄', '12줄', '20줄'], ans: 2 },
+      { q: '2박자, 3박자, 4박자 등 곡의 빠르기와 박을 지휘하는 사람은?', opts: ['지휘자', '기자', '요리사', '심판'], ans: 0 },
+      { q: '한 음을 짧고 끊어서 연주하라는 표시는?', opts: ['스타카토', '이음줄', '세로줄', '겹세로줄'], ans: 0 },
+      { q: '"학교종이 땡땡땡"의 첫 음 세 개는?', opts: ['솔솔라', '도레미', '미레도', '도도솔'], ans: 0 },
+      { q: '노래를 함께 여럿이 화음을 이루어 부르는 것은?', opts: ['합창', '달리기', '미술', '독서'], ans: 0 }
+    ];
+
+    const SCI_REAGENTS = [
+      { id: 'vinegar', name: '식초(산성)', emoji: '🍋', color: '#FEF08A' },
+      { id: 'soda', name: '베이킹소다(염기)', emoji: '🧂', color: '#E2E8F0' },
+      { id: 'blue', name: '파란 잉크', emoji: '💧', color: '#38BDF8' },
+      { id: 'yellow', name: '노란 잉크', emoji: '✨', color: '#FACC15' },
+      { id: 'red', name: '빨간 잉크', emoji: '🍓', color: '#FB7185' }
+    ];
+    const SCI_MIX_RESULTS = {
+      'soda+vinegar': { res: '🫧 보글보글 이산화탄소 거품!', col: '#E0F2FE', exp: '산성(식초)과 염기성(베이킹소다)이 만나 이산화탄소 기체 거품이 발생했어요!' },
+      'blue+yellow': { res: '💚 선명한 초록색 용액!', col: '#4ADE80', exp: '파랑과 노랑을 섞으면 빛 흡수 조합으로 초록색이 보입니다.' },
+      'blue+red': { res: '💜 신비로운 보라색 용액!', col: '#A855F7', exp: '빨강과 파랑을 섞으면 보라색이 만들어집니다.' },
+      'red+yellow': { res: '🧡 따뜻한 주황색 용액!', col: '#FB923C', exp: '빨강과 노랑을 섞으면 주황색이 됩니다.' },
+      'default': { res: '🧪 은은한 혼합 용액 완성!', col: '#CBD5E1', exp: '두 물질이 고르게 섞여 새로운 색의 용액이 만들어졌어요!' }
+    };
+
+    const SOLAR_ORDER = [
+      { id: 'me', name: '수성', emoji: '⚪' }, { id: 've', name: '금성', emoji: '🟡' },
+      { id: 'ea', name: '지구', emoji: '🌍' }, { id: 'ma', name: '화성', emoji: '🔴' },
+      { id: 'ju', name: '목성', emoji: '🟠' }, { id: 'sa', name: '토성', emoji: '🪐' },
+      { id: 'ur', name: '천왕성', emoji: '🩵' }, { id: 'ne', name: '해왕성', emoji: '🔵' }
+    ];
+
+    const V11_PIANO_NOTES = [
+      { k: 'C4', label: '도', freq: 261.63 }, { k: 'D4', label: '레', freq: 293.66 },
+      { k: 'E4', label: '미', freq: 329.63 }, { k: 'F4', label: '파', freq: 349.23 },
+      { k: 'G4', label: '솔', freq: 392.00 }, { k: 'A4', label: '라', freq: 440.00 },
+      { k: 'B4', label: '시', freq: 493.88 }, { k: 'C5', label: '도↑', freq: 523.25 }
+    ];
+    const PIANO_SONGS = {
+      school: { title: '학교종이 땡땡땡', notes: ['솔','솔','라','라','솔','솔','미'] },
+      star:   { title: '작은 별', notes: ['도','도','솔','솔','라','라','솔'] },
+      nabi:   { title: '나비야', notes: ['솔','미','미','파','레','레','도'] }
+    };
+
+    function playPianoTone(freq) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = 'triangle';
+        o.frequency.value = freq;
+        g.gain.setValueAtTime(0.18, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.45);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(); o.stop(audioCtx.currentTime + 0.46);
+      } catch (e) {}
+    }
+
+    function speakEnglishSafe(word) {
+      try {
+        if (window.speechSynthesis && typeof SpeechSynthesisUtterance !== 'undefined') {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(word);
+          u.lang = 'en-US';
+          u.rate = 0.85;
+          window.speechSynthesis.speak(u);
+          return true;
+        }
+      } catch (e) {}
+      playSFX('boost');
+      return false;
+    }
+
+    function openV11Event(kind) {
+      clearV11Timers();
+      const iconEl = document.getElementById('v11-ev-icon');
+      const titleEl = document.getElementById('v11-ev-title');
+      const descEl = document.getElementById('v11-ev-desc');
+      const bodyEl = document.getElementById('v11-ev-body');
+      bodyEl.innerHTML = '';
+
+      if (kind === 'sci_lab') {
+        iconEl.textContent = '🧪'; titleEl.textContent = '비커 색깔·물질 조합 실험';
+        descEl.textContent = '두 가지 시약을 골라 섞고 과학 원리를 확인해 보세요!';
+        let picked = [];
+        const beaker = document.createElement('div');
+        beaker.className = 'mx-auto w-28 h-24 rounded-b-3xl border-4 border-slate-500 flex items-center justify-center text-3xl font-bold transition-colors';
+        beaker.style.background = '#F8FAFC';
+        beaker.textContent = '🧪';
+        const info = document.createElement('div');
+        info.className = 'text-xs sm:text-sm font-bold text-slate-600 min-h-[38px]';
+        info.textContent = '첫 번째 시약을 선택하세요 (0/2)';
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-2 sm:grid-cols-3 gap-2';
+        SCI_REAGENTS.forEach(r => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn-voxel py-2 px-2 rounded-xl border-2 border-slate-200 bg-white hover:bg-emerald-50 text-xs font-bold';
+          btn.textContent = `${r.emoji} ${r.name}`;
+          btn.addEventListener('click', () => {
+            if (picked.length >= 2) picked = [];
+            picked.push(r);
+            if (picked.length === 1) {
+              beaker.style.background = r.color;
+              beaker.textContent = r.emoji;
+              info.textContent = `${r.name} 선택! 두 번째 시약을 고르세요 (1/2)`;
+            } else {
+              const key = [picked[0].id, picked[1].id].sort().join('+');
+              const res = SCI_MIX_RESULTS[key] || SCI_MIX_RESULTS['default'];
+              beaker.style.background = res.col;
+              beaker.textContent = '🫧';
+              info.innerHTML = `<div class="text-emerald-700 font-game text-base">${res.res}</div><div class="text-slate-600 mt-1">${res.exp}</div>`;
+              playSFX('correct');
+              spawnConfetti(playerPos, 20);
+              addStars(1, '과학 실험 성공');
+            }
+          });
+          grid.appendChild(btn);
+        });
+        bodyEl.append(beaker, info, grid);
+      } else if (kind === 'sci_quiz' || kind === 'eng_convo' || kind === 'mus_quiz') {
+        const meta = {
+          sci_quiz:  { icon: '⚡', title: '과학 상식 스피드 퀴즈', desc: '매번 새로운 초등 과학 문제!', pool: SCI_QUIZ_POOL, key: 'v11_sci', reward: '과학 퀴즈 정답' },
+          eng_convo: { icon: '💬', title: '상황별 영어 회화 퀴즈', desc: '빈칸에 알맞은 영어 표현을 고르세요!', pool: ENG_CONVO_POOL, key: 'v11_eng_c', reward: '영어 회화 정답' },
+          mus_quiz:  { icon: '🎵', title: '음악 상식·악기 퀴즈', desc: '음계·박자·악기·작곡가 랜덤 퀴즈!', pool: MUS_QUIZ_POOL, key: 'v11_mus', reward: '음악 퀴즈 정답' }
+        }[kind];
+        iconEl.textContent = meta.icon; titleEl.textContent = meta.title; descEl.textContent = meta.desc;
+        const renderQ = () => {
+          const item = pickFreshQuestion(meta.key, meta.pool);
+          bodyEl.innerHTML = '';
+          const qBox = document.createElement('div');
+          qBox.className = 'bg-slate-50 border-2 border-slate-200 rounded-2xl p-3 font-game text-base sm:text-lg text-slate-800';
+          qBox.textContent = item.q;
+          const opts = document.createElement('div');
+          opts.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2';
+          item.opts.forEach((opt, idx) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'btn-voxel py-2.5 px-3 rounded-xl bg-white hover:bg-amber-50 border-2 border-slate-200 font-bold text-sm text-slate-800';
+            b.textContent = `${idx + 1}. ${opt}`;
+            b.addEventListener('click', () => {
+              if (idx === item.ans) {
+                playSFX('correct'); spawnConfetti(playerPos, 16);
+                addStars(1, meta.reward);
+                showToast(`⭕ 정답! ⭐ +1 획득`);
+                setTimeout(renderQ, 650);
+              } else {
+                playSFX('wrong'); showToast('❌ 아쉬워요! 다시 골라보세요.');
+              }
+            });
+            opts.appendChild(b);
+          });
+          bodyEl.append(qBox, opts);
+        };
+        renderQ();
+      } else if (kind === 'sci_solar') {
+        iconEl.textContent = '🪐'; titleEl.textContent = '태양계 행성 순서 챌린지';
+        descEl.textContent = '태양에서 가까운 순서(수→금→지→화→목→토→천→해)대로 클릭하세요!';
+        let step = 0;
+        const prog = document.createElement('div');
+        prog.className = 'bg-amber-50 border-2 border-amber-200 rounded-xl py-2 px-3 text-sm font-game text-amber-900';
+        prog.textContent = '☀️ 태양 → (다음 행성을 골라주세요!)';
+        const shuffled = [...SOLAR_ORDER].sort(() => Math.random() - 0.5);
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-4 gap-2';
+        shuffled.forEach(p => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn-voxel py-2.5 rounded-xl bg-white hover:bg-sky-50 border-2 border-slate-200 text-xs font-bold';
+          btn.innerHTML = `<div class="text-xl">${p.emoji}</div>${p.name}`;
+          btn.addEventListener('click', () => {
+            if (p.id === SOLAR_ORDER[step].id) {
+              btn.disabled = true;
+              btn.className = 'py-2.5 rounded-xl bg-emerald-100 border-2 border-emerald-400 text-xs font-bold text-emerald-900';
+              step++;
+              playSFX('pickup');
+              prog.textContent = '☀️ → ' + SOLAR_ORDER.slice(0, step).map(x => x.name).join(' → ');
+              if (step === SOLAR_ORDER.length) {
+                playSFX('goal'); spawnConfetti(playerPos, 30);
+                unlockTitle('little_scientist');
+                addStars(2, '태양계 순서 완성');
+                showToast('🏆 꼬마 과학자 칭호 해금! ⭐ +2');
+              }
+            } else {
+              playSFX('wrong');
+              showToast(`😅 ${p.name}은(는) 아직 차례가 아니에요!`);
+            }
+          });
+          grid.appendChild(btn);
+        });
+        bodyEl.append(prog, grid);
+      } else if (kind === 'eng_vocab') {
+        iconEl.textContent = '⏱️'; titleEl.textContent = '20초 영단어 매칭 챌린지';
+        descEl.textContent = '제한 시간 안에 최대한 많은 영단어의 뜻을 맞춰보세요!';
+        let timeLeft = 20, score = 0, combo = 0;
+        const bestKey = 'kw_eng_vocab_best';
+        let best = parseInt(localStorage.getItem(bestKey) || '0', 10);
+        const top = document.createElement('div');
+        top.className = 'flex justify-between text-xs font-bold bg-indigo-50 px-3 py-1.5 rounded-xl text-indigo-900';
+        const qBox = document.createElement('div');
+        qBox.className = 'font-game text-3xl text-indigo-800 py-2';
+        const opts = document.createElement('div');
+        opts.className = 'grid grid-cols-2 gap-2';
+        bodyEl.append(top, qBox, opts);
+        const updateTop = () => { top.textContent = `⏳ ${timeLeft}초 | 점수 ${score} | 콤보 ${combo} | 최고 ${best}`; };
+        const nextWord = () => {
+          const item = pickFreshQuestion('v11_eng_v', ENG_VOCAB_POOL);
+          qBox.textContent = item.w;
+          const distractors = ENG_VOCAB_POOL.filter(x => x.w !== item.w).sort(() => Math.random() - 0.5).slice(0, 3);
+          const choices = [item, ...distractors].sort(() => Math.random() - 0.5);
+          opts.innerHTML = '';
+          choices.forEach(c => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'btn-voxel py-2.5 rounded-xl bg-white hover:bg-indigo-50 border-2 border-indigo-200 font-bold text-sm';
+            b.textContent = c.k;
+            b.addEventListener('click', () => {
+              if (timeLeft <= 0) return;
+              if (c.w === item.w) {
+                combo++; score += 10 + combo * 2;
+                playSFX('correct');
+              } else {
+                combo = 0; playSFX('wrong');
+              }
+              updateTop(); nextWord();
+            });
+            opts.appendChild(b);
+          });
+        };
+        updateTop(); nextWord();
+        v11Interval = setInterval(() => {
+          timeLeft--; updateTop();
+          if (timeLeft <= 0) {
+            clearV11Timers();
+            if (score > best) { best = score; localStorage.setItem(bestKey, String(best)); }
+            const rew = score >= 60 ? 2 : 1;
+            addStars(rew, `영단어 챌린지 ${score}점`);
+            spawnConfetti(playerPos, 24);
+            opts.innerHTML = `<div class="col-span-2 bg-emerald-50 border-2 border-emerald-300 rounded-xl p-3 font-game text-emerald-900">완료! ${score}점 (최고 ${best}점) ⭐ +${rew}</div>`;
+          }
+        }, 1000);
+      } else if (kind === 'eng_listen') {
+        iconEl.textContent = '🔊'; titleEl.textContent = '영어 발음 듣기 & 맞추기';
+        descEl.textContent = '소리를 듣고 알맞은 영단어를 고르세요! (3연속 정답 시 칭호 해금)';
+        let cleared = 0;
+        const status = document.createElement('div');
+        status.className = 'text-xs font-bold text-pink-700';
+        const playBtn = document.createElement('button');
+        playBtn.type = 'button';
+        playBtn.className = 'btn-voxel px-5 py-2.5 rounded-full bg-pink-500 hover:bg-pink-400 text-white font-game text-sm';
+        playBtn.textContent = '🔊 발음 다시 듣기';
+        const opts = document.createElement('div');
+        opts.className = 'grid grid-cols-2 gap-2';
+        bodyEl.append(status, playBtn, opts);
+        let cur = null;
+        const loadRound = () => {
+          cur = pickFreshQuestion('v11_eng_l', ENG_VOCAB_POOL);
+          const spoke = speakEnglishSafe(cur.w);
+          status.textContent = spoke ? `진행: ${cleared} / 3 (뜻 힌트: ${cur.k})` : `음성 미지원 환경 - 힌트: ${cur.k} (${cur.h}) | ${cleared}/3`;
+          const choices = [cur, ...ENG_VOCAB_POOL.filter(x => x.w !== cur.w).sort(() => Math.random() - 0.5).slice(0, 3)].sort(() => Math.random() - 0.5);
+          opts.innerHTML = '';
+          choices.forEach(c => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'btn-voxel py-2.5 rounded-xl bg-white hover:bg-pink-50 border-2 border-pink-200 font-game text-base';
+            b.textContent = c.w;
+            b.addEventListener('click', () => {
+              if (c.w === cur.w) {
+                cleared++; playSFX('correct');
+                if (cleared >= 3) {
+                  spawnConfetti(playerPos, 28);
+                  unlockTitle('english_master');
+                  addStars(1, '영어 발음 듣기 마스터');
+                  showToast('🏆 영어 마스터 칭호 해금! ⭐ +1');
+                  opts.innerHTML = '<div class="col-span-2 bg-emerald-50 border-2 border-emerald-300 rounded-xl p-3 font-game text-emerald-900">🎉 3문제 모두 통과! 영어 마스터 해금!</div>';
+                } else {
+                  setTimeout(loadRound, 450);
+                }
+              } else {
+                playSFX('wrong'); showToast('❌ 다시 듣고 골라보세요!');
+              }
+            });
+            opts.appendChild(b);
+          });
+        };
+        playBtn.addEventListener('click', () => { if (cur) speakEnglishSafe(cur.w); });
+        loadRound();
+      } else if (kind === 'mus_piano') {
+        iconEl.textContent = '🎹'; titleEl.textContent = '그랜드 피아노 자유 연주 & 따라 치기';
+        descEl.textContent = '자유롭게 건반을 치거나 곡을 선택해 따라 쳐 보세요!';
+        let activeSong = PIANO_SONGS.school, idx = 0;
+        const songRow = document.createElement('div');
+        songRow.className = 'flex justify-center gap-1.5 flex-wrap';
+        const targetBox = document.createElement('div');
+        targetBox.className = 'bg-amber-50 border-2 border-amber-200 rounded-xl py-2 px-3 text-sm font-game text-amber-900';
+        const renderTarget = () => {
+          targetBox.innerHTML = `곡: ${activeSong.title} — ` + activeSong.notes.map((n, i) => `<span class="${i < idx ? 'text-emerald-600 line-through' : (i === idx ? 'bg-amber-300 px-1.5 rounded' : 'text-slate-400')}">${n}</span>`).join(' ');
+        };
+        Object.entries(PIANO_SONGS).forEach(([sk, sv]) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'btn-voxel px-2.5 py-1 rounded-lg bg-white border border-amber-300 text-xs font-bold';
+          b.textContent = sv.title;
+          b.addEventListener('click', () => { activeSong = sv; idx = 0; renderTarget(); });
+          songRow.appendChild(b);
+        });
+        const keysRow = document.createElement('div');
+        keysRow.className = 'grid grid-cols-8 gap-1';
+        V11_PIANO_NOTES.forEach(n => {
+          const kb = document.createElement('button');
+          kb.type = 'button';
+          kb.className = 'btn-voxel h-20 rounded-b-xl bg-white hover:bg-amber-100 border-2 border-slate-700 font-game text-xs text-slate-900 flex flex-col justify-end items-center pb-2';
+          kb.textContent = n.label;
+          kb.addEventListener('click', () => {
+            playPianoTone(n.freq);
+            const cleanLbl = n.label.replace('↑', '');
+            if (cleanLbl === activeSong.notes[idx]) {
+              idx++;
+              if (idx >= activeSong.notes.length) {
+                playSFX('goal'); spawnConfetti(playerPos, 28);
+                unlockTitle('kyungwoon_musician');
+                addStars(2, `${activeSong.title} 연주 완주`);
+                showToast('🏆 경운 음악가 칭호 해금! ⭐ +2');
+                idx = 0;
+              }
+              renderTarget();
+            }
+          });
+          keysRow.appendChild(kb);
+        });
+        renderTarget();
+        bodyEl.append(songRow, targetBox, keysRow);
+      } else if (kind === 'mus_rhythm') {
+        iconEl.textContent = '🎶'; titleEl.textContent = '리듬 박자 맞추기 게임';
+        descEl.textContent = '음표가 초록 판정선에 왔을 때 버튼을 누르세요! (8회 도전)';
+        let pos = 0, dir = 1, tries = 0, hits = 0, combo = 0;
+        const stat = document.createElement('div');
+        stat.className = 'text-xs font-bold text-pink-800';
+        const track = document.createElement('div');
+        track.className = 'relative h-10 bg-slate-800 rounded-full overflow-hidden border-2 border-amber-400';
+        track.innerHTML = '<div class="absolute top-0 bottom-0 left-[40%] w-[20%] bg-emerald-400/70"></div><div id="v11-note-dot" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 text-2xl" style="left:10%">🎵</div>';
+        const hitBtn = document.createElement('button');
+        hitBtn.type = 'button';
+        hitBtn.className = 'btn-voxel w-full py-3 rounded-2xl bg-pink-500 hover:bg-pink-400 text-white font-game text-lg';
+        hitBtn.textContent = '🎵 지금! (박자 맞추기)';
+        const updateStat = () => { stat.textContent = `도전 ${tries}/8 | 성공 ${hits} | 콤보 ${combo}`; };
+        updateStat();
+        hitBtn.addEventListener('click', () => {
+          if (tries >= 8) return;
+          tries++;
+          if (pos >= 38 && pos <= 62) {
+            hits++; combo++; playPianoTone(523.25);
+            showToast('🎯 퍼펙트 박자!');
+          } else {
+            combo = 0; playSFX('wrong');
+            showToast('😅 조금 빠르거나 느렸어요!');
+          }
+          updateStat();
+          if (tries >= 8) {
+            clearV11Timers();
+            const rew = hits >= 6 ? 2 : 1;
+            addStars(rew, `리듬 게임 ${hits}/8`);
+            spawnConfetti(playerPos, 24);
+            hitBtn.disabled = true;
+            hitBtn.textContent = `완료! ${hits}/8 성공 ⭐ +${rew}`;
+          }
+        });
+        bodyEl.append(stat, track, hitBtn);
+        let last = performance.now();
+        const step = (now) => {
+          const dt = Math.min(0.05, (now - last) / 1000); last = now;
+          pos += dir * dt * 115;
+          if (pos >= 94) { pos = 94; dir = -1; }
+          if (pos <= 6) { pos = 6; dir = 1; }
+          const dot = document.getElementById('v11-note-dot');
+          if (dot) dot.style.left = `${pos}%`;
+          if (tries < 8 && document.getElementById('modal-v11-event').classList.contains('is-open')) {
+            v11RhythmRaf = requestAnimationFrame(step);
+          }
+        };
+        v11RhythmRaf = requestAnimationFrame(step);
+      }
+      openModal('modal-v11-event');
+    }
+
+    // Wire #modal-room-select & #modal-v11-event buttons
+    document.querySelectorAll('[data-goto-zone]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const z = btn.dataset.gotoZone;
+        closeModal('modal-room-select');
+        if (z && z !== state.zone) enterZone(z);
+      });
+    });
+    document.getElementById('btn-close-room-select').addEventListener('click', () => closeModal('modal-room-select'));
+    document.getElementById('btn-close-v11-event').addEventListener('click', () => {
+      clearV11Timers();
+      closeModal('modal-v11-event');
+    });
+
     function openAnimalModal(animalId) {
       currentAnimalId = animalId;
       const a = animalId === 'cat' ? catObj : dogObj;
@@ -6543,7 +7325,7 @@
       cleanupZoneUI(targetZone);
       const overlay = document.getElementById('fade-overlay');
       const fadeText = document.getElementById('fade-text');
-      const names = { outdoor: '🏫 야외 운동장', classroom: '📝 대표 교실', gym: '⚽ 경운체육관', library: '📚 경운 도서관' };
+      const names = { outdoor: '🏫 야외 운동장', classroom: '📝 대표 교실', gym: '🏀 경운체육관', library: '📚 경운 도서관', science: '🔬 과학실', english: '🔤 영어실', music: '🎵 음악실' };
       fadeText.textContent = `${names[targetZone]} 이동 중...`;
       overlay.style.opacity = '1';
 
@@ -6552,11 +7334,14 @@
         setZoneVisibility(targetZone);
         const outdoorExitSpawns = {
           classroom: new THREE.Vector3(0, 0, -23.0),
+          science: new THREE.Vector3(0, 0, -23.0),
+          english: new THREE.Vector3(0, 0, -23.0),
+          music: new THREE.Vector3(0, 0, -23.0),
           gym: new THREE.Vector3(-26.5, 0, -4),
           library: new THREE.Vector3(-26.5, 0, 21)
         };
         const outdoorExitFacing = {
-          classroom: 0,
+          classroom: 0, science: 0, english: 0, music: 0,
           gym: Math.PI / 2,
           library: Math.PI / 2
         };
@@ -6564,7 +7349,10 @@
           outdoor: outdoorExitSpawns[fromZone] || new THREE.Vector3(2, 0, -14),
           classroom: new THREE.Vector3(-11, 0, -8.5),
           gym: new THREE.Vector3(0, 0, 11.5),
-          library: new THREE.Vector3(0, 0, 11.5)
+          library: new THREE.Vector3(0, 0, 11.5),
+          science: new THREE.Vector3(0, 0, 9.2),
+          english: new THREE.Vector3(0, 0, 9.2),
+          music: new THREE.Vector3(0, 0, 9.2)
         };
         playerPos.copy(spawns[targetZone]);
         playerVelY = 0;
@@ -7275,7 +8063,13 @@
       }
       if (!nearInteractable) return;
       if (nearInteractable.type === 'portal') {
-        enterZone(nearInteractable.targetZone);
+        if (nearInteractable.targetZone === 'room_select') {
+          openModal('modal-room-select');
+        } else {
+          enterZone(nearInteractable.targetZone);
+        }
+      } else if (nearInteractable.type === 'v11_event') {
+        openV11Event(nearInteractable.v11Kind);
       } else if (nearInteractable.type === 'quiz') {
         openQuizModal(nearInteractable.quizId);
       } else if (nearInteractable.type === 'guestbook') {
