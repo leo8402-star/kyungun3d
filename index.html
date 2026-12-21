@@ -4861,47 +4861,139 @@
       });
     }
 
+    function makeLabTileTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      const sz = 64;
+      for (let y = 0; y < 4; y++) {
+        for (let x = 0; x < 4; x++) {
+          ctx.fillStyle = (x + y) % 2 === 0 ? '#4B5E6D' : '#2D6B6F';
+          ctx.fillRect(x * sz, y * sz, sz, sz);
+          ctx.strokeStyle = '#1E293B';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(x * sz, y * sz, sz, sz);
+          ctx.fillStyle = 'rgba(255,255,255,0.04)';
+          ctx.fillRect(x * sz + 4, y * sz + 4, sz - 8, 12);
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(5, 4);
+      return tex;
+    }
+
+    function makePeriodicTableTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 280;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#0F172A';
+      ctx.fillRect(0, 0, 512, 280);
+      ctx.strokeStyle = '#14B8A6';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(4, 4, 504, 272);
+      ctx.fillStyle = '#F8FAFC';
+      ctx.font = 'bold 28px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('원소 주기율표 (Periodic Table)', 256, 38);
+      const cols = ['#EF4444','#F59E0B','#10B981','#06B6D4','#3B82F6','#8B5CF6','#EC4899'];
+      const syms = ['H','He','Li','Be','B','C','N','O','F','Ne','Na','Mg','Al','Si','P','S','Cl','Ar','K','Ca','Fe','Cu','Zn','Au','Ag','Hg','Pb','U'];
+      let si = 0;
+      for (let r = 0; r < 4; r++) {
+        for (let col = 0; col < 7; col++) {
+          const x = 36 + col * 64, y = 58 + r * 50;
+          ctx.fillStyle = cols[(col + r) % cols.length];
+          ctx.fillRect(x, y, 56, 42);
+          ctx.fillStyle = '#0F172A';
+          ctx.font = 'bold 18px sans-serif';
+          ctx.fillText(syms[si++ % syms.length], x + 28, y + 27);
+        }
+      }
+      return new THREE.CanvasTexture(c);
+    }
+
+    function makeHoneyOakTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#C68B59';
+      ctx.fillRect(0, 0, 256, 256);
+      const plankH = 32;
+      for (let i = 0; i < 8; i++) {
+        ctx.fillStyle = i % 2 === 0 ? '#C98F5D' : '#B97E4B';
+        ctx.fillRect(0, i * plankH, 256, plankH);
+        ctx.strokeStyle = '#7F4F24';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(0, i * plankH, 256, plankH);
+        const joint = (i * 97 + 60) % 256;
+        ctx.beginPath(); ctx.moveTo(joint, i * plankH); ctx.lineTo(joint, (i + 1) * plankH); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,235,205,0.08)';
+        ctx.fillRect(0, i * plankH + 4, 256, 6);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(5, 4);
+      return tex;
+    }
+
     function buildScienceZone() {
       const g = buildSpecialRoomShell(
-        'science', 0xE2F3F0, 0xF1F5F9, 0x0D9488,
-        '🔬 경운 과학실험실', '호기심으로 탐구하는 즐거운 과학 시간', '#0F766E', '#FEF9C3'
+        'science', 0x2D6B6F, 0x5E9E9B, 0x0F766E,
+        '🔬 경운 과학실험실', '호기심으로 탐구하는 즐거운 과학 시간', '#0D3B46', '#A7F3D0'
       );
-      // Lab tile checkerboard strips
-      for (let i = -3; i <= 3; i++) {
-        makeBox(0.18, 0.04, 24, 0xCBD5E1, i * 4.5, 0.02, 0, g, false);
-      }
-      // 3 Lab benches with voxel flasks, beakers & microscope
+      const W = 34, D = 26;
+      // Rich Slate & Deep Mint checkerboard tile floor
+      const labFloor = new THREE.Mesh(
+        new THREE.BoxGeometry(W - 0.1, 0.08, D - 0.1),
+        new THREE.MeshLambertMaterial({ map: makeLabTileTexture() })
+      );
+      labFloor.position.set(0, 0.02, 0);
+      g.add(labFloor);
+
+      // Dark navy/slate wainscoting panels + bright teal accent stripe on North, West, East walls
+      makeBox(W - 0.2, 2.35, 0.16, 0x1E293B, 0, 1.18, -D / 2 + 0.36, g, false);
+      makeBox(W - 0.2, 0.22, 0.22, 0x14B8A6, 0, 2.42, -D / 2 + 0.38, g, false);
+      makeBox(0.16, 2.35, D - 0.2, 0x1E293B, -W / 2 + 0.36, 1.18, 0, g, false);
+      makeBox(0.22, 0.22, D - 0.2, 0x14B8A6, -W / 2 + 0.38, 2.42, 0, g, false);
+      makeBox(0.16, 2.35, D - 0.2, 0x1E293B, W / 2 - 0.36, 1.18, 0, g, false);
+      makeBox(0.22, 0.22, D - 0.2, 0x14B8A6, W / 2 - 0.38, 2.42, 0, g, false);
+
+      // 3 pairs of dark slate/charcoal lab benches with vivid colored reagent liquids & metallic microscopes
       const benchZ = [-6.5, -0.5, 5.2];
+      const reagentColors = [0x06B6D4, 0x84CC16, 0xF59E0B, 0xEC4899];
       benchZ.forEach((bz, bi) => {
         [-7.5, 7.5].forEach((bx, side) => {
-          makeBox(6.8, 1.25, 2.2, 0x334155, bx, 0.65, bz, g, true);
-          makeBox(7.0, 0.16, 2.4, 0xE2E8F0, bx, 1.32, bz, g, false);
+          makeBox(6.8, 1.25, 2.2, 0x1E293B, bx, 0.65, bz, g, true);
+          makeBox(6.4, 0.9, 2.24, 0x0F766E, bx, 0.62, bz, g, false);
+          makeBox(7.0, 0.18, 2.4, 0x334155, bx, 1.33, bz, g, false);
           zoneColliders.science.push({ minX: bx - 3.6, maxX: bx + 3.6, minZ: bz - 1.3, maxZ: bz + 1.3 });
-          // Colorful voxel flasks/beakers
-          const colors = [0x38BDF8, 0xF43F5E, 0xFACC15, 0x4ADE80];
-          makeBox(0.45, 0.85, 0.45, colors[(bi + side) % 4], bx - 1.8, 1.82, bz, g, false);
-          makeBox(0.4, 0.65, 0.4, colors[(bi + side + 1) % 4], bx - 0.9, 1.72, bz + 0.25, g, false);
-          // Microscope prop
-          makeBox(0.45, 0.18, 0.65, 0x1E293B, bx + 1.8, 1.49, bz, g, false);
-          makeBox(0.22, 0.72, 0.22, 0x475569, bx + 1.9, 1.85, bz - 0.15, g, false);
-          makeBox(0.2, 0.5, 0.2, 0x94A3B8, bx + 1.75, 2.05, bz + 0.1, g, false);
+          // Vivid Cyan / Lime / Amber / Magenta glass flasks & beakers
+          makeBox(0.5, 0.92, 0.5, reagentColors[(bi + side) % 4], bx - 1.9, 1.88, bz, g, false);
+          makeBox(0.42, 0.72, 0.42, reagentColors[(bi + side + 1) % 4], bx - 1.0, 1.78, bz + 0.22, g, false);
+          makeBox(0.36, 0.58, 0.36, reagentColors[(bi + side + 2) % 4], bx - 0.25, 1.71, bz - 0.18, g, false);
+          // Metallic microscope prop
+          makeBox(0.52, 0.18, 0.72, 0x0F172A, bx + 1.85, 1.51, bz, g, false);
+          makeBox(0.24, 0.76, 0.24, 0xCBD5E1, bx + 1.95, 1.89, bz - 0.16, g, false);
+          makeBox(0.22, 0.55, 0.22, 0x64748B, bx + 1.78, 2.09, bz + 0.1, g, false);
         });
       });
-      // Center experiment table
-      makeBox(4.4, 1.3, 2.4, 0x0F766E, 0, 0.65, -4.5, g, true);
-      makeBox(4.6, 0.18, 2.6, 0xF8FAFC, 0, 1.34, -4.5, g, false);
-      makeBox(0.65, 1.1, 0.65, 0x22D3EE, -1.0, 1.95, -4.5, g, false);
-      makeBox(0.65, 0.95, 0.65, 0xFB7185, 0.0, 1.87, -4.5, g, false);
-      makeBox(0.65, 1.05, 0.65, 0xFDE047, 1.0, 1.92, -4.5, g, false);
-      zoneColliders.science.push({ minX: -2.4, maxX: 2.4, minZ: -5.9, maxZ: -3.1 });
 
-      // Hanging Solar System Model (Sun + 8 Planets)
+      // Center Experiment Table (Deep teal & slate with vivid beakers)
+      makeBox(4.6, 1.3, 2.5, 0x0F172A, 0, 0.65, -4.5, g, true);
+      makeBox(4.8, 0.2, 2.7, 0x334155, 0, 1.36, -4.5, g, false);
+      makeBox(0.7, 1.15, 0.7, 0x06B6D4, -1.1, 2.02, -4.5, g, false);
+      makeBox(0.7, 0.98, 0.7, 0xEC4899, 0.0, 1.94, -4.5, g, false);
+      makeBox(0.7, 1.08, 0.7, 0x84CC16, 1.1, 1.99, -4.5, g, false);
+      zoneColliders.science.push({ minX: -2.5, maxX: 2.5, minZ: -5.9, maxZ: -3.1 });
+
+      // Deep Navy Cosmic Backdrop + Solar System Model on front wall/ceiling
+      makeBox(15.6, 2.1, 0.2, 0x0B192C, 0, 7.6, -D / 2 + 0.45, g, false);
       const sun = new THREE.Mesh(new THREE.SphereGeometry(0.95, 16, 16), new THREE.MeshBasicMaterial({ color: 0xF59E0B }));
       sun.position.set(0, 6.2, 1.5);
       g.add(sun);
       const planetMeta = [
-        [1.9, 0.22, 0x94A3B8], [2.7, 0.3, 0xFDE68A], [3.5, 0.32, 0x3B82F6], [4.3, 0.26, 0xEF4444],
-        [5.4, 0.52, 0xD97706], [6.5, 0.44, 0xFCD34D], [7.5, 0.34, 0x38BDF8], [8.4, 0.32, 0x1D4ED8]
+        [1.9, 0.24, 0xCBD5E1], [2.7, 0.32, 0xFDE047], [3.5, 0.34, 0x38BDF8], [4.3, 0.28, 0xEF4444],
+        [5.4, 0.54, 0xF97316], [6.5, 0.46, 0xFACC15], [7.5, 0.36, 0x22D3EE], [8.4, 0.34, 0x3B82F6]
       ];
       planetMeta.forEach(([r, sz, col], idx) => {
         const ang = idx * 0.85;
@@ -4911,65 +5003,113 @@
         animatedObjects.push({ mesh: p, type: 'float', baseY: 6.1, phase: idx });
       });
 
-      // Periodic table wall poster
-      const pTex = makeTextTexture('원소 주기율표', 'H · He · Li · Be · B · C · N · O', '#1E3A8A', '#FDE047', 256, 160);
-      const pBoard = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 3.2), new THREE.MeshBasicMaterial({ map: pTex }));
-      pBoard.position.set(-16.55, 4.7, -2.5);
+      // Colorful Periodic Table Chart (West Wall) + Lab Supply Cabinet (East Wall)
+      const pBoard = new THREE.Mesh(new THREE.PlaneGeometry(7.0, 3.8), new THREE.MeshBasicMaterial({ map: makePeriodicTableTexture() }));
+      pBoard.position.set(-16.52, 4.9, -2.5);
       pBoard.rotation.y = Math.PI / 2;
       g.add(pBoard);
+      makeBox(1.5, 4.6, 5.2, 0x1E293B, 15.8, 2.3, -2.5, g, true);
+      makeBox(1.6, 0.2, 5.4, 0x14B8A6, 15.8, 4.65, -2.5, g, false);
+      [0x06B6D4, 0x84CC16, 0xF59E0B, 0xEC4899].forEach((c, idx) => {
+        makeBox(0.65, 0.8, 0.65, c, 15.5, 2.95, -4.1 + idx * 1.1, g, false);
+      });
 
       // 3 Interactive Event Stations
-      createV11Station('science', 0, -1.6, 0x10B981, '[E] 🧪 비커 색깔·물질 실험', 'sci_lab');
-      createV11Station('science', -6.8, -9.2, 0x3B82F6, '[E] ⚡ 과학 상식 스피드 퀴즈', 'sci_quiz');
+      createV11Station('science', 0, -1.6, 0x14B8A6, '[E] 🧪 비커 색깔·물질 실험', 'sci_lab');
+      createV11Station('science', -6.8, -9.2, 0x38BDF8, '[E] ⚡ 과학 상식 스피드 퀴즈', 'sci_quiz');
       createV11Station('science', 6.8, -9.2, 0xF59E0B, '[E] 🪐 태양계 행성 순서 챌린지', 'sci_solar');
     }
 
     function buildEnglishZone() {
       const g = buildSpecialRoomShell(
-        'english', 0xEEF2FF, 0xFFF7ED, 0x6366F1,
-        '🔤 English Zone', 'A B C · Hello, Friends! Let\'s Speak!', '#312E81', '#FDE68A'
+        'english', 0xB97E4B, 0xE6D3B3, 0x1E3A5F,
+        '🔤 English Zone', 'A B C · Hello, Friends! Let\'s Speak!', '#1E3A5F', '#FDE047'
       );
-      // Pastel world rug in center
-      makeBox(12, 0.06, 8, 0xC7D2FE, 0, 0.03, 0, g, false);
-      makeBox(10.8, 0.07, 6.8, 0xE0E7FF, 0, 0.035, 0, g, false);
-      // 3 Round conversation tables with pastel chairs
-      const tbls = [[-7.2, -2.8, 0x818CF8], [7.2, -2.8, 0x34D399], [0, 3.2, 0xFB7185]];
-      tbls.forEach(([tx, tz, cHex]) => {
-        const top = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.1, 0.22, 18), new THREE.MeshLambertMaterial({ color: 0xFFFFFF }));
+      const W = 34, D = 26;
+      // Warm Honey Oak wooden floor texture
+      const oakFloor = new THREE.Mesh(
+        new THREE.BoxGeometry(W - 0.1, 0.08, D - 0.1),
+        new THREE.MeshLambertMaterial({ map: makeHoneyOakTexture() })
+      );
+      oakFloor.position.set(0, 0.02, 0);
+      g.add(oakFloor);
+
+      // Rich Royal Navy & Coral/Gold bordered centerpiece rug
+      makeBox(13.2, 0.07, 8.8, 0xE05A47, 0, 0.045, 0, g, false);
+      makeBox(12.2, 0.075, 7.8, 0xEAB308, 0, 0.05, 0, g, false);
+      makeBox(11.4, 0.08, 7.0, 0x1E3A5F, 0, 0.055, 0, g, false);
+
+      // Warm sky-blue accent wall band + dark walnut/navy lower wainscoting
+      makeBox(W - 0.2, 2.35, 0.16, 0x3B2F2F, 0, 1.18, -D / 2 + 0.36, g, false);
+      makeBox(W - 0.2, 0.24, 0.22, 0xD97706, 0, 2.42, -D / 2 + 0.38, g, false);
+      makeBox(0.16, 2.35, D - 0.2, 0x3B2F2F, -W / 2 + 0.36, 1.18, 0, g, false);
+      makeBox(0.22, 0.24, D - 0.2, 0xD97706, -W / 2 + 0.38, 2.42, 0, g, false);
+      makeBox(0.16, 2.35, D - 0.2, 0x3B2F2F, W / 2 - 0.36, 1.18, 0, g, false);
+      makeBox(0.22, 0.24, D - 0.2, 0xD97706, W / 2 - 0.38, 2.42, 0, g, false);
+
+      // 3 Vivid Round Conversation Tables (Coral, Mustard Yellow, Sky Blue) + warm oak chairs
+      const tbls = [
+        [-7.2, -2.8, 0xF06449, 0x78350F],
+        [7.2, -2.8, 0x38BDF8, 0x1E3A5F],
+        [0, 3.2, 0xEAB308, 0x7C2D12]
+      ];
+      tbls.forEach(([tx, tz, topHex, chairHex]) => {
+        const top = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.1, 0.22, 18), new THREE.MeshLambertMaterial({ color: topHex }));
         top.position.set(tx, 1.15, tz);
         g.add(top);
-        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.36, 1.1, 10), new THREE.MeshLambertMaterial({ color: cHex }));
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.36, 1.1, 10), new THREE.MeshLambertMaterial({ color: 0x5C3A21 }));
         leg.position.set(tx, 0.55, tz);
         g.add(leg);
         zoneColliders.english.push({ minX: tx - 2.1, maxX: tx + 2.1, minZ: tz - 2.1, maxZ: tz + 2.1 });
         for (let i = 0; i < 4; i++) {
           const a = i * Math.PI / 2 + 0.4;
-          makeBox(0.85, 0.6, 0.85, cHex, tx + Math.cos(a) * 2.8, 0.3, tz + Math.sin(a) * 2.8, g, false);
+          makeBox(0.85, 0.62, 0.85, chairHex, tx + Math.cos(a) * 2.8, 0.31, tz + Math.sin(a) * 2.8, g, false);
         }
       });
-      // Spinning Globe on pedestal
-      makeBox(1.4, 1.6, 1.4, 0x78350F, 0, 0.8, -6.8, g, true);
-      const globe = new THREE.Mesh(new THREE.SphereGeometry(0.95, 16, 16), new THREE.MeshLambertMaterial({ color: 0x2563EB }));
-      globe.position.set(0, 2.55, -6.8);
-      g.add(globe);
-      animatedObjects.push({ mesh: globe, type: 'spin', baseY: 2.55, phase: 0 });
+
+      // Brass-pedestal spinning Globe with vivid ocean blue & green continents
+      makeBox(1.4, 1.55, 1.4, 0x78350F, 0, 0.78, -6.8, g, true);
+      makeBox(1.55, 0.2, 1.55, 0xD97706, 0, 1.6, -6.8, g, false);
+      const globeGroup = new THREE.Group();
+      globeGroup.position.set(0, 2.6, -6.8);
+      const globe = new THREE.Mesh(new THREE.SphereGeometry(0.95, 16, 16), new THREE.MeshLambertMaterial({ color: 0x0284C7 }));
+      globeGroup.add(globe);
+      makeBox(0.55, 0.45, 0.32, 0x22C55E, 0.45, 0.2, 0.72, globeGroup, false);
+      makeBox(0.45, 0.55, 0.32, 0x16A34A, -0.52, -0.1, -0.68, globeGroup, false);
+      g.add(globeGroup);
+      animatedObjects.push({ mesh: globeGroup, type: 'spin', baseY: 2.6, phase: 0 });
       zoneColliders.english.push({ minX: -0.9, maxX: 0.9, minZ: -7.7, maxZ: -5.9 });
 
-      // World Flags & ABC Side Posters
-      const flagColors = [0xEF4444, 0x3B82F6, 0x10B981, 0xF59E0B, 0xEC4899, 0x6366F1, 0x14B8A6];
+      // Colorful World Flags Garland across top of north wall
+      const flagColors = [0xEF4444, 0x1D4ED8, 0x10B981, 0xFACC15, 0xEC4899, 0xF97316, 0x06B6D4, 0x8B5CF6, 0xE11D48];
       flagColors.forEach((fc, idx) => {
-        makeBox(1.1, 0.75, 0.12, fc, -9 + idx * 3, 7.6, -12.3, g, false);
+        makeBox(1.15, 0.82, 0.14, fc, -12 + idx * 3, 7.6, -12.3, g, false);
       });
-      const abcTex = makeTextTexture('A B C D E F G', 'Hello · Smile · Dream · Share', '#4338CA', '#FFFFFF', 256, 160);
-      const abcBoard = new THREE.Mesh(new THREE.PlaneGeometry(6.0, 3.2), new THREE.MeshBasicMaterial({ map: abcTex }));
-      abcBoard.position.set(-16.55, 4.7, -1.5);
+
+      // ABC Poster (West Wall) & London/New York Accent Poster (East Wall) + Colorful Bookshelf
+      const abcTex = makeTextTexture('A B C D E F G', 'Hello · Smile · Dream · Share', '#1E3A5F', '#FDE047', 512, 220);
+      const abcBoard = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 3.4), new THREE.MeshBasicMaterial({ map: abcTex }));
+      abcBoard.position.set(-16.52, 4.9, -1.5);
       abcBoard.rotation.y = Math.PI / 2;
       g.add(abcBoard);
 
+      const cityTex = makeTextTexture('🇬🇧 LONDON · 🇺🇸 NYC', 'Global Friends English Club', '#991B1B', '#FEF9C3', 512, 220);
+      const cityBoard = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 3.0), new THREE.MeshBasicMaterial({ map: cityTex }));
+      cityBoard.position.set(16.52, 5.4, -1.8);
+      cityBoard.rotation.y = -Math.PI / 2;
+      g.add(cityBoard);
+
+      // Colorful Wooden Bookshelf on East Wall
+      makeBox(1.4, 3.4, 5.0, 0x5C3A21, 15.8, 1.7, -1.8, g, true);
+      [0xEF4444, 0x1E3A5F, 0xEAB308, 0x10B981, 0xF97316, 0xEC4899].forEach((bc, i) => {
+        makeBox(0.85, 0.72, 0.55, bc, 15.55, 2.35, -3.5 + i * 0.68, g, false);
+        makeBox(0.85, 0.72, 0.55, bc, 15.55, 1.25, -3.3 + i * 0.68, g, false);
+      });
+
       // 3 Interactive Event Stations
-      createV11Station('english', -7.2, 1.0, 0x6366F1, '[E] ⏱️ 20초 영단어 매칭', 'eng_vocab');
+      createV11Station('english', -7.2, 1.0, 0xF06449, '[E] ⏱️ 20초 영단어 매칭', 'eng_vocab');
       createV11Station('english', 7.2, 1.0, 0x10B981, '[E] 💬 영어 회화 빈칸 퀴즈', 'eng_convo');
-      createV11Station('english', 0, -4.2, 0xEC4899, '[E] 🔊 발음 듣기 & 맞추기', 'eng_listen');
+      createV11Station('english', 0, -4.2, 0xEAB308, '[E] 🔊 발음 듣기 & 맞추기', 'eng_listen');
     }
 
     function buildMusicZone() {
@@ -5088,7 +5228,7 @@
       Object.keys(zoneGroups).forEach(k => {
         zoneGroups[k].visible = (k === zone);
       });
-      const bgColors = { outdoor: 0x93D2F0, classroom: 0xFBF4D8, gym: 0xDCE5EE, library: 0xF9ECC9, science: 0xDFF4F1, english: 0xEEF2FF, music: 0xFDF2D0 };
+      const bgColors = { outdoor: 0x93D2F0, classroom: 0xFBF4D8, gym: 0xDCE5EE, library: 0xF9ECC9, science: 0x243B4A, english: 0xE5D3B3, music: 0xFDF2D0 };
       scene.background = new THREE.Color(bgColors[zone] || 0x93D2F0);
       scene.fog = zone === 'outdoor' ? new THREE.Fog(0x93D2F0, 72, 160) : null;
 
