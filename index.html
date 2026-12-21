@@ -1020,7 +1020,33 @@
     // 1. ROOM CODE (?room=), CONSTANTS & GLOBAL STATE
     // =========================================================================
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'kyungwoon-3d-metaverse';
-    const rawFirebaseConfig = typeof __firebase_config !== 'undefined' ? __firebase_config : null;
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCnDMoQA-wp5AtFQqAQbFONcuBikfnncg4",
+      authDomain: "kyungun3d.firebaseapp.com",
+      projectId: "kyungun3d",
+      storageBucket: "kyungun3d.firebasestorage.app",
+      messagingSenderId: "557469209336",
+      appId: "1:557469209336:web:c4b1dad59b3c464d00210d",
+      measurementId: "G-VNM27YCMNL"
+    };
+    const rawFirebaseConfig = typeof __firebase_config !== 'undefined' ? __firebase_config : DEFAULT_FIREBASE_CONFIG;
+
+    function sanitizeFirestoreData(obj) {
+      if (!obj || typeof obj !== 'object') return obj;
+      const clean = {};
+      Object.keys(obj).forEach((k) => {
+        const v = obj[k];
+        if (v === undefined) return;
+        if (typeof v === 'number' && !Number.isFinite(v)) {
+          clean[k] = 0;
+        } else if (v && typeof v === 'object' && !Array.isArray(v)) {
+          clean[k] = sanitizeFirestoreData(v);
+        } else {
+          clean[k] = v;
+        }
+      });
+      return clean;
+    }
     const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
 
     const COLORS = ['#3B82F6', '#EF4444', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899'];
@@ -1920,7 +1946,7 @@
         });
 
         renderRosterUI(roster, zoneCount);
-      }, () => {});
+      }, (err) => console.warn('Firestore players listener error:', err));
 
       const chatCol = collection(db, 'artifacts', appId, 'public', 'data', `chat_${state.roomId}`);
       unsubChat = onSnapshot(chatCol, (snap) => {
@@ -1929,7 +1955,7 @@
         msgs.sort((a, b) => (a.ts || 0) - (b.ts || 0));
         const recent = msgs.slice(-30);
         renderChatLog(recent);
-      }, () => {});
+      }, (err) => console.warn('Firestore chat listener error:', err));
 
       const roomLiveRef = doc(db, 'artifacts', appId, 'public', 'data', `roomState_${state.roomId}`, 'live');
       if (window._unsubRoomLive) window._unsubRoomLive();
@@ -1950,7 +1976,37 @@
           gymBallVel.z = d.kick.vz || 0;
           playSFX('kick');
         }
-      }, () => {});
+        if (d.steal && d.steal.ts && d.steal.ts !== window._lastStealTs && d.steal.sender !== mySessionId && d.steal.holderId) {
+          window._lastStealTs = d.steal.ts;
+          const prev = gymBallHolderId;
+          gymBallHolderId = d.steal.holderId;
+          if (prev === mySessionId && gymBallHolderId !== mySessionId) {
+            gymBallHeld = false;
+            cancelShotGauge(false);
+            gymStealCd = 0.9;
+            playSFX('tag');
+            showToast('😅 공을 뺏겼어요!');
+          }
+        }
+        if (d.emote && d.emote.ts && d.emote.ts !== window._lastEmoteTs && d.emote.sender !== mySessionId) {
+          window._lastEmoteTs = d.emote.ts;
+          const rp = state.remotePlayers[d.emote.sender];
+          const em = (typeof EMOTE_META !== 'undefined') ? EMOTE_META[d.emote.emote] : null;
+          if (rp && em) {
+            rp.activeEmote = { kind: d.emote.emote, timer: Math.min(em.dur, 4), elapsed: 0 };
+            showBubble(rp.labelEl, em.text);
+          }
+        }
+        if (d.soccer && d.soccer.sender !== mySessionId) {
+          if (typeof d.soccer.blue === 'number') state.soccerScore.blue = d.soccer.blue;
+          if (typeof d.soccer.red === 'number') state.soccerScore.red = d.soccer.red;
+          if (typeof outdoorSoccerBall !== 'undefined' && outdoorSoccerBall && typeof d.soccer.x === 'number' && typeof d.soccer.z === 'number') {
+            outdoorSoccerBall.position.x = d.soccer.x;
+            outdoorSoccerBall.position.z = d.soccer.z;
+          }
+          if (typeof updateScoreboardUI === 'function') updateScoreboardUI();
+        }
+      }, (err) => console.warn('Firestore roomState listener error:', err));
 
       const gbCol = collection(db, 'artifacts', appId, 'public', 'data', `guestbook_${state.roomId}`);
       unsubGuestbook = onSnapshot(gbCol, (snap) => {
@@ -1968,7 +2024,7 @@
         if (document.getElementById('modal-guestbook').classList.contains('is-open')) {
           renderGuestbookList();
         }
-      }, () => {});
+      }, (err) => console.warn('Firestore guestbook listener error:', err));
     }
 
     let lastSyncTime = 0;
@@ -1996,9 +2052,10 @@
         ...extra
       };
 
+      const cleanPayload = sanitizeFirestoreData(payload);
       if (isOnline && db) {
         const ref = doc(db, 'artifacts', appId, 'public', 'data', `players_${state.roomId}`, mySessionId);
-        setDoc(ref, payload, { merge: true }).catch(() => {});
+        setDoc(ref, cleanPayload, { merge: true }).catch((err) => console.warn('syncMyState setDoc failed:', err));
       } else if (localChannel) {
         localChannel.postMessage({ type: 'state', sender: mySessionId, payload });
         refreshLocalRoster();
@@ -7409,10 +7466,11 @@
       }
       if (isOnline && db) {
         const ref = doc(db, 'artifacts', appId, 'public', 'data', `roomState_${state.roomId}`, 'live');
-        const keyMap = { gym_state: 'gym', ball_kick: 'kick', ox_state: 'ox', gm_action: 'gm', tag_state: 'tag' };
+        const keyMap = { gym_state: 'gym', ball_kick: 'kick', ox_state: 'ox', gm_action: 'gm', tag_state: 'tag', ball_steal: 'steal', emote: 'emote', outdoor_soccer: 'soccer' };
         const field = keyMap[type];
         if (field) {
-          setDoc(ref, { [field]: { ...payload, sender: mySessionId, ts: Date.now() } }, { merge: true }).catch(() => {});
+          const cleanEvent = sanitizeFirestoreData({ ...payload, sender: mySessionId, ts: Date.now() });
+          setDoc(ref, { [field]: cleanEvent }, { merge: true }).catch((err) => console.warn('broadcastRoomEvent setDoc failed:', type, err));
         }
       }
     }
@@ -8072,7 +8130,7 @@
       state.guestbooks[state.activeGuestbookType].unshift(entry);
       renderGuestbookList();
       if (isOnline && db) {
-        addDoc(collection(db, 'artifacts', appId, 'public', 'data', `guestbook_${state.roomId}`), entry).catch(() => {});
+        addDoc(collection(db, 'artifacts', appId, 'public', 'data', `guestbook_${state.roomId}`), sanitizeFirestoreData(entry)).catch((err) => console.warn('guestbook addDoc failed:', err));
       } else if (localChannel) {
         localChannel.postMessage({ type: 'guestbook', sender: mySessionId, payload: entry });
       }
@@ -8164,7 +8222,7 @@
       showBubble(myLabelEl, text);
       syncMyState(true, { lastChat: text, lastChatTs: msg.ts });
       if (isOnline && db) {
-        addDoc(collection(db, 'artifacts', appId, 'public', 'data', `chat_${state.roomId}`), msg).catch(() => {});
+        addDoc(collection(db, 'artifacts', appId, 'public', 'data', `chat_${state.roomId}`), sanitizeFirestoreData(msg)).catch((err) => console.warn('chat addDoc failed:', err));
       } else {
         state.chatHistory.push(msg);
         renderChatLog(state.chatHistory.slice(-30));
