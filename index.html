@@ -469,6 +469,15 @@
         <button type="button" class="emoji-btn btn-voxel bg-white/90 hover:bg-white w-9 h-9 rounded-xl text-lg flex items-center justify-center border border-slate-200" data-emoji="👏">👏</button>
         <button type="button" class="emoji-btn btn-voxel bg-white/90 hover:bg-white w-9 h-9 rounded-xl text-lg flex items-center justify-center border border-slate-200" data-emoji="❤️">❤️</button>
         <button type="button" class="emoji-btn btn-voxel bg-white/90 hover:bg-white w-9 h-9 rounded-xl text-lg flex items-center justify-center border border-slate-200" data-emoji="⭐">⭐</button>
+        <button type="button" id="btn-toggle-emotes" title="캐릭터 동작 (1~6)" class="sm:hidden btn-voxel bg-amber-300 hover:bg-amber-200 px-2 h-9 rounded-xl text-xs font-game text-amber-950 border border-amber-400">🎭</button>
+      </div>
+      <div id="emote-bar" class="flex items-center justify-between gap-1 mb-1.5 bg-slate-900/70 backdrop-blur px-1.5 py-1 rounded-xl border border-white/20 pointer-events-auto">
+        <button type="button" data-emote="wave" title="손인사 (1)" class="btn-voxel flex-1 py-1 rounded-lg bg-white/90 hover:bg-amber-100 text-[11px] font-bold text-slate-800 leading-none">1👋</button>
+        <button type="button" data-emote="cheer" title="만세! (2)" class="btn-voxel flex-1 py-1 rounded-lg bg-white/90 hover:bg-amber-100 text-[11px] font-bold text-slate-800 leading-none">2🙌</button>
+        <button type="button" data-emote="bow" title="인사 (3)" class="btn-voxel flex-1 py-1 rounded-lg bg-white/90 hover:bg-amber-100 text-[11px] font-bold text-slate-800 leading-none">3🙇</button>
+        <button type="button" data-emote="spin" title="빙글빙글 (4)" class="btn-voxel flex-1 py-1 rounded-lg bg-white/90 hover:bg-amber-100 text-[11px] font-bold text-slate-800 leading-none">4🌀</button>
+        <button type="button" data-emote="dance" title="댄스 (5)" class="btn-voxel flex-1 py-1 rounded-lg bg-white/90 hover:bg-amber-100 text-[11px] font-bold text-slate-800 leading-none">5💃</button>
+        <button type="button" data-emote="sit" title="철푸덕/앉기 (6)" class="btn-voxel flex-1 py-1 rounded-lg bg-white/90 hover:bg-amber-100 text-[11px] font-bold text-slate-800 leading-none">6🪑</button>
       </div>
       <div id="chat-log" class="bg-slate-900/60 backdrop-blur-sm text-white text-xs rounded-2xl p-2.5 h-32 overflow-y-auto space-y-1 mb-1.5 border border-white/20">
         <div class="text-amber-300 font-bold">[안내] 대구경운초등학교에 오신 것을 환영합니다!</div>
@@ -478,6 +487,19 @@
           class="flex-1 px-3 py-2 rounded-xl bg-white/90 text-slate-800 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-sky-400" />
         <button type="submit" class="btn-voxel bg-sky-500 hover:bg-sky-400 text-white px-3 py-2 rounded-xl text-xs font-bold">전송</button>
       </form>
+    </div>
+
+    <!-- Mobile Compact Emote Toggle & Mini Bar -->
+    <div class="sm:hidden fixed top-28 right-2 z-30 flex flex-col items-end gap-1 pointer-events-auto">
+      <button type="button" id="btn-mobile-emotes" title="동작" class="btn-voxel bg-amber-300/95 hover:bg-amber-200 px-2.5 py-1 rounded-full text-[11px] font-game text-amber-950 border border-amber-400 shadow">🎭 동작</button>
+      <div id="mobile-emote-bar" class="hidden grid grid-cols-3 gap-1 bg-slate-900/80 backdrop-blur p-1 rounded-xl border border-white/20 shadow-lg">
+        <button type="button" data-emote="wave" title="손인사" class="btn-voxel px-2 py-1 rounded-lg bg-white/90 text-[11px] font-bold text-slate-800">1👋</button>
+        <button type="button" data-emote="cheer" title="만세!" class="btn-voxel px-2 py-1 rounded-lg bg-white/90 text-[11px] font-bold text-slate-800">2🙌</button>
+        <button type="button" data-emote="bow" title="인사" class="btn-voxel px-2 py-1 rounded-lg bg-white/90 text-[11px] font-bold text-slate-800">3🙇</button>
+        <button type="button" data-emote="spin" title="빙글빙글" class="btn-voxel px-2 py-1 rounded-lg bg-white/90 text-[11px] font-bold text-slate-800">4🌀</button>
+        <button type="button" data-emote="dance" title="댄스" class="btn-voxel px-2 py-1 rounded-lg bg-white/90 text-[11px] font-bold text-slate-800">5💃</button>
+        <button type="button" data-emote="sit" title="앉기" class="btn-voxel px-2 py-1 rounded-lg bg-white/90 text-[11px] font-bold text-slate-800">6🪑</button>
+      </div>
     </div>
 
     <!-- Mobile Controls: Virtual Joystick & Action Buttons -->
@@ -881,6 +903,147 @@
       { id: 'word_master', name: '말솜씨 달인', cond: '도서관 끝말잇기 5연속 성공' }
     ];
 
+
+    // =========================================================================
+    // V9: NON-REPEATING QUESTION SHUFFLER & EXPANDED QUIZ POOLS
+    // =========================================================================
+    const _freshQueues = {};
+    const _freshLastIdx = {};
+    function pickFreshQuestion(poolKey, pool) {
+      if (!Array.isArray(pool) || pool.length === 0) return null;
+      if (pool.length === 1) return pool[0];
+      if (!_freshQueues[poolKey] || _freshQueues[poolKey].length === 0) {
+        const idxs = pool.map((_, i) => i);
+        for (let i = idxs.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = idxs[i]; idxs[i] = idxs[j]; idxs[j] = tmp;
+        }
+        if (idxs.length > 1 && idxs[idxs.length - 1] === _freshLastIdx[poolKey]) {
+          const tmp = idxs[0]; idxs[0] = idxs[idxs.length - 1]; idxs[idxs.length - 1] = tmp;
+        }
+        _freshQueues[poolKey] = idxs;
+      }
+      const nextIdx = _freshQueues[poolKey].pop();
+      _freshLastIdx[poolKey] = nextIdx;
+      return pool[nextIdx];
+    }
+
+    function pickFreshSubset(poolKey, pool, count = 5) {
+      const out = [];
+      const seen = new Set();
+      const target = Math.min(count, pool.length);
+      let guard = 0;
+      while (out.length < target && guard < 100) {
+        guard++;
+        const item = pickFreshQuestion(poolKey, pool);
+        if (item && !seen.has(item)) {
+          seen.add(item);
+          out.push(item);
+        }
+      }
+      return out;
+    }
+
+    const TRAFFIC_POOL = [
+      { q: '신호등이 초록불로 바뀌었어요. 가장 안전한 행동은?', opts: ['바로 앞만 보고 전력질주한다', '좌우를 살피며 손을 들고 건넌다', '스마트폰을 보며 천천히 걷는다'], ans: 1 },
+      { q: '횡단보도 앞 노란색 안전 구역의 이름은?', opts: ['노란 발자국(대기선)', '주차 구역', '자전거 도로'], ans: 0 },
+      { q: '스쿨존(어린이 보호구역)의 기본 제한 속도는 보통 시속 몇 km일까요?', opts: ['시속 30km', '시속 60km', '시속 100km'], ans: 0 },
+      { q: '비 오는 날 우산을 쓸 때 가장 안전한 우산 색상은?', opts: ['어두운 검은색', '잘 보이는 밝은 노란색', '투명하지 않은 회색'], ans: 1 },
+      { q: '초록불이 깜빡이기 시작했을 때 올바른 행동은?', opts: ['뛰어서 빨리 건넌다', '다음 초록불을 기다린다', '친구와 밀며 건넌다'], ans: 1 },
+      { q: '골목길에서 나올 때 가장 먼저 해야 할 일은?', opts: ['일단 뛰어나간다', '잠깐 멈추고 좌우를 살핀다', '노래를 크게 부른다'], ans: 1 },
+      { q: '자전거를 탈 때 꼭 착용해야 하는 안전 장비는?', opts: ['안전모(헬멧)', '선글라스만', '두꺼운 목도리'], ans: 0 },
+      { q: '차량에 탈 때 어린이도 꼭 매야 하는 것은?', opts: ['안전띠', '모자', '시계'], ans: 0 },
+      { q: '공이 도로로 굴러갔을 때 어떻게 해야 할까요?', opts: ['바로 뛰어간다', '어른께 도움을 요청하거나 차가 없는지 확인한다', '친구에게 잡으라고 민다'], ans: 1 },
+      { q: '보행 중 스마트폰을 보며 걷는 행동이 위험한 이유는?', opts: ['배터리가 빨리 닳아서', '주변 차량과 장애물을 못 보기 때문에', '걸음이 느려져서'], ans: 1 }
+    ];
+
+    const TV_POOL = [
+      { q: '세상에서 가장 지루한 중학교는 무엇일까요?', opts: ['로딩중', '학교중', '수업중'], ans: 0 },
+      { q: '왕이 넘어지면 무엇이라고 할까요?', opts: ['킹콩', '왕밤', '고구마'], ans: 0 },
+      { q: '얼음이 죽으면 무엇이 될까요?', opts: ['물', '다이빙', '다이아몬드'], ans: 1 },
+      { q: '세상에서 가장 가난한 왕은?', opts: ['최저임금', '임금님', '호랑이왕'], ans: 0 },
+      { q: '사과가 웃으면 무엇일까요?', opts: ['풋사과', '홍옥', '사과잼'], ans: 0 },
+      { q: '오리가 얼면 무엇일까요?', opts: ['언덕', '오리엔트', '빙수'], ans: 0 },
+      { q: '신발이 화가 나면 무엇일까요?', opts: ['신발끈', '구두약', '양말'], ans: 0 },
+      { q: '아몬드가 죽으면 무엇이 될까요?', opts: ['다이아몬드', '땅콩', '과자'], ans: 0 },
+      { q: '비가 자기소개를 하면?', opts: ['나비', '비둘기', '빗방울'], ans: 0 },
+      { q: '세계에서 가장 넓은 바다는 어디일까요?', opts: ['태평양', '대서양', '인도양'], ans: 0 },
+      { q: '태양계에서 가장 큰 행성은?', opts: ['목성', '화성', '지구'], ans: 0 },
+      { q: '우리 몸에서 가장 큰 장기는?', opts: ['피부', '눈', '손톱'], ans: 0 }
+    ];
+
+    const BINGO_POOL = [
+      { q: '도서관에서 책을 다 읽은 뒤에는 어떻게 해야 할까요?', opts: ['바닥에 두고 나온다', '반납함이나 제자리에 정리한다', '친구 가방에 넣는다'], ans: 1 },
+      { q: '도서관 안에서 가장 알맞은 목소리 크기는?', opts: ['운동장처럼 크게', '조용히 소곤소곤', '박수 치며 노래하기'], ans: 1 },
+      { q: '읽던 페이지를 표시할 때 가장 좋은 물건은?', opts: ['책갈피', '접힌 모서리', '젖은 휴지'], ans: 0 },
+      { q: '책을 빌릴 때 가장 먼저 챙겨야 하는 것은?', opts: ['독서 대출증(회원증)', '축구공', '줄넘기'], ans: 0 },
+      { q: '책을 깨끗하게 보는 올바른 습관은?', opts: ['과자를 먹으며 넘긴다', '손을 씻고 소중히 넘긴다', '펜으로 낙서한다'], ans: 1 },
+      { q: '백과사전은 어떤 정보를 찾을 때 가장 좋을까요?', opts: ['다양한 지식과 설명', '급식 메뉴', '운동장 넓이만'], ans: 0 },
+      { q: '이야기책에서 인물의 마음이 잘 드러나는 부분은?', opts: ['대사와 행동', '쪽 번호', '책 가격'], ans: 0 },
+      { q: '빌린 책을 반납 날짜까지 다 못 읽었을 때는?', opts: ['계속 숨겨둔다', '연장 신청을 하거나 반납한다', '친구에게 준다'], ans: 1 },
+      { q: '도서관 열람대에서 뛰어다니면 안 되는 이유는?', opts: ['책을 읽는 친구를 방해하고 위험해서', '신발이 닳아서', '조명이 꺼져서'], ans: 0 },
+      { q: '위인전은 어떤 내용을 담은 책일까요?', opts: ['훌륭한 인물의 삶과 노력', '요리 레시피', '날씨 예보'], ans: 0 },
+      { q: '도서관에서 책의 위치를 알려주는 번호는?', opts: ['청구기호(분류번호)', '전화번호', '생일'], ans: 0 },
+      { q: '독서 후 느낀 점을 적는 노트는?', opts: ['독서기록장', '일기예보', '시간표'], ans: 0 }
+    ];
+
+    const QUIZ_POOLS = {
+      t1: [
+        { badge: '🏫 경운초 역사 보물', q: '대구경운초등학교의 슬로건은 "꿈과 사랑과 (   )가 있는 학교"입니다. 빈칸은?', opts: ['창의', '모험', '우주', '비밀'], ans: 0 },
+        { badge: '🏫 학교 생활 보물', q: '학교에서 선생님과 친구를 만났을 때 가장 멋진 인사는?', opts: ['고개를 돌린다', '밝게 미소 지으며 인사한다', '뛰어 도망간다', '못 본 척한다'], ans: 1 },
+        { badge: '🏫 학교 규칙 보물', q: '복도를 걸어 다닐 때 가장 올바른 방법은?', opts: ['전력 질주한다', '우측통행으로 천천히 걷는다', '슬라이딩한다', '눈 감고 걷는다'], ans: 1 }
+      ],
+      t2: [
+        { badge: '🚦 교통안전 보물', q: '학교 정문 앞 횡단보도를 건널 때 가장 올바른 행동은?', opts: ['스마트폰을 보며 걷는다', '초록불에 좌우를 살피며 손을 들고 건넌다', '빨간불에도 차가 없으면 뛴다', '친구와 장난치며 건넌다'], ans: 1 },
+        { badge: '🚦 안전 보물', q: '어린이 보호구역(스쿨존)의 기본 제한속도는?', opts: ['시속 30km', '시속 70km', '시속 100km', '제한 없음'], ans: 0 },
+        { badge: '🚦 신호등 보물', q: '초록불이 깜빡일 때는 어떻게 할까요?', opts: ['더 빨리 뛴다', '다음 신호를 기다린다', '가운데서 멈춘다', '뒤돌아 뛴다'], ans: 1 }
+      ],
+      t3: [
+        { badge: '🌱 자연 탐구 보물', q: '식물이 햇빛·물·이산화탄소로 양분과 산소를 만드는 과정은?', opts: ['호흡', '증산작용', '광합성', '발아'], ans: 2 },
+        { badge: '🌱 과학 보물', q: '봄에 가장 먼저 피는 노란 봄꽃으로 대표적인 것은?', opts: ['개나리', '코스모스', '국화', '동백'], ans: 0 },
+        { badge: '🌱 환경 보물', q: '깨끗한 학교를 만들기 위해 분리수거해야 하는 플라스틱은?', opts: ['음식물 쓰레기통', '투명 페트병·플라스틱함', '종이함', '화단'], ans: 1 }
+      ],
+      t4: [
+        { badge: '🇰🇷 우리 역사 보물', q: '한글(훈민정음)을 창제하신 조선의 왕은?', opts: ['태조', '세종대왕', '정조', '광해군'], ans: 1 },
+        { badge: '🇰🇷 우리 역사 보물', q: '거북선을 만들어 바다를 지킨 장군은?', opts: ['이순신', '을지문덕', '김유신', '강감찬'], ans: 0 },
+        { badge: '🇰🇷 태극기 보물', q: '우리나라 국기 태극기 가운데 원의 이름은?', opts: ['태극 문양', '무궁화', '별자리', '단청'], ans: 0 }
+      ],
+      t5: [
+        { badge: '🌍 지구 과학 보물', q: '지구가 태양 주위를 한 바퀴 도는 데 걸리는 시간은?', opts: ['하루', '한 달', '1년(약 365일)', '10년'], ans: 2 },
+        { badge: '🌍 우주 보물', q: '밤하늘에 가장 밝게 빛나는 지구의 위성은?', opts: ['달', '화성', '금성', '수성'], ans: 0 },
+        { badge: '🌍 날씨 보물', q: '물이 수증기로 변해 하늘로 올라가는 현상은?', opts: ['증발', '얼음', '눈', '지진'], ans: 0 }
+      ],
+      t6: [
+        { badge: '🛡️ 배움터 안전 보물', q: '낯선 사람이 따라오라고 할 때 가장 먼저 할 행동은?', opts: ['조용히 따라간다', '큰 소리로 거절하고 안전한 곳으로 간다', '지갑을 꺼낸다', '혼자 골목으로 간다'], ans: 1 },
+        { badge: '🛡️ 안전 보물', q: '불이 났을 때 신고해야 하는 전화번호는?', opts: ['119', '114', '131', '100'], ans: 0 },
+        { badge: '🛡️ 안전 보물', q: '지진이 나면 가장 먼저 보호해야 할 부위는?', opts: ['머리', '발톱', '신발', '가방'], ans: 0 }
+      ],
+      cls_locker: [
+        { badge: '🎒 교실 사물함 비밀', q: '내 사물함 정리 정돈을 잘하면 좋은 점은?', opts: ['준비물을 쉽게 찾고 쾌적하다', '교실이 더 어지러워진다', '시간이 더 오래 걸린다', '아무 변화가 없다'], ans: 0 },
+        { badge: '🎒 교실 예절', q: '친구의 물건이 필요할 때 올바른 행동은?', opts: ['몰래 가져간다', '먼저 허락을 구하고 돌려준다', '그냥 버린다', '가방에 숨긴다'], ans: 1 },
+        { badge: '🎒 한글 상식', q: '우리나라 국화는 무엇일까요?', opts: ['장미', '무궁화', '해바라기', '튤립'], ans: 1 },
+        { badge: '🎒 수학 상식', q: '삼각형의 세 내각의 합은 몇 도일까요?', opts: ['90도', '180도', '270도', '360도'], ans: 1 },
+        { badge: '🎒 학교생활', q: '수업 시간에 궁금한 점이 있을 때는?', opts: ['소리치며 일어난다', '손을 들고 차분히 질문한다', '옆 친구를 꼬집는다', '엎드려 잔다'], ans: 1 },
+        { badge: '🎒 과학 상식', q: '자석의 N극과 S극은 서로 어떻게 될까요?', opts: ['서로 밀어낸다', '서로 끌어당긴다', '녹아 버린다', '아무 반응 없다'], ans: 1 },
+        { badge: '🎒 안전 상식', q: '손을 씻을 때 비누로 최소 몇 초 이상 문지르면 좋을까요?', opts: ['1초', '30초', '3시간', '안 씻어도 된다'], ans: 1 },
+        { badge: '🎒 음악 상식', q: '피아노에서 "도레미파솔라시"는 모두 몇 개 음일까요?', opts: ['5음', '7음', '10음', '12음'], ans: 1 },
+        { badge: '🎒 건강 상식', q: '건강한 치아를 위해 하루 중 언제 양치하는 것이 좋을까요?', opts: ['식사 후와 자기 전', '한 달에 한 번', '아플 때만', '일요일만'], ans: 0 },
+        { badge: '🎒 환경 상식', q: '빈 교실에서 마지막으로 나올 때 꼭 확인해야 할 것은?', opts: ['불·선풍기·에어컨 끄기', '창문 깨기', '분필 던지기', '칠판 가리기'], ans: 0 }
+      ],
+      lib_gold: [
+        { badge: '📖 황금 책 독서 퀴즈', q: '프랑스 작가 생텍쥐페리의 대표작으로 어린 여행가가 나오는 책은?', opts: ['어린왕자', '홍길동전', '심청전', '콩쥐팥쥐'], ans: 0 },
+        { badge: '📖 전래동화 퀴즈', q: '마음씨 착한 흥부가 다친 다리를 고쳐 준 새는?', opts: ['제비', '까마귀', '독수리', '타조'], ans: 0 },
+        { badge: '📖 세계명작 퀴즈', q: '긴 코가 거짓말을 하면 더 길어지는 나무 인형은?', opts: ['피노키오', '신데렐라', '알라딘', '피터팬'], ans: 0 },
+        { badge: '📖 한국문학 퀴즈', q: '황선미 작가의 소설로 암탉 잎싹이의 모험을 그린 책은?', opts: ['마당을 나온 암탉', '구운몽', '별주부전', '토끼전'], ans: 0 },
+        { badge: '📖 독서 상식', q: '책을 읽고 나서 줄거리나 느낌을 정리한 글은?', opts: ['독후감', '일기예보', '안내장', '영수증'], ans: 0 },
+        { badge: '📖 전래동화 퀴즈', q: '토끼의 간을 구하기 위해 육지로 올라온 거북이 이야기는?', opts: ['별주부전(토끼전)', '선녀와 나무꾼', '금도끼 은도끼', '해님 달님'], ans: 0 },
+        { badge: '📖 독서 태도', q: '도서관에서 소리 내지 않고 눈으로 읽는 독서 방법은?', opts: ['묵독', '고함', '구호', '응원'], ans: 0 },
+        { badge: '📖 책의 구성', q: '책의 맨 앞쪽에서 전체 장의 제목과 쪽수를 알려주는 부분은?', opts: ['목차(차례)', '바코드', '날씨란', '광고'], ans: 0 },
+        { badge: '📖 세계명작 퀴즈', q: '어른이 되지 않는 네버랜드 소년의 이름은?', opts: ['피터팬', '걸리버', '로빈슨', '돈키호테'], ans: 0 },
+        { badge: '📖 전래동화 퀴즈', q: '연못에 빠진 도끼 대신 솔직하게 말한 나무꾼에게 준 것은?', opts: ['금도끼·은도끼·쇠도끼', '황금사과', '유리구두', '요술램프'], ans: 0 }
+      ]
+    };
+
     const CHOSUNG_QUIZZES = [
       { letters: 'ㄱㅇㅊ', answer: '경운초', hint: '꿈과 사랑과 창의가 있는 우리 학교!' },
       { letters: 'ㅌㄱㄱ', answer: '태극기', hint: '교실 앞과 운동장에 휘날리는 우리나라 국기' },
@@ -891,7 +1054,20 @@
       { letters: 'ㅍㅇㄴ', answer: '피아노', hint: '줄리어드 음악학원 앞에 놓인 악기' },
       { letters: 'ㅁㅈㄱ', answer: '무지개', hint: '비 온 뒤 하늘에 뜨는 일곱 색깔 아치' },
       { letters: 'ㄱㅅ', answer: '교실', hint: '칠판과 책걸상이 있는 공부 공간' },
-      { letters: 'ㄱㄹㅈ', answer: '그림자', hint: '햇빛을 등지면 바닥에 따라오는 까만 모양' }
+      { letters: 'ㄱㄹㅈ', answer: '그림자', hint: '햇빛을 등지면 바닥에 따라오는 까만 모양' },
+      { letters: 'ㅁㄱㅎ', answer: '무궁화', hint: '우리나라를 대표하는 아름다운 국화' },
+      { letters: 'ㄷㅅㄱ', answer: '도서관', hint: '책이 가득한 조용한 배움의 공간' },
+      { letters: 'ㅊㅇㄱ', answer: '체육관', hint: '농구와 OX 퀴즈를 즐기는 실내 공간' },
+      { letters: 'ㅇㄷㅈ', answer: '운동장', hint: '신나게 달리고 축구를 하는 넓은 곳' },
+      { letters: 'ㅅㅅㄴ', answer: '선생님', hint: '우리를 사랑으로 가르쳐 주시는 분' },
+      { letters: 'ㅊㄱㄷ', answer: '친구들', hint: '함께 웃고 노는 소중한 짝꿍' },
+      { letters: 'ㅇㅍㅌ', answer: '연필통', hint: '연필과 지우개를 담는 필통' },
+      { letters: 'ㅅㅇㅅ', answer: '수영장', hint: '여름에 시원하게 물놀이하는 곳' },
+      { letters: 'ㅂㅁㄱ', answer: '방명록', hint: '응원과 추천을 남기는 소중한 기록' },
+      { letters: 'ㅍㅇㄴ', answer: '피아노', hint: '도레미파솔라시도 건반 악기' },
+      { letters: 'ㄱㅇㅇ', answer: '경운이', hint: '운동장을 우다다 뛰어다니는 강아지' },
+      { letters: 'ㄴㅂ', answer: '나비', hint: '도서관 러그 위를 거니는 고양이' },
+      { letters: 'ㅎㄱㅊ', answer: '황금책', hint: '도서관 중앙에 빛나는 특별 책' }
     ];
 
     const CLASSROOM_ROULETTE = [
@@ -1003,7 +1179,22 @@
       { q: '우리나라의 수도는 대구광역시이다.', ans: 'X' },
       { q: '식물은 광합성을 통해 산소를 만들어낸다.', ans: 'O' },
       { q: '삼각형의 세 내각의 합은 360도이다.', ans: 'X' },
-      { q: '한글을 창제하신 분은 세종대왕이다.', ans: 'O' }
+      { q: '한글을 창제하신 분은 세종대왕이다.', ans: 'O' },
+      { q: '학교 체육관에서는 친구들과 안전하게 규칙을 지키며 놀아야 한다.', ans: 'O' },
+      { q: '대한민국의 수도는 부산이다.', ans: 'X' },
+      { q: '물은 0도 이하에서 얼음이 된다.', ans: 'O' },
+      { q: '어린이 보호구역(스쿨존) 제한속도는 시속 30km이다.', ans: 'O' },
+      { q: '불이 났을 때는 119에 신고한다.', ans: 'O' },
+      { q: '고래는 어류(물고기)이다.', ans: 'X' },
+      { q: '도서관에서는 큰 소리로 뛰어다녀야 한다.', ans: 'X' },
+      { q: '달은 스스로 빛을 내는 별이다.', ans: 'X' },
+      { q: '태극기의 사괘는 건·곤·감·리이다.', ans: 'O' },
+      { q: '1시간은 60분이다.', ans: 'O' },
+      { q: '펭귄은 하늘을 높이 날 수 있다.', ans: 'X' },
+      { q: '분리수거를 하면 지구를 보호하는 데 도움이 된다.', ans: 'O' },
+      { q: '무지개 색깔은 보통 7가지로 표현한다.', ans: 'O' },
+      { q: '북극곰은 남극에 산다.', ans: 'X' },
+      { q: '거미의 다리는 8개이다.', ans: 'O' }
     ];
 
     function getOrCreateRoomId() {
@@ -1456,6 +1647,16 @@
           }
         } else if (msg.type === 'gym_state') {
           applySyncedGymState(msg.payload);
+        } else if (msg.type === 'emote') {
+          if (msg.payload && msg.payload.sender && state.remotePlayers[msg.payload.sender]) {
+            const rp = state.remotePlayers[msg.payload.sender];
+            const ek = msg.payload.emote;
+            const em = EMOTE_META[ek];
+            if (em) {
+              rp.activeEmote = { kind: ek, timer: Math.min(em.dur, 4), elapsed: 0 };
+              showBubble(rp.labelEl, em.text);
+            }
+          }
         } else if (msg.type === 'ball_steal') {
           if (msg.payload && msg.payload.holderId) {
             const prev = gymBallHolderId;
@@ -2984,6 +3185,9 @@
     const gymNetMeshes = [];
     // V8: Basketball holder sync, Steal, AI Opponent ('레드봇'), and Timing Shot Gauge
     let gymBallHolderId = null; // null | mySessionId | 'redbot' | remoteUid
+    let gymResetTimeout = null;
+    let redBotPickupCd = 0;
+    let redBotStealCd = 0;
     let gymStealCd = 0;
     let gymBallWillScore = false;
     let gymBallMissBounced = false;
@@ -4133,6 +4337,7 @@
     let goalCooldown = 0;
 
     function resetGymBall() {
+      if (gymResetTimeout) { clearTimeout(gymResetTimeout); gymResetTimeout = null; }
       if (!gymBall) return;
       gymBall.position.set(0, 0.85, 1.5);
       gymBallVel.set(0, 0, 0);
@@ -4141,7 +4346,9 @@
       gymBallAirborne = false;
       gymBallWillScore = false;
       gymBallMissBounced = false;
-      gymBallPickupCd = 0.5;
+      gymBallPickupCd = 0.45;
+      redBotPickupCd = 0.85;
+      redBotStealCd = 2.0;
       cancelShotGauge(false);
     }
 
@@ -4519,6 +4726,55 @@
     buildGymZone();
     buildLibraryZone();
 
+    let toastTimer = null;
+    function clearToastNow() {
+      if (typeof toastTimer !== 'undefined' && toastTimer) {
+        clearTimeout(toastTimer);
+        toastTimer = null;
+      }
+      const box = document.getElementById('toast-box');
+      if (box) {
+        box.classList.add('hidden');
+        box.textContent = '';
+      }
+    }
+
+    function cleanupZoneUI(zone) {
+      // 1. Always close shot timing gauge & cancel pending ball reset timers
+      if (window._v10Ready && typeof cancelShotGauge === 'function') cancelShotGauge(false);
+      // 2. Always clear stale toast from previous zone
+      clearToastNow();
+      // 3. Always hide interaction prompt until next frame re-evaluates
+      const promptEl = document.getElementById('interact-prompt');
+      if (promptEl) promptEl.classList.add('hidden');
+      // 4. Cancel any ongoing sit/dance emote
+      if (window._v10Ready && typeof clearMyEmote === 'function') clearMyEmote();
+
+      // 5. Gym-specific cleanup when leaving gym
+      if (zone !== 'gym') {
+        if (window._oxIntervalRef) { clearInterval(window._oxIntervalRef); window._oxIntervalRef = null; }
+        state.oxActive = false;
+        const oxBanner = document.getElementById('ox-banner');
+        if (oxBanner) oxBanner.classList.add('hidden');
+        const shootBtn = document.getElementById('btn-gym-shoot');
+        const stealBtn = document.getElementById('btn-gym-steal');
+        if (shootBtn) shootBtn.classList.add('hidden');
+        if (stealBtn) stealBtn.classList.add('hidden');
+        if (window._gymRedBotLabelEl) {
+          window._gymRedBotLabelEl.style.display = 'none';
+        }
+        if (gymResetTimeout) { clearTimeout(gymResetTimeout); gymResetTimeout = null; }
+        if (window._mySessionIdRef && gymBallHolderId === window._mySessionIdRef) {
+          resetGymBall();
+        }
+      }
+      // 6. Close any open modal left over from previous zone
+      ['modal-mini-event', 'modal-quiz', 'modal-classroom-event', 'modal-math'].forEach(id => {
+        const m = document.getElementById(id);
+        if (m && m.classList.contains('is-open')) m.classList.remove('is-open');
+      });
+    }
+
     function setZoneVisibility(zone) {
       Object.keys(zoneGroups).forEach(k => {
         zoneGroups[k].visible = (k === zone);
@@ -4543,10 +4799,7 @@
       const sb = document.getElementById('gym-scoreboard');
       if (sb) sb.classList.toggle('hidden', zone !== 'gym' && zone !== 'outdoor');
       if (typeof updateScoreboardUI === 'function') updateScoreboardUI();
-      if (zone !== 'gym') {
-        document.getElementById('ox-banner').classList.add('hidden');
-        state.oxActive = false;
-      }
+      cleanupZoneUI(zone);
     }
     setZoneVisibility('outdoor');
 
@@ -4939,11 +5192,13 @@
         showToast('⚡ 상대 가까이(2.5m 이내) 가서 스틸하세요!');
         return false;
       }
+      if (gymResetTimeout) { clearTimeout(gymResetTimeout); gymResetTimeout = null; }
       gymBallHolderId = mySessionId;
       gymBallHeld = true;
       gymBallAirborne = false;
       gymStealCd = 0.9;
-      gymBallPickupCd = 0.2;
+      gymBallPickupCd = 0.25;
+      redBotStealCd = 3.5;
       playSFX('tag');
       showBubble(myLabelEl, '스틸! ⚡');
       showToast('⚡ 공을 뺏었어요!');
@@ -4969,12 +5224,14 @@
       const targetY = isSwish ? 4.65 : 4.95;
       const startY = Math.max(1.6, gymBall.position.y);
 
+      if (gymResetTimeout) { clearTimeout(gymResetTimeout); gymResetTimeout = null; }
       gymBallHeld = false;
       gymBallHolderId = null;
       gymBallAirborne = true;
       gymBallWillScore = isSwish;
       gymBallMissBounced = false;
-      gymBallPickupCd = 0.7;
+      gymBallPickupCd = 0.55;
+      redBotPickupCd = 0.95;
       gymBallShotTeam = aimRight ? 'blue' : 'red';
       gymBallShotPts = shotDist >= 10.5 ? 3 : 2;
       gymBallTargetX = hoopX;
@@ -5034,7 +5291,17 @@
       { q: '구름이 (   ) 걷히고 해가 떴어요.', opts: ['금세', '금새'], ans: 0, exp: '"금시에"의 줄임말은 "금세"예요.' },
       { q: '방학이 (   ) 안 남았어요!', opts: ['며칠', '몇일'], ans: 0, exp: '날짜 수는 언제나 "며칠"로 써요.' },
       { q: '소풍 갈 생각에 마음이 (   ).', opts: ['설레요', '설레이어요'], ans: 0, exp: '기본형은 "설레다"입니다.' },
-      { q: '(   )만에 도서관에 놀러 왔어요.', opts: ['오랜만', '오랫만'], ans: 0, exp: '"오래간만"의 줄임말은 "오랜만"!' }
+      { q: '(   )만에 도서관에 놀러 왔어요.', opts: ['오랜만', '오랫만'], ans: 0, exp: '"오래간만"의 줄임말은 "오랜만"!' },
+      { q: '친구를 (   ) 주었어요.', opts: ['도와', '도우아'], ans: 0, exp: '"돕다"의 활용형은 "도와"!' },
+      { q: '밥을 먹고 (   ) 가요.', opts: ['있다가', '이따가'], ans: 0, exp: '머물다는 "있다가", 잠시 후는 "이따가"!' },
+      { q: '책상 위에 연필이 (   ) 있어요.', opts: ['놓여', '노여'], ans: 0, exp: '"놓다"의 피동형은 "놓여"예요.' },
+      { q: '오늘은 날씨가 (   ) 따뜻해요.', opts: ['깨끗이', '깨끗히'], ans: 0, exp: 'ㅅ받침 뒤는 "-이"로 적어요.' },
+      { q: '숙제를 (   ) 마쳤어요.', opts: ['벌써', '별써'], ans: 0, exp: '표준어는 "벌써"입니다.' },
+      { q: '달리기에서 1등을 (   )!', opts: ['했어요', '햇어요'], ans: 0, exp: '과거형은 쌍시옷 "ㅆ"을 써요.' },
+      { q: '강아지가 꼬리를 (   ) 흔들어요.', opts: ['살랑살랑', '살앙살앙'], ans: 0, exp: '표준어는 "살랑살랑"이에요.' },
+      { q: '모두 함께 힘을 (   ) 봐요.', opts: ['모아', '모와'], ans: 0, exp: '"모으다"는 "모아"가 맞아요.' },
+      { q: '도서관에 책을 (   ) 왔어요.', opts: ['빌리러', '빌리려'], ans: 0, exp: '이동 목적은 "-러"를 써요.' },
+      { q: '약속 시간을 (   ) 지켜요.', opts: ['반드시', '반듯이'], ans: 0, exp: '꼭이라는 뜻은 "반드시"예요.' }
     ];
 
     const MEMORY_PAIRS = [
@@ -5075,7 +5342,17 @@
       { q: '티끌 모아 (   ).', opts: ['바다', '태산', '하늘', '들판'], ans: 1, exp: '작은 노력도 쌓이면 큰 결실이 돼요.' },
       { q: '백지장도 맞들면 (   ).', opts: ['무겁다', '찢어진다', '낫다', '멀다'], ans: 2, exp: '쉬운 일도 함께 협력하면 훨씬 쉬워져요.' },
       { q: '일석이조(一石二鳥)의 뜻은?', opts: ['돌 하나로 새 두 마리를 잡는다', '아침에 일찍 일어난다', '책을 두 번 읽는다', '친구를 많이 사귄다'], ans: 0, exp: '한 가지 일로 두 가지 이익을 얻는다는 뜻이에요.' },
-      { q: '청출어람(靑出於藍)의 뜻은?', opts: ['푸른 하늘이 높다', '제자가 스승보다 더 뛰어나다', '물이 맑다', '노력 없이 얻는다'], ans: 1, exp: '배우는 사람이 가르친 사람보다 더 나아짐을 뜻해요.' }
+      { q: '청출어람(靑出於藍)의 뜻은?', opts: ['푸른 하늘이 높다', '제자가 스승보다 더 뛰어나다', '물이 맑다', '노력 없이 얻는다'], ans: 1, exp: '배우는 사람이 가르친 사람보다 더 나아짐을 뜻이에요.' },
+      { q: '세 살 버릇 (   )까지 간다.', opts: ['열 살', '스무 살', '여든', '아흔'], ans: 2, exp: '어릴 때 습관이 오래간다는 뜻이에요.' },
+      { q: '천 리 길도 (   )부터.', opts: ['한 걸음', '뛰기', '지도', '신발'], ans: 0, exp: '큰일도 작은 시작부터 차근차근 해야 해요.' },
+      { q: '낮말은 새가 듣고 밤말은 (   )가 듣는다.', opts: ['고양이', '쥐', '개구리', '토끼'], ans: 1, exp: '언제나 말을 조심해야 한다는 뜻이에요.' },
+      { q: '고진감래(苦盡甘來)의 뜻은?', opts: ['고생 끝에 즐거움이 온다', '맛있는 음식을 나눈다', '일찍 자고 일찍 일어난다', '친구를 많이 사귄다'], ans: 0, exp: '어려움을 이겨내면 좋은 결과가 와요.' },
+      { q: '백문이 불여일견(百聞不如一見)의 뜻은?', opts: ['백 번 듣는 것보다 한 번 보는 것이 낫다', '공부가 가장 쉽다', '눈을 감고 생각한다', '친구 말을 잘 듣는다'], ans: 0, exp: '직접 경험하고 보는 것이 가장 확실해요.' },
+      { q: '소 잃고 (   ) 고친다.', opts: ['지붕', '외양간', '문', '담장'], ans: 1, exp: '이미 잘못된 뒤에 뒤늦게 대비한다는 뜻이에요.' },
+      { q: '원숭이도 (   )에서 떨어질 때가 있다.', opts: ['산', '나무', '하늘', '의자'], ans: 1, exp: '아무리 잘해도 실수할 수 있어요.' },
+      { q: '금강산도 (   )경.', opts: ['식후', '아침', '저녁', '야간'], ans: 0, exp: '아무리 좋은 구경도 배부르게 먹은 뒤가 좋아요.' },
+      { q: '유비무환(有備無患)의 뜻은?', opts: ['미리 준비하면 걱정이 없다', '비가 많이 온다', '공부를 안 해도 된다', '힘이 세진다'], ans: 0, exp: '미리 대비하면 어려움도 이겨낼 수 있어요.' },
+      { q: '시작이 (   )이다.', opts: ['전부', '반', '끝', '어렵다'], ans: 1, exp: '용기 있게 시작하면 벌써 절반은 해낸 거예요.' }
     ];
 
     function openV7MiniGame(kind) {
@@ -5093,7 +5370,7 @@
         titleEl.textContent = '20초 맞춤법 스피드 챌린지';
         descEl.textContent = `헷갈리는 초등 맞춤법! (최고 기록: ${best}점)`;
         const renderQ = () => {
-          cur = SPELLING_BANK[Math.floor(Math.random() * SPELLING_BANK.length)];
+          cur = pickFreshQuestion('spelling', SPELLING_BANK);
           bodyEl.innerHTML = `<div class="flex justify-between text-xs font-bold text-slate-600 mb-2"><span>⏱️ <b id="sp-time">${timeLeft}</b>초</span><span>점수 <b id="sp-score">${score}</b> · 콤보 <b id="sp-combo">${combo}</b></span></div>` +
             `<div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 mb-3 font-game text-lg text-slate-800">${cur.q}</div>` +
             `<div class="grid grid-cols-2 gap-2">${cur.opts.map((o, i) => `<button type="button" data-sp-opt="${i}" class="btn-voxel py-3 rounded-xl bg-white hover:bg-sky-100 border-2 border-sky-300 font-game text-lg text-blue-900">${o}</button>`).join('')}</div>` +
@@ -5327,12 +5604,13 @@
       }
 
       if (kind === 'proverb') {
+        const roundProverbs = pickFreshSubset('proverb', PROVERB_BANK, 5);
         let idx = 0, correctCnt = 0;
         iconEl.textContent = '📜';
         titleEl.textContent = '속담·사자성어 퍼즐 5문제';
         descEl.textContent = '빈칸과 뜻을 맞춰 별 보상을 받아가세요!';
         const renderP = () => {
-          if (idx >= PROVERB_BANK.length) {
+          if (idx >= roundProverbs.length) {
             const reward = correctCnt >= 4 ? 2 : 1;
             addStars(reward, `속담 퍼즐 ${correctCnt}/5`);
             spawnConfetti(playerPos, 24);
@@ -5340,7 +5618,7 @@
             bodyEl.innerHTML = `<div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 font-game text-lg text-emerald-900">📜 완료! ${correctCnt} / 5 정답!<div class="text-sm text-amber-700 mt-1">⭐ +${reward} 별 보상 획득!</div></div>`;
             return;
           }
-          const p = PROVERB_BANK[idx];
+          const p = roundProverbs[idx];
           bodyEl.innerHTML = `<div class="text-xs font-bold text-slate-600 mb-2">문제 ${idx + 1} / 5 · 정답 ${correctCnt}개</div>` +
             `<div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 mb-3 font-game text-base text-slate-800">${p.q}</div>` +
             `<div class="space-y-2">${p.opts.map((o, i) => `<button type="button" data-pv="${i}" class="btn-voxel w-full py-2.5 rounded-xl bg-white hover:bg-amber-50 border-2 border-amber-200 font-bold text-sm text-slate-800">${o}</button>`).join('')}</div>`;
@@ -5440,26 +5718,13 @@
       }
 
       if (kind === 'traffic' || kind === 'tv' || kind === 'bingo') {
-        const bank = {
-          traffic: {
-            icon: '🚦', title: '교통안전 미니 체크', desc: '안전하게 등하교하는 약속!',
-            q: '신호등이 초록불로 바뀌었어요. 가장 안전한 행동은?',
-            opts: ['바로 앞만 보고 전력질주한다', '좌우를 살피며 손을 들고 건넌다', '스마트폰을 보며 천천히 걷는다'],
-            ans: 1, reward: '교통안전 퀴즈'
-          },
-          tv: {
-            icon: '📺', title: '교실 TV 넌센스 퀴즈', desc: '재미있는 학교 한 줄 퀴즈!',
-            q: '세상에서 가장 지루한 중학교는 무엇일까요?',
-            opts: ['로딩중', '학교중', '수업중'],
-            ans: 0, reward: 'TV 넌센스 퀴즈'
-          },
-          bingo: {
-            icon: '📚', title: '사서 추천 북빙고 퀴즈', desc: '책과 친해지는 미니 퀴즈!',
-            q: '도서관에서 책을 다 읽은 뒤에는 어떻게 해야 할까요?',
-            opts: ['바닥에 두고 나온다', '반납함이나 제자리에 정리한다', '친구 가방에 넣는다'],
-            ans: 1, reward: '북빙고 독서 퀴즈'
-          }
+        const meta = {
+          traffic: { icon: '🚦', title: '교통안전 미니 체크', desc: '매번 새로운 안전 문제!', pool: TRAFFIC_POOL, reward: '교통안전 퀴즈' },
+          tv: { icon: '📺', title: '교실 TV 상식·넌센스', desc: '재미있는 랜덤 한 줄 퀴즈!', pool: TV_POOL, reward: 'TV 넌센스 퀴즈' },
+          bingo: { icon: '📚', title: '사서 추천 북빙고 퀴즈', desc: '책과 친해지는 랜덤 퀴즈!', pool: BINGO_POOL, reward: '북빙고 독서 퀴즈' }
         }[kind];
+        const pickedQ = pickFreshQuestion('mini_' + kind, meta.pool);
+        const bank = { ...meta, ...pickedQ };
         iconEl.textContent = bank.icon;
         titleEl.textContent = bank.title;
         descEl.textContent = bank.desc;
@@ -5583,25 +5848,58 @@
       const redEl = document.getElementById('score-red');
       const shootBtn = document.getElementById('btn-gym-shoot');
       const stealBtn = document.getElementById('btn-gym-steal');
+      const isGym = (state.zone === 'gym');
       if (state.zone === 'outdoor') {
         if (modeLbl) modeLbl.textContent = '⚽ 야외 축구';
         if (blueEl) blueEl.textContent = state.soccerScore.blue;
         if (redEl) redEl.textContent = state.soccerScore.red;
-        if (shootBtn) shootBtn.classList.add('hidden');
-        if (stealBtn) stealBtn.classList.add('hidden');
       } else {
         if (modeLbl) modeLbl.textContent = '🏀 체육관 농구';
         if (blueEl) blueEl.textContent = state.basketballScore.blue;
         if (redEl) redEl.textContent = state.basketballScore.red;
-        if (shootBtn) shootBtn.classList.remove('hidden');
-        if (stealBtn) stealBtn.classList.remove('hidden');
       }
+      if (shootBtn) shootBtn.classList.toggle('hidden', !isGym);
+      if (stealBtn) stealBtn.classList.toggle('hidden', !isGym);
     }
 
     function resetOutdoorBall() {
       if (!outdoorSoccerBall) return;
       outdoorSoccerBall.position.set(0, 0.55, 2.0);
       outdoorBallVel.set(0, 0, 0);
+    }
+
+
+    // =========================================================================
+    // V9: 6 CHARACTER EMOTES / ACTIONS (3D BODY ANIM + SYNC)
+    // =========================================================================
+    let myEmote = null; // { kind, timer, duration, baseRotY }
+    const EMOTE_META = {
+      wave:  { text: '안녕! 👋', dur: 1.8, sfx: 'boost' },
+      cheer: { text: '야호~! 🙌', dur: 1.8, sfx: 'pickup' },
+      bow:   { text: '안녕하세요! 🙇', dur: 1.7, sfx: 'boost' },
+      spin:  { text: '빙글빙글~ 🌀', dur: 1.2, sfx: 'boost' },
+      dance: { text: '신난다 댄스! 💃', dur: 2.6, sfx: 'goal' },
+      sit:   { text: '잠깐 쉬는 중 🪑', dur: 999, sfx: 'boost' }
+    };
+
+    function clearMyEmote() {
+      if (!myEmote) return;
+      myEmote = null;
+      const bg = playerMesh && playerMesh.userData ? playerMesh.userData.bodyGroup : null;
+      if (bg) { bg.rotation.set(0, 0, 0); bg.position.y = 0; }
+    }
+
+    function playEmote(kind, broadcast = true) {
+      const m = EMOTE_META[kind];
+      if (!m || activeRide) return;
+      myEmote = { kind, timer: m.dur, duration: m.dur, elapsed: 0, baseRotY: playerMesh.rotation.y };
+      showBubble(myLabelEl, m.text);
+      if (m.sfx) playSFX(m.sfx);
+      if (kind === 'dance') spawnConfetti(playerPos, 14);
+      if (kind === 'spin') spawnDust(playerPos);
+      if (broadcast && typeof broadcastRoomEvent === 'function') {
+        broadcastRoomEvent('emote', { sender: mySessionId, emote: kind, ts: Date.now() });
+      }
     }
 
     function openAnimalModal(animalId) {
@@ -5624,8 +5922,8 @@
     }
 
     function pickChosungProblem() {
-      currentChosungIdx = Math.floor(Math.random() * CHOSUNG_QUIZZES.length);
-      const q = CHOSUNG_QUIZZES[currentChosungIdx];
+      const q = pickFreshQuestion('chosung', CHOSUNG_QUIZZES);
+      currentChosungIdx = Math.max(0, CHOSUNG_QUIZZES.indexOf(q));
       document.getElementById('chosung-letters').textContent = q.letters;
       document.getElementById('chosung-hint').textContent = `힌트: ${q.hint}`;
       const inp = document.getElementById('chosung-input');
@@ -5991,7 +6289,7 @@
     }
 
     function nextMathProblem() {
-      const mode = Math.floor(Math.random() * 3);
+      const mode = Math.floor(Math.random() * 4);
       let a, b, op, ans;
       if (mode === 0) {
         a = 2 + Math.floor(Math.random() * 8);
@@ -6001,10 +6299,16 @@
         a = 12 + Math.floor(Math.random() * 40);
         b = 8 + Math.floor(Math.random() * 35);
         op = '+'; ans = a + b;
-      } else {
+      } else if (mode === 2) {
         a = 25 + Math.floor(Math.random() * 50);
         b = 5 + Math.floor(Math.random() * 20);
         op = '-'; ans = a - b;
+      } else {
+        // Exact integer division (÷)
+        b = 2 + Math.floor(Math.random() * 8);
+        ans = 2 + Math.floor(Math.random() * 9);
+        a = b * ans;
+        op = '÷';
       }
       mathCurrentAns = ans;
       document.getElementById('math-problem').textContent = `${a} ${op} ${b} = ?`;
@@ -6228,10 +6532,15 @@
     // 11. PORTAL TRANSITION, MISSIONS, QUIZ, GUESTBOOK, WARDROBE & OX QUIZ
     // =========================================================================
     let isTransitioning = false;
+    window._v10Ready = true;
+    window._mySessionIdRef = (typeof mySessionId !== 'undefined') ? mySessionId : null;
     function enterZone(targetZone) {
       if (isTransitioning) return;
       isTransitioning = true;
       const fromZone = state.zone;
+      if (typeof mySessionId !== 'undefined') window._mySessionIdRef = mySessionId;
+      if (typeof oxInterval !== 'undefined') window._oxIntervalRef = oxInterval;
+      cleanupZoneUI(targetZone);
       const overlay = document.getElementById('fade-overlay');
       const fadeText = document.getElementById('fade-text');
       const names = { outdoor: '🏫 야외 운동장', classroom: '📝 대표 교실', gym: '⚽ 경운체육관', library: '📚 경운 도서관' };
@@ -6287,7 +6596,8 @@
     }
 
     function openQuizModal(quizId) {
-      const qData = QUIZZES[quizId];
+      const pool = QUIZ_POOLS[quizId];
+      const qData = pool ? pickFreshQuestion('quiz_' + quizId, pool) : QUIZZES[quizId];
       if (!qData) return;
       document.getElementById('quiz-badge').textContent = qData.badge;
       document.getElementById('quiz-question').textContent = qData.q;
@@ -6364,6 +6674,7 @@
       if (state.oxActive) return;
       state.oxActive = true;
       state.oxRound = 0;
+      window._oxRoundPool = pickFreshSubset('ox_game', OX_QUESTIONS, 5);
       document.getElementById('ox-banner').classList.remove('hidden');
       if (broadcast) broadcastRoomEvent('ox_state', { action: 'start', round: 0, timer: 8 });
       runOXRound();
@@ -6371,21 +6682,23 @@
 
     function runOXRound() {
       if (!state.oxActive || state.zone !== 'gym') return;
-      if (state.oxRound >= OX_QUESTIONS.length) {
+      const oxPool = (window._oxRoundPool && window._oxRoundPool.length) ? window._oxRoundPool : OX_QUESTIONS;
+      if (state.oxRound >= oxPool.length) {
         state.oxActive = false;
         document.getElementById('ox-banner').classList.add('hidden');
         showToast('🏆 OX 퀴즈가 모두 끝났습니다!');
         return;
       }
-      const qObj = OX_QUESTIONS[state.oxRound];
+      const qObj = oxPool[state.oxRound];
       state.oxTimer = 8;
-      document.getElementById('ox-round-label').textContent = `OX 퀴즈 ${state.oxRound + 1} / ${OX_QUESTIONS.length}라운드`;
+      document.getElementById('ox-round-label').textContent = `OX 퀴즈 ${state.oxRound + 1} / ${oxPool.length}라운드`;
       document.getElementById('ox-question-text').textContent = qObj.q;
       document.getElementById('ox-status-text').textContent = '바닥의 파란 O 구역 또는 빨간 X 구역으로 이동하세요!';
       document.getElementById('ox-timer').textContent = `${state.oxTimer}초`;
 
       clearInterval(oxInterval);
       oxInterval = setInterval(() => {
+        window._oxIntervalRef = oxInterval;
         if (!state.oxActive || state.zone !== 'gym') { clearInterval(oxInterval); return; }
         state.oxTimer--;
         document.getElementById('ox-timer').textContent = `${Math.max(0, state.oxTimer)}초`;
@@ -6470,7 +6783,6 @@
       }
     });
 
-    let toastTimer = null;
     function showToast(msg) {
       const box = document.getElementById('toast-box');
       if (!box) return;
@@ -6736,6 +7048,28 @@
     document.getElementById('btn-photo-snap').addEventListener('click', takePhotoSnapshot);
     document.getElementById('btn-gym-shoot').addEventListener('click', shootGymBasketball);
     document.getElementById('btn-gym-steal').addEventListener('click', tryStealGymBall);
+    document.getElementById('btn-toggle-emotes').addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.getElementById('emote-bar').classList.toggle('hidden');
+    });
+    const mobileEmoteBtn = document.getElementById('btn-mobile-emotes');
+    const mobileEmoteBar = document.getElementById('mobile-emote-bar');
+    if (mobileEmoteBtn && mobileEmoteBar) {
+      mobileEmoteBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        mobileEmoteBar.classList.toggle('hidden');
+      });
+    }
+    document.querySelectorAll('[data-emote]').forEach(btn => {
+      btn.addEventListener('pointerdown', (e) => e.stopPropagation());
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        playEmote(btn.dataset.emote, true);
+        if (mobileEmoteBar && !mobileEmoteBar.classList.contains('hidden')) {
+          mobileEmoteBar.classList.add('hidden');
+        }
+      });
+    });
     document.getElementById('btn-shot-fire').addEventListener('click', launchTimedShot);
     document.getElementById('btn-shot-cancel').addEventListener('click', () => cancelShotGauge(true));
     document.getElementById('btn-cls-lunch').addEventListener('click', () => { closeModal('modal-classroom-event'); openMiniEvent('lunch'); });
@@ -7057,6 +7391,8 @@
         triggerInteraction();
       }
       if (e.code === 'KeyF' && state.zone === 'gym') { e.preventDefault(); shootGymBasketball(); }
+      const _emoteKeys = { Digit1: 'wave', Digit2: 'cheer', Digit3: 'bow', Digit4: 'spin', Digit5: 'dance', Digit6: 'sit' };
+      if (_emoteKeys[e.code]) { playEmote(_emoteKeys[e.code], true); }
     });
     window.addEventListener('keyup', (e) => {
       keys[e.code] = false;
@@ -7320,12 +7656,20 @@
         playerMesh.position.copy(playerPos);
       }
 
-      // Gym Soccer Ball Physics & Goal Scoring
+      // Gym Basketball Physics, Stable Dribbling & Goal Scoring
       if (state.zone === 'gym' && gymBall) {
-        // Real Basketball Dribble + 3D Parabolic Jump Shot + Gravity/Restitution
+        // Keep single source of truth between gymBallHolderId and gymBallHeld
+        if (gymBallHolderId === mySessionId) {
+          gymBallHeld = true;
+          gymBallAirborne = false;
+        } else if (gymBallHeld && gymBallHolderId !== mySessionId) {
+          gymBallHeld = false;
+        }
         if (gymBallPickupCd > 0) gymBallPickupCd -= dt;
         if (gymBallDribbleCd > 0) gymBallDribbleCd -= dt;
         if (gymStealCd > 0) gymStealCd -= dt;
+        if (redBotPickupCd > 0) redBotPickupCd -= dt;
+        if (redBotStealCd > 0) redBotStealCd -= dt;
 
         // Oscillate Shot Timing Gauge smoothly inside animate()
         if (shotGaugeOpen) {
@@ -7365,14 +7709,26 @@
           gymRedBotPos.x = Math.max(-20, Math.min(20, gymRedBotPos.x));
           gymRedBotPos.z = Math.max(-10, Math.min(13, gymRedBotPos.z));
           gymRedBot.position.copy(gymRedBotPos);
-          if (gymRedBotLabelEl) projectLabel(gymRedBotPos, gymRedBotLabelEl, state.started);
-          // RedBot picks up loose ball
-          if (gymBallHolderId === null && !gymBallAirborne && gymBallPickupCd <= 0 &&
-              Math.hypot(gymBall.position.x - gymRedBotPos.x, gymBall.position.z - gymRedBotPos.z) < 1.35) {
+          if (gymRedBotLabelEl) { window._gymRedBotLabelEl = gymRedBotLabelEl; projectLabel(gymRedBotPos, gymRedBotLabelEl, state.started); }
+          // RedBot picks up loose ball (fair distance + cooldown)
+          const rbBallDist = Math.hypot(gymBall.position.x - gymRedBotPos.x, gymBall.position.z - gymRedBotPos.z);
+          if (gymBallHolderId === null && !gymBallAirborne && gymBallPickupCd <= 0 && redBotPickupCd <= 0 && rbBallDist < 1.25) {
             gymBallHolderId = 'redbot';
             gymBallHeld = false;
             gymBallVel.set(0, 0, 0);
+            redBotStealCd = 2.0;
             showBubble(gymRedBotLabelEl, '내 공이야! ⚡');
+          }
+          // RedBot fair steal attempt (only close range, long cooldown, never interrupts shot gauge)
+          const rbPlayerDist = Math.hypot(playerPos.x - gymRedBotPos.x, playerPos.z - gymRedBotPos.z);
+          if (gymBallHolderId === mySessionId && !shotGaugeOpen && redBotStealCd <= 0 && rbPlayerDist < 1.35) {
+            redBotStealCd = 6.0;
+            gymBallHolderId = 'redbot';
+            gymBallHeld = false;
+            gymStealCd = 0.6;
+            playSFX('tag');
+            showBubble(gymRedBotLabelEl, '뺏었다! ⚡');
+            showToast('⚡ 레드봇이 공을 스틸했어요! 가까이 가서 [E]/[스틸!]');
           }
         }
         if (gymBallNetPulse > 0) {
@@ -7381,23 +7737,29 @@
           gymNetMeshes.forEach(nm => nm.scale.set(ns, 1, ns));
         }
         const distToBall = Math.hypot(gymBall.position.x - playerPos.x, gymBall.position.z - playerPos.z);
-        if (!gymBallHeld && gymBallHolderId === null && !gymBallAirborne && gymBallPickupCd <= 0 && distToBall < 1.55) {
+        const canCatchRebound = (!gymBallAirborne || gymBall.position.y < 1.9);
+        if (gymBallHolderId === null && canCatchRebound && gymBallPickupCd <= 0 && distToBall < 1.85) {
+          if (gymResetTimeout) { clearTimeout(gymResetTimeout); gymResetTimeout = null; }
           gymBallHeld = true;
           gymBallHolderId = mySessionId;
+          gymBallAirborne = false;
           gymBallVel.set(0, 0, 0);
+          redBotStealCd = Math.max(redBotStealCd, 3.5);
           showToast('🏀 공을 잡았어요! [F] 또는 [슛!]으로 타이밍 슛!');
         }
 
-        if (gymBallHeld) {
-          const rightX = Math.cos(playerMesh.rotation.y) * 0.75 + Math.sin(playerMesh.rotation.y) * 0.65;
-          const rightZ = -Math.sin(playerMesh.rotation.y) * 0.75 + Math.cos(playerMesh.rotation.y) * 0.65;
+        if (gymBallHolderId === mySessionId) {
+          gymBallHeld = true;
+          const ry = playerMesh.rotation.y;
+          const rightX = Math.cos(ry) * 0.78 + Math.sin(ry) * 0.62;
+          const rightZ = -Math.sin(ry) * 0.78 + Math.cos(ry) * 0.62;
           gymBall.position.x = playerPos.x + rightX;
           gymBall.position.z = playerPos.z + rightZ;
-          gymBallBounce += dt * 11.5;
-          const h = Math.abs(Math.sin(gymBallBounce)) * 0.82;
-          gymBall.position.y = 0.55 + h;
-          gymBall.rotation.x += dt * 4;
-          if (h < 0.08 && gymBallDribbleCd <= 0) {
+          gymBallBounce += dt * 12.0;
+          const h = Math.abs(Math.sin(gymBallBounce)) * 0.85;
+          gymBall.position.y = Math.max(0.55, playerPos.y * 0.45 + 0.55 + h);
+          gymBall.rotation.x += dt * 4.5;
+          if (h < 0.08 && gymBallDribbleCd <= 0 && playerPos.y < 0.25) {
             gymBallDribbleCd = 0.24;
             playSFX('kick');
           }
@@ -7465,7 +7827,8 @@
             goalCooldown = 90;
             gymBallAirborne = false;
             broadcastRoomEvent('gym_state', { x: gymBall.position.x, z: gymBall.position.z, blue: state.basketballScore.blue, red: state.basketballScore.red });
-            setTimeout(resetGymBall, 950);
+            if (gymResetTimeout) clearTimeout(gymResetTimeout);
+            gymResetTimeout = setTimeout(resetGymBall, 950);
             } else if (gymBall.position.x > 20.2) {
             const pts = gymBallAirborne ? gymBallShotPts : 2;
             state.basketballScore.blue += pts;
@@ -7481,7 +7844,8 @@
             gymBallAirborne = false;
             gymBallWillScore = false;
             broadcastRoomEvent('gym_state', { x: gymBall.position.x, z: gymBall.position.z, blue: state.basketballScore.blue, red: state.basketballScore.red });
-            setTimeout(resetGymBall, 950);
+            if (gymResetTimeout) clearTimeout(gymResetTimeout);
+            gymResetTimeout = setTimeout(resetGymBall, 950);
           }
           }
         }
@@ -7527,6 +7891,23 @@
         rp.mesh.visible = sameZone;
         if (sameZone) {
           rp.mesh.position.lerp(rp.targetPos, 0.2);
+          if (rp.activeEmote) {
+            rp.activeEmote.elapsed += dt;
+            rp.activeEmote.timer -= dt;
+            const rbg = rp.mesh.userData ? rp.mesh.userData.bodyGroup : null;
+            if (rbg) {
+              if (rp.activeEmote.kind === 'wave') { rbg.rotation.z = Math.sin(rp.activeEmote.elapsed * 10) * 0.18; }
+              else if (rp.activeEmote.kind === 'cheer') { rbg.position.y = Math.abs(Math.sin(rp.activeEmote.elapsed * 9)) * 0.55; }
+              else if (rp.activeEmote.kind === 'bow') { rbg.rotation.x = Math.sin(Math.min(1, rp.activeEmote.elapsed / 0.4) * Math.PI * 0.5) * 0.58; }
+              else if (rp.activeEmote.kind === 'spin') { rp.mesh.rotation.y += dt * 7.2; }
+              else if (rp.activeEmote.kind === 'dance') { rbg.position.y = Math.abs(Math.sin(rp.activeEmote.elapsed * 11)) * 0.42; rbg.rotation.z = Math.sin(rp.activeEmote.elapsed * 11) * 0.22; }
+              else if (rp.activeEmote.kind === 'sit') { rbg.position.y = -0.32; rbg.rotation.x = -0.18; }
+            }
+            if (rp.activeEmote.timer <= 0) {
+              rp.activeEmote = null;
+              if (rbg) { rbg.rotation.set(0, 0, 0); rbg.position.y = 0; }
+            }
+          }
         }
         projectLabel(rp.mesh.position, rp.labelEl, sameZone);
       });
@@ -7813,6 +8194,40 @@
           setTextIfChanged('hud-fever-text', feverType === 'double_star' ? `🎉 별 2배 피버 ${left}초` : `⚡ 스피드 축제 ${left}초`);
         }
       }
+      // V9: 6 Character Emote 3D Body Animations
+      if (myEmote) {
+        if (keys['KeyW'] || keys['KeyA'] || keys['KeyS'] || keys['KeyD'] || keys['ArrowUp'] || keys['ArrowDown'] || keys['ArrowLeft'] || keys['ArrowRight']) {
+          clearMyEmote();
+        } else {
+          myEmote.elapsed += dt;
+          myEmote.timer -= dt;
+          const bg = playerMesh.userData ? playerMesh.userData.bodyGroup : null;
+          if (bg) {
+            if (myEmote.kind === 'wave') {
+              bg.rotation.z = Math.sin(myEmote.elapsed * 10) * 0.18;
+              bg.rotation.x = 0; bg.position.y = 0;
+            } else if (myEmote.kind === 'cheer') {
+              bg.position.y = Math.abs(Math.sin(myEmote.elapsed * 9)) * 0.55;
+              bg.rotation.z = Math.sin(myEmote.elapsed * 6) * 0.12;
+            } else if (myEmote.kind === 'bow') {
+              bg.rotation.x = Math.sin(Math.min(1, myEmote.elapsed / 0.4) * Math.PI * 0.5) * 0.58;
+              bg.position.y = 0;
+            } else if (myEmote.kind === 'spin') {
+              playerMesh.rotation.y = myEmote.baseRotY + Math.min(1, myEmote.elapsed / 0.85) * Math.PI * 2;
+              bg.position.y = Math.sin(Math.min(1, myEmote.elapsed / 0.85) * Math.PI) * 0.35;
+            } else if (myEmote.kind === 'dance') {
+              bg.position.y = Math.abs(Math.sin(myEmote.elapsed * 11)) * 0.42;
+              bg.rotation.z = Math.sin(myEmote.elapsed * 11) * 0.22;
+              bg.rotation.y = Math.sin(myEmote.elapsed * 5.5) * 0.35;
+            } else if (myEmote.kind === 'sit') {
+              bg.position.y = -0.32;
+              bg.rotation.x = -0.18;
+            }
+          }
+          if (myEmote.timer <= 0) clearMyEmote();
+        }
+      }
+
       // Gym cheerleader dance animation
       if (danceTimer > 0) {
         danceTimer -= dt;
