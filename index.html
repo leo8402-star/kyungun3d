@@ -746,7 +746,7 @@
                 <span id="hud-zone-name" class="font-game text-xs sm:text-base text-slate-800 leading-tight">야외 운동장</span>
                 <span id="hud-room-tag" class="text-[10px] font-bold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-md">방 101</span>
                 <span id="hud-net-status" class="text-[10px] font-bold bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-md">연결 중</span>
-                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v27</span>
+                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v28</span>
               </div>
               <div class="text-[10px] sm:text-[11px] font-bold text-slate-500">
                 현재 구역 <span id="hud-zone-count" class="text-sky-600">1</span>명 / 방 전체 <span id="hud-total-count" class="text-emerald-600">1</span>명
@@ -2902,8 +2902,10 @@
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x93D2F0);
 
-    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.5, 240);
-    camera.position.set(34, 24, 30);
+    const OUTDOOR_SCALE = 2;
+    const GYM_SCALE = 2;
+    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.5, 480);
+    camera.position.set(68, 30, 44);
 
     // Harmonized Daylight & Soft Ground Bounce (Clear depth, zero harsh glare)
     const hemiLight = new THREE.HemisphereLight(0xE6F4FE, 0x6F8760, 0.48);
@@ -2952,16 +2954,20 @@
     const flyingSparrows = [];
     const playgroundRefs = {
       swingPivot: null,
-      swingSeatPos: new THREE.Vector3(18.6, 0.9, 24.5),
+      swingSeatPos: new THREE.Vector3(18.6 * OUTDOOR_SCALE, 0.9, 24.5 * OUTDOOR_SCALE),
       seesawPivot: null,
-      seesawCenter: new THREE.Vector3(25.5, 0.72, 27.8),
-      barCenter: new THREE.Vector3(25.5, 2.25, 22.8),
-      slideTop: new THREE.Vector3(32.0, 2.55, 23.6),
-      slideBottom: new THREE.Vector3(32.0, 0.16, 28.6)
+      seesawCenter: new THREE.Vector3(25.5 * OUTDOOR_SCALE, 0.72, 27.8 * OUTDOOR_SCALE),
+      barCenter: new THREE.Vector3(25.5 * OUTDOOR_SCALE, 2.25, 22.8 * OUTDOOR_SCALE),
+      slideTop: new THREE.Vector3(32.0 * OUTDOOR_SCALE, 2.55, 23.6 * OUTDOOR_SCALE),
+      slideBottom: new THREE.Vector3(32.0 * OUTDOOR_SCALE, 0.16, 28.6 * OUTDOOR_SCALE)
     };
     let activeRide = null; // { type: 'swing'|'seesaw'|'bars'|'slide', t: 0, exitPos: THREE.Vector3 }
 
     function addCollider(zone, minX, maxX, minZ, maxZ) {
+      if (zone === 'outdoor') {
+        minX *= OUTDOOR_SCALE; maxX *= OUTDOOR_SCALE;
+        minZ *= OUTDOOR_SCALE; maxZ *= OUTDOOR_SCALE;
+      }
       zoneColliders[zone].push({ minX, maxX, minZ, maxZ });
     }
     function addBoxCollider(zone, cx, cz, w, d) {
@@ -4447,19 +4453,21 @@
       [-12, -8], [10, -6], [-8, 10], [8, 10], [0, 2],
       [20, -10], [-20, -12], [28, 8], [-18, 18], [4, 24],
       [-26, 2], [18, 22], [35, 2], [56, 2], [24, 12], [-6, 18]
-    ];
+    ].map(([x, z]) => [x * OUTDOOR_SCALE, z * OUTDOOR_SCALE]);
     const DOG_WAYPOINTS = [
       [30.5, 6.2], [24.0, 10.5], [18.0, 15.5], [10.0, 21.0],
       [0.0, 22.0], [-10.0, 17.5], [15.5, 4.0], [25.5, -1.5],
       [35.0, 2.5], [32.0, 13.5]
-    ];
+    ].map(([x, z]) => [x * OUTDOOR_SCALE, z * OUTDOOR_SCALE]);
     const CAT_WAYPOINTS = [
       [11.8, 6.2], [9.5, 2.5], [6.5, 4.8], [11.2, 10.2],
       [5.5, 10.8], [2.2, 6.0], [-1.2, 5.2], [7.2, -0.5]
     ];
 
     function buildOutdoorZone() {
-      const g = zoneGroups.outdoor;
+      const g = new THREE.Group();
+      g.scale.set(OUTDOOR_SCALE, 1, OUTDOOR_SCALE);
+      zoneGroups.outdoor.add(g);
 
       // Wide Checkered Grass Campus Ground
       const grassMat = new THREE.MeshLambertMaterial({ map: makeGrassTexture(44, 44) });
@@ -4538,9 +4546,9 @@
         new THREE.SphereGeometry(0.55, 16, 12),
         new THREE.MeshLambertMaterial({ map: oBallTex })
       );
-      outdoorSoccerBall.position.set(0, 0.55, 2.0);
+      outdoorSoccerBall.position.set(0, 0.55, 2.0 * OUTDOOR_SCALE);
       outdoorSoccerBall.castShadow = true;
-      g.add(outdoorSoccerBall);
+      zoneGroups.outdoor.add(outdoorSoccerBall);
 
       // ---------------- NORTH: 4-STORY MAIN BUILDING (PHOTO-ACCURATE PASTEL FACADE) ----------------
       const mainFacadeMat = new THREE.MeshLambertMaterial({ map: makeMainBuildingFacadeTexture() });
@@ -5329,12 +5337,12 @@
 
       // ---------------- VOXEL PUPPY '경운이' (OUTDOOR NEAR GATE/SPAWN) ----------------
       const dogMesh = createVoxelDog();
-      dogMesh.position.set(30.5, 0, 6.2);
-      g.add(dogMesh);
+      dogMesh.position.set(30.5 * OUTDOOR_SCALE, 0, 6.2 * OUTDOOR_SCALE);
+      zoneGroups.outdoor.add(dogMesh);
       dogObj = {
         id: 'dog', name: '경운이', icon: '🐶', zone: 'outdoor',
-        mesh: dogMesh, home: new THREE.Vector3(30.5, 0, 6.2),
-        pos: new THREE.Vector3(30.5, 0, 6.2),
+        mesh: dogMesh, home: new THREE.Vector3(30.5 * OUTDOOR_SCALE, 0, 6.2 * OUTDOOR_SCALE),
+        pos: new THREE.Vector3(30.5 * OUTDOOR_SCALE, 0, 6.2 * OUTDOOR_SCALE),
         follow: false, playTimer: 0, chaseTarget: null, phase: 0,
         roamTarget: null, roamWait: 0, hopPhase: 0, waypoints: DOG_WAYPOINTS,
         behavior: 'zoomie', behaviorTimer: 8.5, dustTimer: 0
@@ -5393,6 +5401,18 @@
       const pLib = createPortal(-30.5, 21, 0xF59E0B, '📚 도서관 들어가기', 'library');
       g.add(pClass.group, pGym.group, pLib.group);
       zoneInteractables.outdoor.push(pClass, pGym, pLib);
+      // Scale static outdoor interactable & track checkpoint world positions to match 2x campus
+      zoneInteractables.outdoor.forEach(it => {
+        if (it && it.pos && it.type !== 'animal') {
+          it.pos = new THREE.Vector3(it.pos.x * OUTDOOR_SCALE, it.pos.y, it.pos.z * OUTDOOR_SCALE);
+          if (typeof it.radius === 'number') it.radius = Math.max(it.radius, it.radius * 1.15);
+        }
+      });
+      trackCheckpointRings.forEach(cp => {
+        if (cp && cp.pos) {
+          cp.pos = new THREE.Vector3(cp.pos.x * OUTDOOR_SCALE, cp.pos.y, cp.pos.z * OUTDOOR_SCALE);
+        }
+      });
     }
 
     // =========================================================================
@@ -5581,7 +5601,7 @@
     function resetGymBall() {
       if (gymResetTimeout) { clearTimeout(gymResetTimeout); gymResetTimeout = null; }
       if (!gymBall) return;
-      gymBall.position.set(0, 0.85, 1.5);
+      gymBall.position.set(0, 1.0, 3.0);
       gymBallVel.set(0, 0, 0);
       gymBallHeld = false;
       gymBallHolderId = null;
@@ -5596,8 +5616,8 @@
 
     function buildGymZone() {
       const g = zoneGroups.gym;
-      const W = 48, D = 36;
-      const woodMat = new THREE.MeshLambertMaterial({ map: makeWoodTexture(16, 12, 'gym') });
+      const W = 96, D = 72;
+      const woodMat = new THREE.MeshLambertMaterial({ map: makeWoodTexture(32, 24, 'gym') });
       const floor = new THREE.Mesh(new THREE.BoxGeometry(W, 0.2, D), woodMat);
       floor.position.set(0, 0, 0);
       floor.receiveShadow = true;
@@ -5616,62 +5636,62 @@
       addCollider('gym', -W / 2 - 0.5, -W / 2 + 0.7, -D / 2 - 0.5, D / 2 + 0.5);
       addCollider('gym', W / 2 - 0.7, W / 2 + 0.5, -D / 2 - 0.5, D / 2 + 0.5);
 
-      // North Grand Stage
-      makeBox(22, 1.3, 4.5, 0x78350F, 0, 0.65, -15.5, g);
-      addBoxCollider('gym', 0, -15.5, 22, 4.5);
+      // North Grand Stage (2x scaled)
+      makeBox(44, 1.3, 9.0, 0x78350F, 0, 0.65, -31.0, g);
+      addBoxCollider('gym', 0, -31.0, 44, 9.0);
       const stageSignTex = makeSignTexture('경운체육관 | 꿈과 사랑과 창의가 있는 학교', '#1E3A8A', '#FDE047', 640, 96, 32);
-      const stageSign = new THREE.Mesh(new THREE.BoxGeometry(17, 2.0, 0.2), new THREE.MeshBasicMaterial({ map: stageSignTex }));
-      stageSign.position.set(0, 6.0, -17.5);
+      const stageSign = new THREE.Mesh(new THREE.BoxGeometry(34, 4.0, 0.2), new THREE.MeshBasicMaterial({ map: stageSignTex }));
+      stageSign.position.set(0, 6.0, -35.0);
       g.add(stageSign);
 
-      // High-Visibility Indoor Futsal / Soccer Court Markings
-      makeBox(42, 0.22, 0.24, 0xFFFFFF, 0, 0.02, -11.5, g, false, true);
-      makeBox(42, 0.22, 0.24, 0xFFFFFF, 0, 0.02, 14.5, g, false, true);
-      makeBox(0.24, 0.22, 26, 0xFFFFFF, -21, 0.02, 1.5, g, false, true);
-      makeBox(0.24, 0.22, 26, 0xFFFFFF, 21, 0.02, 1.5, g, false, true);
-      makeBox(0.24, 0.23, 26, 0xFFFFFF, 0, 0.02, 1.5, g, false, true);
+      // High-Visibility Indoor Futsal / Soccer Court Markings (2x scaled)
+      makeBox(84, 0.22, 0.42, 0xFFFFFF, 0, 0.02, -23.0, g, false, true);
+      makeBox(84, 0.22, 0.42, 0xFFFFFF, 0, 0.02, 29.0, g, false, true);
+      makeBox(0.42, 0.22, 52, 0xFFFFFF, -42, 0.02, 3.0, g, false, true);
+      makeBox(0.42, 0.22, 52, 0xFFFFFF, 42, 0.02, 3.0, g, false, true);
+      makeBox(0.42, 0.23, 52, 0xFFFFFF, 0, 0.02, 3.0, g, false, true);
       const centerRing = new THREE.Mesh(
-        new THREE.RingGeometry(3.6, 3.9, 36),
+        new THREE.RingGeometry(7.2, 7.8, 48),
         new THREE.MeshBasicMaterial({ color: 0xFFFFFF, side: THREE.DoubleSide })
       );
       centerRing.rotation.x = -Math.PI / 2;
-      centerRing.position.set(0, 0.14, 1.5);
+      centerRing.position.set(0, 0.14, 3.0);
       g.add(centerRing);
 
-      // Wide OX Quiz Floor Zones (O = Left Blue, X = Right Red)
-      makeBox(11, 0.22, 7, 0xDBEAFE, -9.5, 0.015, -7.2, g, false, true);
-      makeBox(11, 0.22, 7, 0xFEE2E2, 9.5, 0.015, -7.2, g, false, true);
+      // Wide OX Quiz Floor Zones (O = Left Blue, X = Right Red, 2x scaled)
+      makeBox(22, 0.22, 14, 0xDBEAFE, -19.0, 0.015, -14.4, g, false, true);
+      makeBox(22, 0.22, 14, 0xFEE2E2, 19.0, 0.015, -14.4, g, false, true);
       const oTex = makeSignTexture('O 구역', '#2563EB', '#FFFFFF', 256, 96, 52);
       const xTex = makeSignTexture('X 구역', '#DC2626', '#FFFFFF', 256, 96, 52);
-      const oPad = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 2.2), new THREE.MeshBasicMaterial({ map: oTex }));
-      oPad.rotation.x = -Math.PI / 2; oPad.position.set(-9.5, 0.15, -7.2); g.add(oPad);
-      const xPad = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 2.2), new THREE.MeshBasicMaterial({ map: xTex }));
-      xPad.rotation.x = -Math.PI / 2; xPad.position.set(9.5, 0.15, -7.2); g.add(xPad);
+      const oPad = new THREE.Mesh(new THREE.PlaneGeometry(11.0, 4.4), new THREE.MeshBasicMaterial({ map: oTex }));
+      oPad.rotation.x = -Math.PI / 2; oPad.position.set(-19.0, 0.15, -14.4); g.add(oPad);
+      const xPad = new THREE.Mesh(new THREE.PlaneGeometry(11.0, 4.4), new THREE.MeshBasicMaterial({ map: xTex }));
+      xPad.rotation.x = -Math.PI / 2; xPad.position.set(19.0, 0.15, -14.4); g.add(xPad);
 
-      // Indoor 3D Basketball Hoops on Both Ends of Court (Left = BLUE, Right = RED)
-      [-21.8, 21.8].forEach(bx => {
+      // Indoor 3D Basketball Hoops on Both Ends of Court (Left = BLUE, Right = RED, 2x scaled)
+      [-43.6, 43.6].forEach(bx => {
         const dir = bx < 0 ? 1 : -1;
         const teamColor = bx < 0 ? 0x3B82F6 : 0xEF4444;
         // Support pole & base
-        makeBox(0.55, 5.8, 0.55, teamColor, bx, 2.9, 1.5, g);
-        makeBox(1.2, 0.5, 1.2, 0x334155, bx, 0.25, 1.5, g);
+        makeBox(0.55, 5.8, 0.55, teamColor, bx, 2.9, 3.0, g);
+        makeBox(1.2, 0.5, 1.2, 0x334155, bx, 0.25, 3.0, g);
         // Backboard + Red Target Square + Orange Rim + White Net
-        makeBox(0.22, 2.4, 3.6, 0xFFFFFF, bx + dir * 0.45, 5.6, 1.5, g);
-        makeBox(0.25, 1.0, 1.4, teamColor, bx + dir * 0.48, 5.3, 1.5, g, false, false);
-        makeBox(1.1, 0.14, 1.1, 0xF97316, bx + dir * 1.15, 4.65, 1.5, g, false, false);
-        const netMesh = makeBox(0.78, 0.55, 0.78, 0xF8FAFC, bx + dir * 1.15, 4.30, 1.5, g, false, false);
+        makeBox(0.22, 2.4, 3.6, 0xFFFFFF, bx + dir * 0.45, 5.6, 3.0, g);
+        makeBox(0.25, 1.0, 1.4, teamColor, bx + dir * 0.48, 5.3, 3.0, g, false, false);
+        makeBox(1.1, 0.14, 1.1, 0xF97316, bx + dir * 1.15, 4.65, 3.0, g, false, false);
+        const netMesh = makeBox(0.78, 0.55, 0.78, 0xF8FAFC, bx + dir * 1.15, 4.30, 3.0, g, false, false);
         gymNetMeshes.push(netMesh);
         // Court key zone ring
         const keyRing = new THREE.Mesh(
-          new THREE.RingGeometry(2.0, 2.25, 24),
+          new THREE.RingGeometry(4.0, 4.5, 32),
           new THREE.MeshBasicMaterial({ color: teamColor, side: THREE.DoubleSide })
         );
         keyRing.rotation.x = -Math.PI / 2;
-        keyRing.position.set(bx + dir * 3.8, 0.14, 1.5);
+        keyRing.position.set(bx + dir * 7.6, 0.14, 3.0);
         g.add(keyRing);
       });
       [-14, 0, 14].forEach(bz => {
-        makeBox(1.2, 0.65, 5.5, 0x92400E, -22.6, 0.35, bz > 0 ? 11.5 : -13.5, g);
+        makeBox(1.2, 0.65, 5.5, 0x92400E, -45.2, 0.35, bz > 0 ? 23.0 : -27.0, g);
       });
 
       // Basketball (Orange with black seam ribs)
@@ -5686,15 +5706,15 @@
       bctx.beginPath(); bctx.arc(96, 32, 22, 0, Math.PI * 2); bctx.stroke();
       const ballTex = new THREE.CanvasTexture(ballCanvas);
       gymBall = new THREE.Mesh(
-        new THREE.SphereGeometry(0.85, 20, 20),
+        new THREE.SphereGeometry(1.0, 20, 20),
         new THREE.MeshLambertMaterial({ map: ballTex })
       );
       gymBall.castShadow = true;
-      gymBall.position.set(0, 0.85, 1.5);
+      gymBall.position.set(0, 1.0, 3.0);
       g.add(gymBall);
 
-      // Exit Portal (Clearly visible near south entrance)
-      const exitP = createPortal(0, 15.2, 0x10B981, '🏃 운동장으로 나가기', 'outdoor');
+      // Exit Portal (Clearly visible near south entrance, 2x scaled)
+      const exitP = createPortal(0, 30.4, 0x10B981, '🏃 운동장으로 나가기', 'outdoor');
       g.add(exitP.group);
       // V8: Solo Practice AI Opponent Bot ('레드봇') inside Gym
       gymRedBot = createVoxelCharacter('#EF4444', 'cap', 'boy', 'student');
@@ -5707,13 +5727,13 @@
         new THREE.MeshBasicMaterial({ color: 0xFB923C, side: THREE.DoubleSide, transparent: true, opacity: 0.78 })
       );
       shootRing.rotation.x = -Math.PI / 2;
-      shootRing.position.set(0, 0.12, -11.5);
+      shootRing.position.set(0, 0.12, -23.0);
       g.add(shootRing);
       zoneInteractables.gym.push({
         type: 'mini_event', eventKind: 'shoot',
         label: '[E] 🏀 농구 자유투 슈팅 챌린지',
-        pos: new THREE.Vector3(0, 0, -11.5),
-        radius: 3.0
+        pos: new THREE.Vector3(0, 0, -23.0),
+        radius: 3.5
       });
 
       // Gym Event: Cheerleader Dance Time on stage/sideline
@@ -5722,13 +5742,13 @@
         new THREE.MeshBasicMaterial({ color: 0xEC4899, side: THREE.DoubleSide, transparent: true, opacity: 0.78 })
       );
       danceRing.rotation.x = -Math.PI / 2;
-      danceRing.position.set(-11.0, 0.12, 0);
+      danceRing.position.set(-22.0, 0.12, 0);
       g.add(danceRing);
       zoneInteractables.gym.push({
         type: 'mini_event', eventKind: 'dance',
         label: '[E] 💃 체육관 응원단 댄스 타임',
-        pos: new THREE.Vector3(-11.0, 0, 0),
-        radius: 2.8
+        pos: new THREE.Vector3(-22.0, 0, 0),
+        radius: 3.5
       });
 
       zoneInteractables.gym.push(exitP);
@@ -6702,7 +6722,7 @@
       });
       const bgColors = { outdoor: 0x93D2F0, classroom: 0xFBF4D8, gym: 0xDCE5EE, library: 0xF9ECC9, science: 0x243B4A, english: 0xE5D3B3, music: 0xFDF2D0 };
       scene.background = new THREE.Color(bgColors[zone] || 0x93D2F0);
-      scene.fog = zone === 'outdoor' ? new THREE.Fog(0x93D2F0, 72, 160) : null;
+      scene.fog = zone === 'outdoor' ? new THREE.Fog(0x93D2F0, 140, 320) : null;
 
       const meta = {
         outdoor: { icon: '🏫', name: '야외 운동장' },
@@ -6772,7 +6792,7 @@
     }
 
     let playerMesh = createVoxelCharacter(state.color, state.costume, state.gender, state.role);
-    const playerPos = new THREE.Vector3(34, 0, 2);
+    const playerPos = new THREE.Vector3(68, 0, 4);
     let playerVelY = 0;
     let isGrounded = true;
     playerMesh.position.copy(playerPos);
@@ -6900,8 +6920,8 @@
           let tx, tz;
           if (Math.random() < 0.72) {
             // Wide random outdoor campus coordinates (avoids fixed spots!)
-            tx = -26 + Math.random() * 64;
-            tz = -16 + Math.random() * 40;
+            tx = -52 + Math.random() * 128;
+            tz = -32 + Math.random() * 80;
           } else {
             const spot = TRASH_SPOTS[Math.floor(Math.random() * TRASH_SPOTS.length)];
             tx = spot[0] + (Math.random() - 0.5) * 6;
@@ -6911,7 +6931,7 @@
             sx = tx; sz = tz; picked = true; break;
           }
         }
-        if (!picked) { sx = 22 + (Math.random() - 0.5) * 6; sz = 8 + (Math.random() - 0.5) * 6; }
+        if (!picked) { sx = 44 + (Math.random() - 0.5) * 12; sz = 16 + (Math.random() - 0.5) * 12; }
 
         const variant = TRASH_VARIANTS[Math.floor(Math.random() * TRASH_VARIANTS.length)];
         const item = new THREE.Group();
@@ -7170,12 +7190,12 @@
       cancelShotGauge(false);
 
       const aimRight = playerPos.x >= 0;
-      const hoopX = aimRight ? 20.65 : -20.65;
-      const hoopZ = isSwish ? 1.5 : (1.5 + (Math.random() < 0.5 ? -1.4 : 1.4));
+      const hoopX = aimRight ? 42.45 : -42.45;
+      const hoopZ = isSwish ? 3.0 : (3.0 + (Math.random() < 0.5 ? -1.6 : 1.6));
       const dx = hoopX - gymBall.position.x;
       const dz = hoopZ - gymBall.position.z;
-      const shotDist = Math.hypot(hoopX - gymBall.position.x, 1.5 - gymBall.position.z);
-      const frames = Math.max(28, Math.min(46, Math.round(shotDist * 1.9 + 18)));
+      const shotDist = Math.hypot(hoopX - gymBall.position.x, 3.0 - gymBall.position.z);
+      const frames = Math.max(30, Math.min(62, Math.round(shotDist * 1.45 + 18)));
       const gravity = 0.022;
       const targetY = isSwish ? 4.65 : 4.95;
       const startY = Math.max(1.6, gymBall.position.y);
@@ -7189,7 +7209,7 @@
       gymBallPickupCd = 0.55;
       redBotPickupCd = 0.95;
       gymBallShotTeam = aimRight ? 'blue' : 'red';
-      gymBallShotPts = shotDist >= 10.5 ? 3 : 2;
+      gymBallShotPts = shotDist >= 21.0 ? 3 : 2;
       gymBallTargetX = hoopX;
 
       gymBallVel.x = dx / frames;
@@ -7821,7 +7841,7 @@
 
     function resetOutdoorBall() {
       if (!outdoorSoccerBall) return;
-      outdoorSoccerBall.position.set(0, 0.55, 2.0);
+      outdoorSoccerBall.position.set(0, 0.55, 4.0);
       outdoorBallVel.set(0, 0, 0);
     }
 
@@ -8756,8 +8776,8 @@
 
     function broadcastRoomResetAtomic(scope, ts) {
       const resetPayload = { scope, ts, sender: mySessionId };
-      const soccerResetPayload = { x: 0, z: 2.0, blue: 0, red: 0, reset: true, ts, sender: mySessionId };
-      const gymResetPayload = { x: 0, z: 1.5, blue: 0, red: 0, holderId: null, reset: true, ts, sender: mySessionId };
+      const soccerResetPayload = { x: 0, z: 4.0, blue: 0, red: 0, reset: true, ts, sender: mySessionId };
+      const gymResetPayload = { x: 0, z: 3.0, blue: 0, red: 0, holderId: null, reset: true, ts, sender: mySessionId };
       if (localChannel) {
         localChannel.postMessage({ type: 'room_reset', sender: mySessionId, payload: resetPayload });
         if (scope === 'soccer' || scope === 'all') {
@@ -8848,7 +8868,7 @@
         gymBallPickupCd = 0.15;
         if (typeof goalCooldown !== 'undefined') goalCooldown = 0;
         if (typeof gymBall !== 'undefined' && gymBall) {
-          gymBall.position.set(0, 0.85, 1.5);
+          gymBall.position.set(0, 1.0, 3.0);
           if (typeof gymBallVel !== 'undefined' && gymBallVel) gymBallVel.set(0, 0, 0);
         }
       }
@@ -9373,12 +9393,12 @@
         state.zone = targetZone;
         setZoneVisibility(targetZone);
         const outdoorExitSpawns = {
-          classroom: new THREE.Vector3(0, 0, -23.0),
-          science: new THREE.Vector3(0, 0, -23.0),
-          english: new THREE.Vector3(0, 0, -23.0),
-          music: new THREE.Vector3(0, 0, -23.0),
-          gym: new THREE.Vector3(-26.5, 0, -4),
-          library: new THREE.Vector3(-26.5, 0, 21)
+          classroom: new THREE.Vector3(0, 0, -46.0),
+          science: new THREE.Vector3(0, 0, -46.0),
+          english: new THREE.Vector3(0, 0, -46.0),
+          music: new THREE.Vector3(0, 0, -46.0),
+          gym: new THREE.Vector3(-53.0, 0, -8.0),
+          library: new THREE.Vector3(-53.0, 0, 42.0)
         };
         const outdoorExitFacing = {
           classroom: 0, science: 0, english: 0, music: 0,
@@ -9386,9 +9406,9 @@
           library: Math.PI / 2
         };
         const spawns = {
-          outdoor: outdoorExitSpawns[fromZone] || new THREE.Vector3(2, 0, -14),
+          outdoor: outdoorExitSpawns[fromZone] || new THREE.Vector3(4, 0, -28),
           classroom: new THREE.Vector3(-11, 0, -8.5),
-          gym: new THREE.Vector3(0, 0, 11.5),
+          gym: new THREE.Vector3(0, 0, 23.0),
           library: new THREE.Vector3(0, 0, 11.5),
           science: new THREE.Vector3(0, 0, 9.2),
           english: new THREE.Vector3(0, 0, 9.2),
@@ -9658,11 +9678,11 @@
     document.getElementById('btn-reset-ball').addEventListener('click', () => {
       if (state.zone === 'outdoor') {
         resetOutdoorBall();
-        broadcastRoomEvent('outdoor_soccer', { x: 0, z: 2.0, reset: true, ts: Date.now(), blue: state.soccerScore.blue, red: state.soccerScore.red });
+        broadcastRoomEvent('outdoor_soccer', { x: 0, z: 4.0, reset: true, ts: Date.now(), blue: state.soccerScore.blue, red: state.soccerScore.red });
         showToast('⚽ 축구공이 중앙으로 돌아갔습니다!');
       } else {
         resetGymBall();
-        broadcastRoomEvent('gym_state', { x: 0, z: 1.5, holderId: null, reset: true, blue: state.basketballScore.blue, red: state.basketballScore.red });
+        broadcastRoomEvent('gym_state', { x: 0, z: 3.0, holderId: null, reset: true, blue: state.basketballScore.blue, red: state.basketballScore.red });
         showToast('🏀 농구공이 중앙으로 돌아갔습니다!');
       }
     });
@@ -10494,9 +10514,9 @@
           playgroundRefs.swingPivot.rotation.x = ang;
           const r = 2.48;
           playerPos.set(
-            18.6,
+            18.6 * OUTDOOR_SCALE,
             0.16 + 3.28 - Math.cos(ang) * r + 0.05,
-            24.5 + Math.sin(ang) * r
+            24.5 * OUTDOOR_SCALE + Math.sin(ang) * r
           );
           playerMesh.rotation.y = 0;
           playerMesh.rotation.x = -ang * 0.55;
@@ -10505,9 +10525,9 @@
           playgroundRefs.seesawPivot.rotation.z = tilt;
           const seatOffset = -2.0;
           playerPos.set(
-            25.5 + Math.cos(tilt) * seatOffset,
+            25.5 * OUTDOOR_SCALE + Math.cos(tilt) * seatOffset,
             0.16 + 0.72 + Math.sin(tilt) * seatOffset + 0.16,
-            27.8
+            27.8 * OUTDOOR_SCALE
           );
           playerMesh.rotation.y = Math.PI / 2;
           playerMesh.rotation.x = 0;
@@ -10517,7 +10537,7 @@
           document.getElementById('hud-bars-time').textContent = `${barsHoldSec.toFixed(1)}s`;
           document.getElementById('hud-bars-fill').style.width = `${Math.max(0, Math.min(100, barsStamina))}%`;
           const pull = (Math.sin(activeRide.t * 3.8) + 1) * 0.22;
-          playerPos.set(25.5, 0.55 + pull, 22.8);
+          playerPos.set(25.5 * OUTDOOR_SCALE, 0.55 + pull, 22.8 * OUTDOOR_SCALE);
           playerMesh.rotation.y = 0;
           playerMesh.rotation.x = Math.sin(activeRide.t * 3.8) * 0.16;
           if (barsStamina <= 0) {
@@ -10579,8 +10599,10 @@
           const nz = (moveZ / len) * speed;
 
           if (isTeacherFlying) {
-            playerPos.x = Math.max(-42, Math.min(42, playerPos.x + nx));
-            playerPos.z = Math.max(-42, Math.min(42, playerPos.z + nz));
+            const flyLimX = state.zone === 'outdoor' ? 86 : (state.zone === 'gym' ? 46 : 42);
+            const flyLimZ = state.zone === 'outdoor' ? 86 : (state.zone === 'gym' ? 34 : 42);
+            playerPos.x = Math.max(-flyLimX, Math.min(flyLimX, playerPos.x + nx));
+            playerPos.z = Math.max(-flyLimZ, Math.min(flyLimZ, playerPos.z + nz));
           } else {
             // Sub-stepped Sliding AABB Collision so fast teacher dash/flash never tunnels walls
             const steps = Math.max(1, Math.ceil(Math.hypot(nx, nz) / 0.35));
@@ -10684,7 +10706,7 @@
             gymRedBotPhase += dt;
             if (gymRedBotPhase > 2.4) {
               gymRedBotPhase = 0;
-              gymRedBotTarget.set((Math.random() - 0.5) * 16, 0, (Math.random() - 0.5) * 12);
+              gymRedBotTarget.set((Math.random() - 0.5) * 32, 0, (Math.random() - 0.5) * 24);
             }
             targetX = gymRedBotTarget.x; targetZ = gymRedBotTarget.z; spd = 2.9;
           } else if (gymBallHolderId === mySessionId) {
@@ -10700,8 +10722,8 @@
           } else {
             gymRedBotPos.y = 0;
           }
-          gymRedBotPos.x = Math.max(-20, Math.min(20, gymRedBotPos.x));
-          gymRedBotPos.z = Math.max(-10, Math.min(13, gymRedBotPos.z));
+          gymRedBotPos.x = Math.max(-40, Math.min(40, gymRedBotPos.x));
+          gymRedBotPos.z = Math.max(-20, Math.min(26, gymRedBotPos.z));
           gymRedBot.position.copy(gymRedBotPos);
           if (gymRedBotLabelEl) { window._gymRedBotLabelEl = gymRedBotLabelEl; projectLabel(gymRedBotPos, gymRedBotLabelEl, state.started); }
           // RedBot picks up loose ball (fair distance + cooldown)
@@ -10780,21 +10802,21 @@
             gymBallVel.z *= 0.94;
           }
 
-          // Bounce off gym walls (48x36 court)
-          if (gymBall.position.z < -12.0 || gymBall.position.z > 16.0) {
+          // Bounce off gym walls (96x72 court, 2x scaled)
+          if (gymBall.position.z < -24.0 || gymBall.position.z > 32.0) {
             gymBallVel.z *= -0.82;
-            gymBall.position.z = Math.max(-12.0, Math.min(16.0, gymBall.position.z));
+            gymBall.position.z = Math.max(-24.0, Math.min(32.0, gymBall.position.z));
           }
-          if (gymBall.position.x < -22.5 || gymBall.position.x > 22.5) {
+          if (gymBall.position.x < -45.0 || gymBall.position.x > 45.0) {
             gymBallVel.x *= -0.82;
-            gymBall.position.x = Math.max(-22.5, Math.min(22.5, gymBall.position.x));
+            gymBall.position.x = Math.max(-45.0, Math.min(45.0, gymBall.position.x));
           }
         }
 
         // Basketball Rim Bounce (Timing Miss) & Hoop Scoring (+2/+3 pts ONLY on green timing!)
         if (goalCooldown > 0) {
           goalCooldown--;
-        } else if (!gymBallHeld && gymBallHolderId === null && Math.abs(gymBall.position.x) > 19.6 && gymBall.position.y > 0.4) {
+        } else if (!gymBallHeld && gymBallHolderId === null && Math.abs(gymBall.position.x) > 40.5 && gymBall.position.y > 0.4) {
           if (gymBallAirborne && !gymBallWillScore && !gymBallMissBounced) {
             gymBallMissBounced = true;
             gymBallVel.x *= -0.45;
@@ -10802,8 +10824,8 @@
             gymBallVel.y = 0.18;
             playSFX('wrong');
             showToast('😅 타이밍이 살짝 빗나갔어요! 림 맞고 튕김');
-          } else if (gymBallWillScore && Math.abs(gymBall.position.z - 1.5) < 2.8) {
-            if (gymBall.position.x < -20.2) {
+          } else if (gymBallWillScore && Math.abs(gymBall.position.z - 3.0) < 3.6) {
+            if (gymBall.position.x < -41.4) {
             const pts = gymBallAirborne ? gymBallShotPts : 2;
             state.basketballScore.red += pts;
             updateScoreboardUI();
@@ -10819,7 +10841,7 @@
             broadcastRoomEvent('gym_state', { x: gymBall.position.x, z: gymBall.position.z, blue: state.basketballScore.blue, red: state.basketballScore.red });
             if (gymResetTimeout) clearTimeout(gymResetTimeout);
             gymResetTimeout = setTimeout(resetGymBall, 950);
-            } else if (gymBall.position.x > 20.2) {
+            } else if (gymBall.position.x > 41.4) {
             const pts = gymBallAirborne ? gymBallShotPts : 2;
             state.basketballScore.blue += pts;
             updateScoreboardUI();
@@ -11278,20 +11300,20 @@
           outdoorSoccerBall.rotation.z -= outdoorBallVel.x * 0.65;
           outdoorSoccerBall.rotation.x += outdoorBallVel.z * 0.65;
           outdoorBallVel.multiplyScalar(0.96);
-          // Soft field boundaries
-          if (outdoorSoccerBall.position.z < -8.5 || outdoorSoccerBall.position.z > 12.5) {
+          // Soft field boundaries (2x scaled)
+          if (outdoorSoccerBall.position.z < -17.0 || outdoorSoccerBall.position.z > 25.0) {
             outdoorBallVel.z *= -0.8;
-            outdoorSoccerBall.position.z = Math.max(-8.5, Math.min(12.5, outdoorSoccerBall.position.z));
+            outdoorSoccerBall.position.z = Math.max(-17.0, Math.min(25.0, outdoorSoccerBall.position.z));
           }
-          if (outdoorSoccerBall.position.x < -19.8 || outdoorSoccerBall.position.x > 19.8) {
+          if (outdoorSoccerBall.position.x < -39.6 || outdoorSoccerBall.position.x > 39.6) {
             outdoorBallVel.x *= -0.8;
-            outdoorSoccerBall.position.x = Math.max(-19.8, Math.min(19.8, outdoorSoccerBall.position.x));
+            outdoorSoccerBall.position.x = Math.max(-39.6, Math.min(39.6, outdoorSoccerBall.position.x));
           }
-          // Goal Detection (goals at x = -18.2, 18.2, z = 2.0)
+          // Goal Detection (goals at x = -36.4, 36.4, z = 4.0)
           if (outdoorGoalCooldown > 0) {
             outdoorGoalCooldown--;
-          } else if (Math.abs(outdoorSoccerBall.position.z - 2.0) < 2.6) {
-            if (outdoorSoccerBall.position.x < -18.2) {
+          } else if (Math.abs(outdoorSoccerBall.position.z - 4.0) < 5.2) {
+            if (outdoorSoccerBall.position.x < -36.4) {
               state.soccerScore.red++;
               updateScoreboardUI();
               state.goalsScored++;
@@ -11305,7 +11327,7 @@
                 broadcastRoomEvent('outdoor_soccer', { x: outdoorSoccerBall.position.x, z: outdoorSoccerBall.position.z, blue: state.soccerScore.blue, red: state.soccerScore.red });
               }
               setTimeout(resetOutdoorBall, 900);
-            } else if (outdoorSoccerBall.position.x > 18.2) {
+            } else if (outdoorSoccerBall.position.x > 36.4) {
               state.soccerScore.blue++;
               updateScoreboardUI();
               state.goalsScored++;
