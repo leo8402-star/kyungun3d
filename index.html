@@ -746,7 +746,7 @@
                 <span id="hud-zone-name" class="font-game text-xs sm:text-base text-slate-800 leading-tight">야외 운동장</span>
                 <span id="hud-room-tag" class="text-[10px] font-bold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-md">방 101</span>
                 <span id="hud-net-status" class="text-[10px] font-bold bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-md">연결 중</span>
-                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v29</span>
+                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v30</span>
               </div>
               <div class="text-[10px] sm:text-[11px] font-bold text-slate-500">
                 현재 구역 <span id="hud-zone-count" class="text-sky-600">1</span>명 / 방 전체 <span id="hud-total-count" class="text-emerald-600">1</span>명
@@ -2130,11 +2130,49 @@
       document.querySelectorAll('.title-room-text').forEach(el => el.textContent = state.roomId);
     }
 
+    // V30: Clock-skew-proof remote presence tracking (immune to ±5~10 min phone/PC clock differences!)
+    window._playerLastSeen = window._playerLastSeen || {};
+    window._playerLastSig = window._playerLastSig || {};
+    const PLAYER_CLOCK_SKEW_TOLERANCE_MS = 12 * 60 * 1000; // 12분 허용 (기기 시계 오차 방어)
+    const PLAYER_ACTIVE_LOCAL_TTL_MS = 60 * 1000;          // 로컬 수신 기준 60초 미갱신 시 오프라인
+
+    function isRemotePlayerActive(pid, data, now = Date.now()) {
+      if (!data || data.offline) {
+        if (window._playerLastSeen) delete window._playerLastSeen[pid];
+        if (window._playerLastSig) delete window._playerLastSig[pid];
+        return false;
+      }
+      if (pid === mySessionId) {
+        window._playerLastSeen[pid] = now;
+        return true;
+      }
+      const sig = `${data.updatedAt || 0}|${data.x}|${data.y}|${data.z}|${data.zone}|${data.rotY}|${data.nickname}|${data.role}`;
+      const prevSig = window._playerLastSig[pid];
+      if (prevSig === undefined) {
+        // First time seen in this session: accept unless clearly abandoned (>12m away from local clock)
+        const upTs = Number(data.updatedAt) || 0;
+        if (upTs > 0 && Math.abs(now - upTs) > PLAYER_CLOCK_SKEW_TOLERANCE_MS) {
+          window._playerLastSig[pid] = sig; // Remember stale sig so any new heartbeat activates immediately!
+          return false;
+        }
+        window._playerLastSig[pid] = sig;
+        window._playerLastSeen[pid] = now;
+        return true;
+      }
+      if (sig !== prevSig) {
+        window._playerLastSig[pid] = sig;
+        window._playerLastSeen[pid] = now;
+        return true;
+      }
+      const lastSeen = window._playerLastSeen[pid] || 0;
+      return lastSeen > 0 && (now - lastSeen <= PLAYER_ACTIVE_LOCAL_TTL_MS);
+    }
+
     function hasActiveTeacherInCache(targetRoomId) {
       if (targetRoomId !== state.roomId) return false;
       const now = Date.now();
       const isActiveTeacher = (pid, data) =>
-        pid !== mySessionId && data && !data.offline && (now - (data.updatedAt || 0) <= 45000) && data.role === 'teacher';
+        pid !== mySessionId && data && !data.offline && data.role === 'teacher' && isRemotePlayerActive(pid, data, now);
       for (const [pid, info] of Object.entries(state.remotePlayers || {})) {
         if (isActiveTeacher(pid, info && info.data)) return true;
       }
@@ -2154,13 +2192,15 @@
           snap.forEach(docSnap => {
             const pid = docSnap.id;
             const data = docSnap.data();
-            if (pid !== mySessionId && data && !data.offline && (now - (data.updatedAt || 0) <= 45000) && data.role === 'teacher') {
+            const upTs = Number(data && data.updatedAt) || 0;
+            const withinSkew = upTs > 0 ? Math.abs(now - upTs) <= PLAYER_CLOCK_SKEW_TOLERANCE_MS : false;
+            if (pid !== mySessionId && data && !data.offline && data.role === 'teacher' && withinSkew) {
               found = true;
             }
           });
           return found;
         } catch (err) {
-          console.warn('Teacher room check failed, using cache:', err);
+          console.warn('[PlayersSync] Teacher room check failed, using cache:', err);
         }
       }
       return hasActiveTeacherInCache(targetRoomId);
@@ -2188,6 +2228,8 @@
         window.history.replaceState({}, '', u.toString());
       } catch (e) {}
       // Clear remote players from previous room
+      window._playerLastSeen = {};
+      window._playerLastSig = {};
       Object.keys(state.remotePlayers).forEach(removeRemotePlayer);
       Object.keys(localPeers).forEach(k => delete localPeers[k]);
       updateRoomUI();
@@ -2427,18 +2469,23 @@
         snap.forEach(docSnap => {
           const pid = docSnap.id;
           const data = docSnap.data();
-          if (!data || data.offline || (now - (data.updatedAt || 0) > 45000)) return;
+          if (!isRemotePlayerActive(pid, data, now)) return;
           activeIds.add(pid);
           roster.push({ uid: pid, nickname: data.nickname || '친구', role: data.role || 'student', zone: data.zone || 'outdoor' });
           if (pid !== mySessionId) {
             try {
               updateRemotePlayer(pid, data);
             } catch (err) {
-              console.warn('updateRemotePlayer error:', pid, err);
+              console.warn('[PlayersSync] updateRemotePlayer error:', pid, err);
             }
             if (data.zone === state.zone) zoneCount++;
           }
         });
+        // Ensure local player is always counted in roster once started
+        if (state.started && !activeIds.has(mySessionId)) {
+          activeIds.add(mySessionId);
+          roster.push({ uid: mySessionId, nickname: state.nickname, role: state.role, zone: state.zone });
+        }
 
         Object.keys(state.remotePlayers).forEach(pid => {
           if (!activeIds.has(pid)) removeRemotePlayer(pid);
@@ -6849,7 +6896,9 @@
     }
 
     let playerMesh = createVoxelCharacter(state.color, state.costume, state.gender, state.role);
-    const playerPos = new THREE.Vector3(68, 0, 4);
+    const GATE_SPAWN_POS = new THREE.Vector3(78.0, 0, 4.0);
+    const GATE_SPAWN_ROT_Y = -Math.PI / 2;
+    const playerPos = GATE_SPAWN_POS.clone();
     let playerVelY = 0;
     let isGrounded = true;
     playerMesh.position.copy(playerPos);
@@ -7209,7 +7258,7 @@
       if (!gymBallHolderId || gymBallHolderId === mySessionId || gymBallHolderId === 'redbot') return false;
       const rp = state.remotePlayers && state.remotePlayers[gymBallHolderId];
       const now = Date.now();
-      const alive = rp && rp.data && !rp.data.offline && rp.data.zone === 'gym' && (now - (rp.data.updatedAt || 0) <= 45000);
+      const alive = rp && rp.data && !rp.data.offline && rp.data.zone === 'gym' && isRemotePlayerActive(gymBallHolderId, rp.data, now);
       if (!alive) {
         gymBallHolderId = null;
         gymBallHeld = false;
@@ -9506,7 +9555,7 @@
           library: Math.PI / 2
         };
         const spawns = {
-          outdoor: outdoorExitSpawns[fromZone] || new THREE.Vector3(4, 0, -28),
+          outdoor: outdoorExitSpawns[fromZone] || GATE_SPAWN_POS.clone(),
           classroom: new THREE.Vector3(-11, 0, -8.5),
           gym: new THREE.Vector3(0, 0, 23.0),
           library: new THREE.Vector3(0, 0, 11.5),
@@ -9518,8 +9567,8 @@
         playerVelY = 0;
         isGrounded = true;
         playerMesh.position.copy(playerPos);
-        if (targetZone === 'outdoor' && outdoorExitFacing[fromZone] !== undefined) {
-          playerMesh.rotation.y = outdoorExitFacing[fromZone];
+        if (targetZone === 'outdoor') {
+          playerMesh.rotation.y = outdoorExitFacing[fromZone] !== undefined ? outdoorExitFacing[fromZone] : GATE_SPAWN_ROT_Y;
         }
         syncMyState(true);
         setTimeout(() => {
@@ -10215,7 +10264,9 @@
       scene.remove(playerMesh);
       playerMesh = createVoxelCharacter(state.color, state.costume, state.gender, state.role);
       if (myLabelEl) myLabelEl.dataset.role = state.role;
+      playerPos.copy(GATE_SPAWN_POS);
       playerMesh.position.copy(playerPos);
+      playerMesh.rotation.y = GATE_SPAWN_ROT_Y;
       scene.add(playerMesh);
       updateLabelName(myLabelEl, state.nickname, state.role, state.selectedTitle);
       document.getElementById('btn-open-gm').classList.toggle('hidden', state.role !== 'teacher');
@@ -10699,7 +10750,7 @@
           const nz = (moveZ / len) * speed;
 
           if (isTeacherFlying) {
-            const flyLimX = state.zone === 'outdoor' ? 86 : (state.zone === 'gym' ? 46 : 42);
+            const flyLimX = state.zone === 'outdoor' ? 96 : (state.zone === 'gym' ? 46 : 42);
             const flyLimZ = state.zone === 'outdoor' ? 86 : (state.zone === 'gym' ? 34 : 42);
             playerPos.x = Math.max(-flyLimX, Math.min(flyLimX, playerPos.x + nx));
             playerPos.z = Math.max(-flyLimZ, Math.min(flyLimZ, playerPos.z + nz));
