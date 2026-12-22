@@ -746,7 +746,7 @@
                 <span id="hud-zone-name" class="font-game text-xs sm:text-base text-slate-800 leading-tight">야외 운동장</span>
                 <span id="hud-room-tag" class="text-[10px] font-bold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-md">방 101</span>
                 <span id="hud-net-status" class="text-[10px] font-bold bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-md">연결 중</span>
-                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v33</span>
+                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v34</span>
               </div>
               <div class="text-[10px] sm:text-[11px] font-bold text-slate-500">
                 현재 구역 <span id="hud-zone-count" class="text-sky-600">1</span>명 / 방 전체 <span id="hud-total-count" class="text-emerald-600">1</span>명
@@ -1096,6 +1096,7 @@
       </div>
 
       <button type="button" onclick="closeModal('modal-room')" class="btn-voxel w-full py-2.5 rounded-xl bg-emerald-500 text-white font-game text-base">닫기</button>
+      <div id="room-sync-diag" class="mt-2 px-2 py-1 rounded-lg bg-slate-100 text-[10px] font-bold text-slate-500 text-center truncate">방:- | 내ID:- | 활성:0명 | 쓰기:대기 | 읽기:대기</div>
     </div>
   </div>
 
@@ -1428,7 +1429,8 @@
   <script>
     // Safe dynamic Firebase loader: NEVER blocks 3D rendering, title screen, or local multiplayer if CDN/CORS fails!
     let initializeApp = null, getAuth = null, signInAnonymously = null, signInWithCustomToken = null;
-    let getFirestore = null, doc = null, setDoc = null, addDoc = null, getDocs = null, onSnapshot = null, collection = null;
+    let getDatabase = null, dbRef = null, dbSet = null, dbUpdate = null, dbRemove = null, onValue = null, onDisconnect = null, dbGet = null, dbPush = null, dbQuery = null, limitToLast = null, rtdbServerTimestamp = null;
+    let unsubConnected = null, rtdbWriteStatus = '대기', rtdbReadStatus = '대기', rtdbLastActiveCount = 0, lastRegisteredDisconnectRoom = null;
     const TEACHER_PASSWORD = 'kw2027';
 
     // =========================================================================
@@ -1438,6 +1440,7 @@
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyCnDMoQA-wp5AtFQqAQbFONcuBikfnncg4",
       authDomain: "kyungun3d.firebaseapp.com",
+      databaseURL: "https://kyungun3d-default-rtdb.asia-southeast1.firebasedatabase.app",
       projectId: "kyungun3d",
       storageBucket: "kyungun3d.firebasestorage.app",
       messagingSenderId: "557469209336",
@@ -1446,7 +1449,7 @@
     };
     const rawFirebaseConfig = typeof __firebase_config !== 'undefined' ? __firebase_config : DEFAULT_FIREBASE_CONFIG;
 
-    function sanitizeFirestoreData(obj) {
+    function sanitizeRtdbData(obj) {
       if (!obj || typeof obj !== 'object') return obj;
       const clean = {};
       Object.keys(obj).forEach((k) => {
@@ -1455,7 +1458,7 @@
         if (typeof v === 'number' && !Number.isFinite(v)) {
           clean[k] = 0;
         } else if (v && typeof v === 'object' && !Array.isArray(v)) {
-          clean[k] = sanitizeFirestoreData(v);
+          clean[k] = sanitizeRtdbData(v);
         } else {
           clean[k] = v;
         }
@@ -2143,21 +2146,18 @@
 
     async function hasActiveTeacherInRoom(targetRoomId) {
       if (hasActiveTeacherInCache(targetRoomId)) return true;
-      if (isOnline && db && getDocs && collection) {
+      if (isOnline && db && dbGet && dbRef) {
         try {
-          const snap = await getDocs(collection(db, 'artifacts', appId, 'public', 'data', `players_${targetRoomId}`));
+          const snap = await dbGet(dbRef(db, `rooms/${targetRoomId}/players`));
+          const all = snap && snap.exists() ? snap.val() : null;
+          if (!all || typeof all !== 'object') return false;
           const now = Date.now();
-          let found = false;
-          snap.forEach(docSnap => {
-            const pid = docSnap.id;
-            const data = docSnap.data();
-            if (pid !== mySessionId && data && !data.offline && (now - (data.updatedAt || 0) <= 45000) && data.role === 'teacher') {
-              found = true;
-            }
+          return Object.keys(all).some(pid => {
+            const data = all[pid];
+            return pid !== mySessionId && data && !data.offline && (now - (Number(data.updatedAt) || 0) <= 60000) && data.role === 'teacher';
           });
-          return found;
         } catch (err) {
-          console.warn('Teacher room check failed, using cache:', err);
+          console.warn('RTDB teacher room check failed, using cache:', err);
         }
       }
       return hasActiveTeacherInCache(targetRoomId);
@@ -2185,6 +2185,11 @@
         window.history.replaceState({}, '', u.toString());
       } catch (e) {}
       // V27.2: Reset join timestamp and one-shot dedup trackers when switching rooms
+      if (isOnline && db && dbRef && dbRemove && state.started) {
+        dbRemove(dbRef(db, `rooms/${state.roomId}/players/${mySessionId}`)).catch(() => {});
+      }
+      lastRegisteredDisconnectRoom = null;
+      lastSyncSig = '';
       window._roomJoinedAt = Date.now();
       window._isInitialRoomSnap = true;
       window._lastResetTs = 0;
@@ -2214,16 +2219,26 @@
     // =========================================================================
     // 2. FIREBASE INITIALIZATION + LOCAL TAB BROADCAST FALLBACK
     // =========================================================================
-    function updateNetBadge(mode) {
+    function updateRoomSyncDiag() {
+      const el = document.getElementById('room-sync-diag');
+      if (!el) return;
+      const shortId = (typeof mySessionId === 'string' && mySessionId) ? mySessionId.slice(0, 8) : '-';
+      el.textContent = `방:${state.roomId} | 내ID:${shortId} | 활성:${rtdbLastActiveCount}명 | 쓰기:${rtdbWriteStatus} | 읽기:${rtdbReadStatus}`;
+    }
+
+    function updateNetBadge(mode, tip = '') {
       const el = document.getElementById('hud-net-status');
       if (!el) return;
       if (mode === 'cloud') {
         el.textContent = '🟢 실시간 서버';
+        el.title = tip || 'RTDB 연결됨';
         el.className = 'text-[10px] font-bold bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded-md';
       } else {
         el.textContent = '🟡 로컬 동시접속';
+        el.title = tip || '오프라인 로컬 폴백';
         el.className = 'text-[10px] font-bold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded-md';
       }
+      updateRoomSyncDiag();
     }
 
     function renderRosterUI(roster, zoneCount) {
@@ -2366,6 +2381,15 @@
       localChannel.postMessage({ type: 'hello', sender: mySessionId });
     }
 
+    function registerPlayerOnDisconnect(roomId) {
+      if (!isOnline || !db || !dbRef || !onDisconnect || !mySessionId) return;
+      try {
+        const pRef = dbRef(db, `rooms/${roomId}/players/${mySessionId}`);
+        onDisconnect(pRef).remove().catch(() => {});
+        lastRegisteredDisconnectRoom = roomId;
+      } catch (e) {}
+    }
+
     async function initFirebase() {
       if (!rawFirebaseConfig) {
         setupLocalBroadcastChannel();
@@ -2373,27 +2397,32 @@
       }
       try {
         if (!initializeApp) {
-          const [appMod, authMod, fsMod] = await Promise.all([
+          const [appMod, authMod, rtdbMod] = await Promise.all([
             import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
             import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
-            import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+            import("https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js")
           ]);
           initializeApp = appMod.initializeApp;
           getAuth = authMod.getAuth;
           signInAnonymously = authMod.signInAnonymously;
           signInWithCustomToken = authMod.signInWithCustomToken;
-          getFirestore = fsMod.getFirestore;
-          doc = fsMod.doc;
-          setDoc = fsMod.setDoc;
-          addDoc = fsMod.addDoc;
-          onSnapshot = fsMod.onSnapshot;
-          getDocs = fsMod.getDocs;
-          collection = fsMod.collection;
+          getDatabase = rtdbMod.getDatabase;
+          dbRef = rtdbMod.ref;
+          dbSet = rtdbMod.set;
+          dbUpdate = rtdbMod.update;
+          dbRemove = rtdbMod.remove;
+          onValue = rtdbMod.onValue;
+          onDisconnect = rtdbMod.onDisconnect;
+          dbGet = rtdbMod.get;
+          dbPush = rtdbMod.push;
+          dbQuery = rtdbMod.query;
+          limitToLast = rtdbMod.limitToLast;
+          rtdbServerTimestamp = rtdbMod.serverTimestamp;
         }
         const cfg = typeof rawFirebaseConfig === 'string' ? JSON.parse(rawFirebaseConfig) : rawFirebaseConfig;
         const app = initializeApp(cfg);
         auth = getAuth(app);
-        db = getFirestore(app);
+        db = getDatabase(app);
         if (initialAuthToken) {
           await signInWithCustomToken(auth, initialAuthToken);
         } else {
@@ -2402,63 +2431,92 @@
         currentUser = auth.currentUser;
         if (currentUser) {
           isOnline = true;
-          updateNetBadge('cloud');
+          updateNetBadge('cloud', 'RTDB 연결됨');
+          if (typeof unsubConnected === 'function') { unsubConnected(); unsubConnected = null; }
+          unsubConnected = onValue(dbRef(db, '.info/connected'), (snap) => {
+            if (snap && snap.val() === true) {
+              updateNetBadge('cloud', 'RTDB 연결됨');
+              registerPlayerOnDisconnect(state.roomId);
+              if (state.started) syncMyState(true);
+            } else {
+              updateNetBadge('local', 'RTDB 재연결 중...');
+            }
+          });
           setupRoomListeners();
           if (state.started) syncMyState(true);
         } else {
+          updateNetBadge('local', '인증 사용자 없음');
           setupLocalBroadcastChannel();
         }
       } catch (err) {
-        console.warn('Firebase offline fallback mode:', err);
+        const code = (err && (err.code || err.message)) ? String(err.code || err.message).slice(0, 60) : 'unknown';
+        console.warn('Firebase RTDB offline fallback mode:', err);
         isOnline = false;
+        rtdbReadStatus = `ERR(${code})`;
+        updateNetBadge('local', `RTDB 연결 실패: ${code}`);
         setupLocalBroadcastChannel();
       }
     }
 
     function setupRoomListeners() {
-      if (!db || !currentUser) return;
-      if (unsubPlayers) unsubPlayers();
-      if (unsubChat) unsubChat();
-      if (unsubGuestbook) unsubGuestbook();
+      if (!db || !currentUser || !dbRef || !onValue) return;
+      if (typeof unsubPlayers === 'function') { unsubPlayers(); unsubPlayers = null; }
+      if (typeof unsubChat === 'function') { unsubChat(); unsubChat = null; }
+      if (typeof unsubGuestbook === 'function') { unsubGuestbook(); unsubGuestbook = null; }
+      if (typeof window._unsubRoomLive === 'function') { window._unsubRoomLive(); window._unsubRoomLive = null; }
 
-      const playersCol = collection(db, 'artifacts', appId, 'public', 'data', `players_${state.roomId}`);
-      unsubPlayers = onSnapshot(playersCol, (snap) => {
-        const now = Date.now();
+      registerPlayerOnDisconnect(state.roomId);
+
+      // 1) Active Players Roster (RTDB onDisconnect auto-removes disconnected players)
+      const playersRef = dbRef(db, `rooms/${state.roomId}/players`);
+      unsubPlayers = onValue(playersRef, (snap) => {
+        rtdbReadStatus = 'OK';
+        const val = (snap && snap.exists()) ? snap.val() : null;
         const activeIds = new Set();
         const roster = [];
         let zoneCount = state.started ? 1 : 0;
 
-        snap.forEach(docSnap => {
-          const pid = docSnap.id;
-          const data = docSnap.data();
-          if (!data || data.offline || (now - (data.updatedAt || 0) > 45000)) return;
-          activeIds.add(pid);
-          roster.push({ uid: pid, nickname: data.nickname || '친구', role: data.role || 'student', zone: data.zone || 'outdoor' });
-          if (pid !== mySessionId) {
-            updateRemotePlayer(pid, data);
-            if (data.zone === state.zone) zoneCount++;
-          }
-        });
+        if (val && typeof val === 'object') {
+          Object.keys(val).forEach(pid => {
+            const data = val[pid];
+            if (!data || data.offline) return;
+            activeIds.add(pid);
+            roster.push({ uid: pid, nickname: data.nickname || '친구', role: data.role || 'student', zone: data.zone || 'outdoor' });
+            if (pid !== mySessionId) {
+              updateRemotePlayer(pid, data);
+              if (data.zone === state.zone) zoneCount++;
+            }
+          });
+        }
 
         Object.keys(state.remotePlayers).forEach(pid => {
           if (!activeIds.has(pid)) removeRemotePlayer(pid);
         });
 
+        rtdbLastActiveCount = roster.length || (state.started ? 1 : 0);
         renderRosterUI(roster, zoneCount);
-      }, (err) => console.warn('Firestore players listener error:', err));
+        updateRoomSyncDiag();
+      }, (err) => {
+        const code = (err && err.code) ? err.code : 'ERR';
+        rtdbReadStatus = `ERR(${code})`;
+        updateRoomSyncDiag();
+        console.warn('RTDB players listener error:', err);
+      });
 
-      const chatCol = collection(db, 'artifacts', appId, 'public', 'data', `chat_${state.roomId}`);
-      unsubChat = onSnapshot(chatCol, (snap) => {
+      // 2) Chat (limitToLast 40 for bandwidth savings)
+      const chatRef = dbQuery ? dbQuery(dbRef(db, `rooms/${state.roomId}/chat`), limitToLast(40)) : dbRef(db, `rooms/${state.roomId}/chat`);
+      unsubChat = onValue(chatRef, (snap) => {
+        const val = (snap && snap.exists()) ? snap.val() : null;
         const msgs = [];
-        snap.forEach(d => msgs.push({ id: d.id, ...d.data() }));
+        if (val && typeof val === 'object') {
+          Object.keys(val).forEach(id => msgs.push({ id, ...val[id] }));
+        }
         msgs.sort((a, b) => (a.ts || 0) - (b.ts || 0));
-        const recent = msgs.slice(-30);
-        renderChatLog(recent);
-      }, (err) => console.warn('Firestore chat listener error:', err));
+        renderChatLog(msgs.slice(-30));
+      }, (err) => console.warn('RTDB chat listener error:', err));
 
-      const roomLiveRef = doc(db, 'artifacts', appId, 'public', 'data', `roomState_${state.roomId}`, 'live');
-      if (window._unsubRoomLive) window._unsubRoomLive();
-      // V27.2: Multi-layer guard against stale cached/server one-shot events (especially summon)
+      // 3) Live Room State & One-Shot Events (V27.2 stale-event & summon guards 100% preserved)
+      const roomLiveRef = dbRef(db, `rooms/${state.roomId}/live`);
       const toEvtMs = (raw) => {
         if (raw == null) return 0;
         if (typeof raw === 'object' && typeof raw.toMillis === 'function') return Number(raw.toMillis()) || 0;
@@ -2468,19 +2526,15 @@
       window._toEvtMs = toEvtMs;
       window._roomJoinedAt = Date.now();
       window._isInitialRoomSnap = true;
-      window._unsubRoomLive = onSnapshot(roomLiveRef, (snap) => {
-        if (!snap || !snap.exists()) return; // Keep _isInitialRoomSnap=true on empty/missing snapshot
-        const d = snap.data();
-        if (!d) return;
-        const fromCache = !!(snap.metadata && snap.metadata.fromCache);
+      window._unsubRoomLive = onValue(roomLiveRef, (snap) => {
+        if (!snap || !snap.exists()) return;
+        const d = snap.val();
+        if (!d || typeof d !== 'object') return;
         const isInitSnap = !!window._isInitialRoomSnap;
         const joinedAt = Number(window._roomJoinedAt) || Date.now();
         const nowTs = Date.now();
-        // Only clear initial-snapshot flag on the first real server snapshot
-        if (!fromCache && isInitSnap) {
+        if (isInitSnap) {
           window._isInitialRoomSnap = false;
-        }
-        const consumeOneShotTs = () => {
           const rTs = toEvtMs(d.reset && d.reset.ts);
           if (rTs) window._lastResetTs = Math.max(window._lastResetTs || 0, rTs);
           const gmTs = toEvtMs(d.gm && d.gm.ts);
@@ -2499,31 +2553,27 @@
           if (dnTs) window._lastDanceTs = dnTs;
           const smTs = toEvtMs(d.summon && d.summon.ts);
           if (smTs) window._lastSummonTs = smTs;
-        };
-        if (isInitSnap || fromCache) {
-          consumeOneShotTs();
         }
         const isFreshEvt = (evt) => {
-          if (isInitSnap || fromCache || !evt || evt.sender === mySessionId) return false;
+          if (isInitSnap || !evt || evt.sender === mySessionId) return false;
           const ts = toEvtMs(evt.ts);
           if (!ts || ts < joinedAt) return false;
           if (Math.abs(nowTs - ts) > 15000) return false;
           return true;
         };
-        // V26: Process room reset FIRST so monotonic reset timestamps guard older gym/soccer packets in the same snapshot
         if (isFreshEvt(d.reset)) {
           const rTs = toEvtMs(d.reset.ts);
           if (rTs > (window._lastResetTs || 0)) {
             applyRoomReset(d.reset.scope || 'all', false, rTs);
           }
         }
-        // Persistent room state (scores, ball positions, weather) always applies
+        // Persistent state (scores, ball positions, weather) always applies
         if (d.gym && d.gym.sender !== mySessionId) applySyncedGymState(d.gym);
-        if (d.ox && d.ox.sender !== mySessionId && !isInitSnap && !fromCache) {
+        if (d.ox && d.ox.sender !== mySessionId && !isInitSnap) {
           const oxTs = toEvtMs(d.ox.ts);
           if (oxTs >= joinedAt && Math.abs(nowTs - oxTs) <= 15000) applySyncedOXState(d.ox);
         }
-        if (d.tag && d.tag.sender !== mySessionId && !isInitSnap && !fromCache) {
+        if (d.tag && d.tag.sender !== mySessionId && !isInitSnap) {
           const tgTs = toEvtMs(d.tag.ts);
           if (tgTs >= joinedAt && Math.abs(nowTs - tgTs) <= 15000) applySyncedTagState(d.tag);
         }
@@ -2570,7 +2620,6 @@
             }
           }
         }
-        // (d.reset already processed at top of snapshot listener to prevent stale score overwrite)
         if (isFreshEvt(d.freeze)) {
           const frTs = toEvtMs(d.freeze.ts);
           if (frTs !== window._lastFreezeTs) {
@@ -2618,17 +2667,21 @@
             if (typeof updateScoreboardUI === 'function') updateScoreboardUI();
           }
         }
-      }, (err) => console.warn('Firestore roomState listener error:', err));
+      }, (err) => console.warn('RTDB roomState listener error:', err));
 
-      const gbCol = collection(db, 'artifacts', appId, 'public', 'data', `guestbook_${state.roomId}`);
-      unsubGuestbook = onSnapshot(gbCol, (snap) => {
+      // 4) Guestbook (limitToLast 50)
+      const gbRef = dbQuery ? dbQuery(dbRef(db, `rooms/${state.roomId}/guestbook`), limitToLast(50)) : dbRef(db, `rooms/${state.roomId}/guestbook`);
+      unsubGuestbook = onValue(gbRef, (snap) => {
+        const val = (snap && snap.exists()) ? snap.val() : null;
         const cls = [];
         const lib = [];
-        snap.forEach(d => {
-          const item = d.data();
-          if (item.type === 'library') lib.push(item);
-          else cls.push(item);
-        });
+        if (val && typeof val === 'object') {
+          Object.values(val).forEach(item => {
+            if (!item) return;
+            if (item.type === 'library') lib.push(item);
+            else cls.push(item);
+          });
+        }
         cls.sort((a, b) => (b.ts || 0) - (a.ts || 0));
         lib.sort((a, b) => (b.ts || 0) - (a.ts || 0));
         if (cls.length > 0) state.guestbooks.classroom = cls;
@@ -2636,7 +2689,7 @@
         if (document.getElementById('modal-guestbook').classList.contains('is-open')) {
           renderGuestbookList();
         }
-      }, (err) => console.warn('Firestore guestbook listener error:', err));
+      }, (err) => console.warn('RTDB guestbook listener error:', err));
     }
 
     // V18: Teacher Superhero & Magic Powers State
@@ -2949,11 +3002,27 @@
     }
 
     let lastSyncTime = 0;
+    let lastSyncSig = '';
+    const r2 = (v) => Math.round((Number(v) || 0) * 100) / 100;
     function syncMyState(force = false, extra = {}) {
       if (!state.started) return;
       const now = Date.now();
-      if (!force && now - lastSyncTime < 120) return;
+      const hasExtra = extra && Object.keys(extra).length > 0;
+      if (!force && !hasExtra && now - lastSyncTime < 250) return;
+
+      const rx = r2(playerPos.x);
+      const ry = r2(playerPos.y);
+      const rz = r2(playerPos.z);
+      const rRot = r2(playerMesh.rotation.y);
+      const heroMode = state.role === 'teacher' ? !!teacherPowers.heroMode : false;
+      const heroFlying = state.role === 'teacher' ? !!teacherPowers.flying : false;
+      const heroSize = state.role === 'teacher' ? (teacherPowers.sizeMode || 'normal') : 'normal';
+      const sig = `${state.roomId}|${state.zone}|${rx}|${ry}|${rz}|${rRot}|${state.nickname}|${state.role}|${state.color}|${state.costume}|${state.selectedTitle}|${state.petEquipped}|${heroMode}|${heroFlying}|${heroSize}`;
+
+      // Skip redundant writes when nothing changed (saves RTDB bandwidth)
+      if (!force && !hasExtra && sig === lastSyncSig && now - lastSyncTime < 18000) return;
       lastSyncTime = now;
+      lastSyncSig = sig;
 
       const payload = {
         nickname: state.nickname,
@@ -2963,40 +3032,53 @@
         costume: state.costume,
         title: state.selectedTitle,
         petEquipped: state.petEquipped,
-        heroMode: state.role === 'teacher' ? !!teacherPowers.heroMode : false,
-        heroFlying: state.role === 'teacher' ? !!teacherPowers.flying : false,
-        heroSize: state.role === 'teacher' ? (teacherPowers.sizeMode || 'normal') : 'normal',
+        heroMode,
+        heroFlying,
+        heroSize,
         zone: state.zone,
-        x: Number(playerPos.x.toFixed(2)),
-        y: Number(playerPos.y.toFixed(2)),
-        z: Number(playerPos.z.toFixed(2)),
-        rotY: Number(playerMesh.rotation.y.toFixed(2)),
-        updatedAt: now,
+        x: rx,
+        y: ry,
+        z: rz,
+        rotY: rRot,
+        updatedAt: (typeof rtdbServerTimestamp === 'function' && isOnline) ? rtdbServerTimestamp() : now,
         offline: false,
         ...extra
       };
 
-      const cleanPayload = sanitizeFirestoreData(payload);
-      if (isOnline && db) {
-        const ref = doc(db, 'artifacts', appId, 'public', 'data', `players_${state.roomId}`, mySessionId);
-        setDoc(ref, cleanPayload, { merge: true }).catch((err) => console.warn('syncMyState setDoc failed:', err));
+      const cleanPayload = sanitizeRtdbData(payload);
+      if (isOnline && db && dbRef && dbSet) {
+        if (lastRegisteredDisconnectRoom !== state.roomId) registerPlayerOnDisconnect(state.roomId);
+        const pRef = dbRef(db, `rooms/${state.roomId}/players/${mySessionId}`);
+        dbSet(pRef, cleanPayload)
+          .then(() => {
+            if (rtdbWriteStatus !== 'OK') {
+              rtdbWriteStatus = 'OK';
+              updateRoomSyncDiag();
+            }
+          })
+          .catch((err) => {
+            const code = (err && err.code) ? err.code : 'ERR';
+            rtdbWriteStatus = `ERR(${code})`;
+            updateRoomSyncDiag();
+            console.warn('RTDB syncMyState failed:', err);
+          });
       } else if (localChannel) {
-        localChannel.postMessage({ type: 'state', sender: mySessionId, payload });
+        localChannel.postMessage({ type: 'state', sender: mySessionId, payload: { ...cleanPayload, updatedAt: now } });
         refreshLocalRoster();
       }
     }
 
-    // Heartbeat every 4s so idle players stay visible to everyone in the same room
+    // Lightweight heartbeat every 18s (bandwidth-saving for RTDB free tier)
     setInterval(() => {
       if (state.started) syncMyState(true);
       else if (!isOnline) refreshLocalRoster();
-    }, 4000);
+    }, 18000);
 
     window.addEventListener('beforeunload', () => {
       if (!state.started) return;
-      if (isOnline && db) {
-        const ref = doc(db, 'artifacts', appId, 'public', 'data', `players_${state.roomId}`, mySessionId);
-        setDoc(ref, { offline: true, updatedAt: Date.now() }, { merge: true }).catch(() => {});
+      if (isOnline && db && dbRef && dbRemove) {
+        const pRef = dbRef(db, `rooms/${state.roomId}/players/${mySessionId}`);
+        dbRemove(pRef).catch(() => {});
       } else if (localChannel) {
         localChannel.postMessage({ type: 'leave', sender: mySessionId });
       }
@@ -8854,17 +8936,16 @@
     function broadcastRoomEvent(type, payload) {
       const eventTs = (payload && Number(payload.ts)) || Date.now();
       const enriched = { ...(payload || {}), sender: mySessionId, ts: eventTs };
-      if (localChannel) {
-        localChannel.postMessage({ type, sender: mySessionId, payload: enriched });
-      }
-      if (isOnline && db) {
-        const ref = doc(db, 'artifacts', appId, 'public', 'data', `roomState_${state.roomId}`, 'live');
+      if (isOnline && db && dbRef && dbUpdate) {
+        const liveRef = dbRef(db, `rooms/${state.roomId}/live`);
         const keyMap = { gym_state: 'gym', ball_kick: 'kick', ox_state: 'ox', gm_action: 'gm', tag_state: 'tag', ball_steal: 'steal', emote: 'emote', outdoor_soccer: 'soccer', room_reset: 'reset', time_freeze: 'freeze', weather_magic: 'weather', star_rain: 'starrain', dance_party: 'dance', summon_all: 'summon' };
         const field = keyMap[type];
         if (field) {
-          const cleanEvent = sanitizeFirestoreData(enriched);
-          setDoc(ref, { [field]: cleanEvent }, { merge: true }).catch((err) => console.warn('broadcastRoomEvent setDoc failed:', type, err));
+          const cleanEvent = sanitizeRtdbData(enriched);
+          dbUpdate(liveRef, { [field]: cleanEvent }).catch((err) => console.warn('RTDB broadcastRoomEvent failed:', type, err));
         }
+      } else if (localChannel) {
+        localChannel.postMessage({ type, sender: mySessionId, payload: enriched });
       }
     }
 
@@ -8872,7 +8953,13 @@
       const resetPayload = { scope, ts, sender: mySessionId };
       const soccerResetPayload = { x: 0, z: 2.0, blue: 0, red: 0, reset: true, ts, sender: mySessionId };
       const gymResetPayload = { x: 0, z: 1.5, blue: 0, red: 0, holderId: null, reset: true, ts, sender: mySessionId };
-      if (localChannel) {
+      if (isOnline && db && dbRef && dbUpdate) {
+        const liveRef = dbRef(db, `rooms/${state.roomId}/live`);
+        const patch = { reset: sanitizeRtdbData(resetPayload) };
+        if (scope === 'soccer' || scope === 'all') patch.soccer = sanitizeRtdbData(soccerResetPayload);
+        if (scope === 'basket' || scope === 'all') patch.gym = sanitizeRtdbData(gymResetPayload);
+        dbUpdate(liveRef, patch).catch((err) => console.warn('RTDB broadcastRoomResetAtomic failed:', scope, err));
+      } else if (localChannel) {
         localChannel.postMessage({ type: 'room_reset', sender: mySessionId, payload: resetPayload });
         if (scope === 'soccer' || scope === 'all') {
           localChannel.postMessage({ type: 'outdoor_soccer', sender: mySessionId, payload: soccerResetPayload });
@@ -8880,13 +8967,6 @@
         if (scope === 'basket' || scope === 'all') {
           localChannel.postMessage({ type: 'gym_state', sender: mySessionId, payload: gymResetPayload });
         }
-      }
-      if (isOnline && db) {
-        const ref = doc(db, 'artifacts', appId, 'public', 'data', `roomState_${state.roomId}`, 'live');
-        const patch = { reset: sanitizeFirestoreData(resetPayload) };
-        if (scope === 'soccer' || scope === 'all') patch.soccer = sanitizeFirestoreData(soccerResetPayload);
-        if (scope === 'basket' || scope === 'all') patch.gym = sanitizeFirestoreData(gymResetPayload);
-        setDoc(ref, patch, { merge: true }).catch((err) => console.warn('broadcastRoomResetAtomic setDoc failed:', scope, err));
       }
     }
 
@@ -9603,7 +9683,7 @@
       state.guestbooks[state.activeGuestbookType].unshift(entry);
       renderGuestbookList();
       if (isOnline && db) {
-        addDoc(collection(db, 'artifacts', appId, 'public', 'data', `guestbook_${state.roomId}`), sanitizeFirestoreData(entry)).catch((err) => console.warn('guestbook addDoc failed:', err));
+        dbPush(dbRef(db, `rooms/${state.roomId}/guestbook`), sanitizeRtdbData(entry)).catch((err) => console.warn('RTDB guestbook push failed:', err));
       } else if (localChannel) {
         localChannel.postMessage({ type: 'guestbook', sender: mySessionId, payload: entry });
       }
@@ -9695,7 +9775,7 @@
       showBubble(myLabelEl, text);
       syncMyState(true, { lastChat: text, lastChatTs: msg.ts });
       if (isOnline && db) {
-        addDoc(collection(db, 'artifacts', appId, 'public', 'data', `chat_${state.roomId}`), sanitizeFirestoreData(msg)).catch((err) => console.warn('chat addDoc failed:', err));
+        dbPush(dbRef(db, `rooms/${state.roomId}/chat`), sanitizeRtdbData(msg)).catch((err) => console.warn('RTDB chat push failed:', err));
       } else {
         state.chatHistory.push(msg);
         renderChatLog(state.chatHistory.slice(-30));
