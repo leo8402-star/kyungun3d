@@ -746,7 +746,7 @@
                 <span id="hud-zone-name" class="font-game text-xs sm:text-base text-slate-800 leading-tight">야외 운동장</span>
                 <span id="hud-room-tag" class="text-[10px] font-bold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-md">방 101</span>
                 <span id="hud-net-status" class="text-[10px] font-bold bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-md">연결 중</span>
-                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v34</span>
+                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v35</span>
               </div>
               <div class="text-[10px] sm:text-[11px] font-bold text-slate-500">
                 현재 구역 <span id="hud-zone-count" class="text-sky-600">1</span>명 / 방 전체 <span id="hud-total-count" class="text-emerald-600">1</span>명
@@ -1450,14 +1450,17 @@
     const rawFirebaseConfig = typeof __firebase_config !== 'undefined' ? __firebase_config : DEFAULT_FIREBASE_CONFIG;
 
     function sanitizeRtdbData(obj) {
-      if (!obj || typeof obj !== 'object') return obj;
+      if (obj === undefined || obj === null) return null;
+      if (typeof obj === 'number') return Number.isFinite(obj) ? obj : 0;
+      if (typeof obj !== 'object') return obj;
+      if (Array.isArray(obj)) return obj.map(sanitizeRtdbData).filter(v => v !== undefined);
       const clean = {};
       Object.keys(obj).forEach((k) => {
         const v = obj[k];
         if (v === undefined) return;
         if (typeof v === 'number' && !Number.isFinite(v)) {
           clean[k] = 0;
-        } else if (v && typeof v === 'object' && !Array.isArray(v)) {
+        } else if (v && typeof v === 'object') {
           clean[k] = sanitizeRtdbData(v);
         } else {
           clean[k] = v;
@@ -2385,9 +2388,14 @@
       if (!isOnline || !db || !dbRef || !onDisconnect || !mySessionId) return;
       try {
         const pRef = dbRef(db, `rooms/${roomId}/players/${mySessionId}`);
-        onDisconnect(pRef).remove().catch(() => {});
+        const op = onDisconnect(pRef);
+        if (op && typeof op.remove === 'function') {
+          Promise.resolve(op.remove()).catch((e) => console.warn('onDisconnect remove deferred:', e && e.code));
+        }
         lastRegisteredDisconnectRoom = roomId;
-      } catch (e) {}
+      } catch (e) {
+        console.warn('registerPlayerOnDisconnect skipped:', e && e.message);
+      }
     }
 
     async function initFirebase() {
@@ -2422,7 +2430,8 @@
         const cfg = typeof rawFirebaseConfig === 'string' ? JSON.parse(rawFirebaseConfig) : rawFirebaseConfig;
         const app = initializeApp(cfg);
         auth = getAuth(app);
-        db = getDatabase(app);
+        const dbUrl = cfg.databaseURL ? String(cfg.databaseURL).replace(/\/+$/, '') : undefined;
+        db = dbUrl ? getDatabase(app, dbUrl) : getDatabase(app);
         if (initialAuthToken) {
           await signInWithCustomToken(auth, initialAuthToken);
         } else {
@@ -2479,12 +2488,16 @@
         if (val && typeof val === 'object') {
           Object.keys(val).forEach(pid => {
             const data = val[pid];
-            if (!data || data.offline) return;
+            if (!data || typeof data !== 'object' || data.offline) return;
             activeIds.add(pid);
             roster.push({ uid: pid, nickname: data.nickname || '친구', role: data.role || 'student', zone: data.zone || 'outdoor' });
             if (pid !== mySessionId) {
-              updateRemotePlayer(pid, data);
-              if (data.zone === state.zone) zoneCount++;
+              try {
+                updateRemotePlayer(pid, data);
+                if (data.zone === state.zone) zoneCount++;
+              } catch (rpErr) {
+                console.warn('updateRemotePlayer error:', pid, rpErr);
+              }
             }
           });
         }
@@ -2497,9 +2510,9 @@
         renderRosterUI(roster, zoneCount);
         updateRoomSyncDiag();
       }, (err) => {
-        const code = (err && err.code) ? err.code : 'ERR';
+        const code = (err && (err.code || err.message)) ? String(err.code || err.message).slice(0, 48) : 'ERR';
         rtdbReadStatus = `ERR(${code})`;
-        updateRoomSyncDiag();
+        updateNetBadge('local', `RTDB 읽기 실패: ${code}`);
         console.warn('RTDB players listener error:', err);
       });
 
@@ -3040,7 +3053,7 @@
         y: ry,
         z: rz,
         rotY: rRot,
-        updatedAt: (typeof rtdbServerTimestamp === 'function' && isOnline) ? rtdbServerTimestamp() : now,
+        updatedAt: now,
         offline: false,
         ...extra
       };
@@ -3057,9 +3070,9 @@
             }
           })
           .catch((err) => {
-            const code = (err && err.code) ? err.code : 'ERR';
+            const code = (err && (err.code || err.message)) ? String(err.code || err.message).slice(0, 48) : 'ERR';
             rtdbWriteStatus = `ERR(${code})`;
-            updateRoomSyncDiag();
+            updateNetBadge('local', `RTDB 쓰기 실패: ${code}`);
             console.warn('RTDB syncMyState failed:', err);
           });
       } else if (localChannel) {
@@ -4876,7 +4889,7 @@
       // ---------------- EAST: REALISTIC ELEMENTARY MAIN GATE, GUARDHOUSE & FULL ROAD ----------------
       // School-Side Sidewalk outside East Fence (x = 41.5 .. 44.2, continuous along road)
       const sidewalkMat = new THREE.MeshLambertMaterial({ map: makeSidewalkTexture(2, 42) });
-      const westSidewalk = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.14, 150), sidewalkMat);
+      const westSidewalk = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.14, 190), sidewalkMat);
       westSidewalk.position.set(56.1, 0.06, 0);
       westSidewalk.receiveShadow = true;
       g.add(westSidewalk);
@@ -4923,7 +4936,7 @@
 
       // Properly Oriented Zebra Crosswalk (횡단보도: Stripes parallel to traffic / arrayed across road width X)
       for (let i = 0; i < 7; i++) {
-        const cx = 45.6 + i * 1.3;
+        const cx = 58.85 + i * 1.3;
         makeBox(0.68, 0.12, 4.8, 0xFFFFFF, cx, 0.055, 2.0, g, false, true);
       }
       // White Stop Lines (정지선) for Southbound (West Lane) & Northbound (East Lane)
@@ -4931,7 +4944,7 @@
       makeBox(4.4, 0.12, 0.48, 0xFFFFFF, 65.3, 0.055, 6.2, g, false, true);
 
       // Pedestrian Crosswalk Signals (보행자 신호등) on Both Sides of Crosswalk
-      [[43.6, -2.6, Math.PI / 2], [55.3, 6.6, -Math.PI / 2]].forEach(([sx, sz, rot]) => {
+      [[56.85, -2.6, Math.PI / 2], [68.55, 6.6, -Math.PI / 2]].forEach(([sx, sz, rot]) => {
         const sig = new THREE.Group();
         sig.position.set(sx, 0.12, sz);
         sig.rotation.y = rot;
