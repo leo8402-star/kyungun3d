@@ -272,6 +272,36 @@
         touch-action: manipulation;
       }
     }
+    /* V18: Teacher Superhero Overlays & Weather Magic */
+    #time-freeze-overlay {
+      position: fixed; inset: 0; pointer-events: none; z-index: 22;
+      background: radial-gradient(circle at center, rgba(56,189,248,0.06) 35%, rgba(14,165,233,0.34) 100%);
+      box-shadow: inset 0 0 90px rgba(34,211,238,0.55);
+      transition: opacity 0.25s ease;
+    }
+    #dance-party-overlay {
+      position: fixed; inset: 0; pointer-events: none; z-index: 21;
+      animation: kwDanceGlow 1.1s linear infinite alternate;
+    }
+    @keyframes kwDanceGlow {
+      0% { background: radial-gradient(circle at 20% 25%, rgba(236,72,153,0.22), transparent 55%), radial-gradient(circle at 80% 75%, rgba(56,189,248,0.22), transparent 55%); }
+      50% { background: radial-gradient(circle at 75% 25%, rgba(250,204,21,0.22), transparent 55%), radial-gradient(circle at 25% 75%, rgba(168,85,247,0.22), transparent 55%); }
+      100% { background: radial-gradient(circle at 50% 20%, rgba(16,185,129,0.22), transparent 55%), radial-gradient(circle at 50% 80%, rgba(244,63,94,0.22), transparent 55%); }
+    }
+    #weather-overlay { position: fixed; inset: 0; pointer-events: none; z-index: 20; overflow: hidden; }
+    .weather-flake {
+      position: absolute; top: -28px; font-size: 18px; user-select: none; will-change: transform;
+      animation: kwWeatherFall linear infinite;
+    }
+    @keyframes kwWeatherFall {
+      0% { transform: translate3d(0, -10px, 0) rotate(0deg); opacity: 0.92; }
+      100% { transform: translate3d(42px, 105vh, 0) rotate(360deg); opacity: 0.25; }
+    }
+    #weather-overlay.rainbow-mode {
+      background: linear-gradient(120deg, rgba(244,63,94,0.12), rgba(251,191,36,0.12), rgba(52,211,153,0.12), rgba(56,189,248,0.12), rgba(168,85,247,0.12));
+    }
+    #teacher-power-bar button { min-height: 36px; }
+    #mobile-flight-controls button { min-width: 62px; min-height: 46px; }
   </style>
 </head>
 <body>
@@ -456,7 +486,10 @@
           <button id="btn-toggle-quality" type="button" title="그래픽 품질 전환" class="btn-voxel bg-white/90 hover:bg-white text-slate-700 px-2 py-1.5 sm:py-2 rounded-2xl font-bold text-[11px] sm:text-xs border-2 border-slate-300 shrink-0">
             ✨ 표준
           </button>
-          <button id="btn-toggle-mute" type="button" aria-label="음소거 토글" class="btn-voxel bg-white/90 hover:bg-white text-slate-700 px-2.5 py-1.5 sm:py-2 rounded-2xl font-bold text-xs sm:text-sm border-2 border-slate-300 shrink-0">
+          <button id="btn-toggle-bgm" type="button" aria-label="배경음악 토글" title="배경음악 켜기/끄기" class="btn-voxel whitespace-nowrap bg-white/90 hover:bg-white text-slate-700 px-2 py-1.5 sm:py-2 rounded-2xl font-bold text-xs sm:text-sm border-2 border-slate-300 shrink-0">
+            🎵
+          </button>
+          <button id="btn-toggle-mute" type="button" aria-label="음소거 토글" title="전체 소리 켜기/끄기" class="btn-voxel bg-white/90 hover:bg-white text-slate-700 px-2.5 py-1.5 sm:py-2 rounded-2xl font-bold text-xs sm:text-sm border-2 border-slate-300 shrink-0">
             🔊
           </button>
           <button id="btn-open-room" type="button" class="btn-voxel bg-white/90 hover:bg-white text-slate-700 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-2xl font-bold text-xs sm:text-sm border-2 border-slate-300 shrink-0">
@@ -524,6 +557,18 @@
           <span id="hud-tag-timer" class="font-game text-base sm:text-lg tabular-nums">02:00</span>
           <span id="hud-tag-role" class="text-[11px] font-bold bg-red-600 px-2 py-0.5 rounded-full">술래: -</span>
           <button id="btn-tag-stop" type="button" class="text-[11px] bg-slate-800 hover:bg-slate-700 px-2 py-0.5 rounded-lg font-bold">종료</button>
+        </div>
+
+        <!-- V18: Time Freeze Alert Banner -->
+        <div id="hud-freeze-banner" class="hidden bg-cyan-950/90 text-cyan-100 px-4 py-2 rounded-2xl shadow-2xl border-2 border-cyan-300 font-game text-xs sm:text-sm flex items-center gap-2 pointer-events-auto">
+          <span>⏸</span>
+          <span id="hud-freeze-text">선생님이 시간을 멈췄습니다! (30초)</span>
+        </div>
+
+        <!-- V18: Dance Party Banner -->
+        <div id="hud-dance-banner" class="hidden bg-fuchsia-700/90 text-white px-4 py-1.5 rounded-2xl shadow-2xl border-2 border-amber-300 font-game text-xs sm:text-sm flex items-center gap-2 pointer-events-auto">
+          <span>💃</span>
+          <span id="hud-dance-text">선생님 깜짝 댄스 파티! (12초)</span>
         </div>
 
         <!-- School Bell Alert Banner -->
@@ -609,6 +654,27 @@
           class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white/90 text-slate-800 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-sky-400" />
         <button type="submit" class="btn-voxel whitespace-nowrap shrink-0 bg-sky-500 hover:bg-sky-400 text-white px-3 py-2 rounded-xl text-xs font-bold">전송</button>
       </form>
+    </div>
+
+    <!-- V18: Fullscreen FX Overlays (pointer-events: none) -->
+    <div id="weather-overlay" class="hidden"></div>
+    <div id="dance-party-overlay" class="hidden"></div>
+    <div id="time-freeze-overlay" class="hidden"></div>
+
+    <!-- V18: Teacher-Only Slim Superhero Quick Bar -->
+    <div id="teacher-power-bar" class="hidden fixed left-1/2 -translate-x-1/2 bottom-4 sm:bottom-5 z-30 flex items-center gap-1.5 bg-slate-900/80 backdrop-blur px-2 py-1.5 rounded-2xl border-2 border-amber-400/80 shadow-2xl pointer-events-auto max-w-[calc(100vw-16px)] overflow-x-auto"
+      style="bottom: calc(14px + env(safe-area-inset-bottom));">
+      <button id="tbar-hero" type="button" class="btn-voxel whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-red-500 to-amber-500 text-white font-game text-[11px] sm:text-xs">🦸 변신</button>
+      <button id="tbar-flight" type="button" class="btn-voxel whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded-xl bg-sky-500 text-white font-game text-[11px] sm:text-xs">🪽 비행</button>
+      <button id="tbar-freeze" type="button" class="btn-voxel whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded-xl bg-cyan-500 text-slate-950 font-game text-[11px] sm:text-xs">⏸ 정지</button>
+      <button id="tbar-size" type="button" class="btn-voxel whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded-xl bg-purple-500 text-white font-game text-[11px] sm:text-xs">📏 크기</button>
+      <button id="tbar-starrain" type="button" class="btn-voxel whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded-xl bg-amber-400 text-amber-950 font-game text-[11px] sm:text-xs">🌟 별비</button>
+    </div>
+
+    <!-- V18: Mobile Flight Altitude Controls (shown only while teacher is flying) -->
+    <div id="mobile-flight-controls" class="hidden fixed right-4 bottom-[168px] z-30 flex flex-col gap-2 pointer-events-auto">
+      <button id="btn-flight-up" type="button" class="btn-voxel px-3 py-2 rounded-2xl bg-sky-500/95 text-white font-game text-xs border-2 border-white shadow-xl">▲ 상승</button>
+      <button id="btn-flight-down" type="button" class="btn-voxel px-3 py-2 rounded-2xl bg-indigo-500/95 text-white font-game text-xs border-2 border-white shadow-xl">▼ 하강</button>
     </div>
 
     <!-- Mobile Always-Visible 1-Row Emote Bar (1~6) -->
@@ -954,7 +1020,7 @@
 
   <!-- Teacher GM Control Panel Modal -->
   <div id="modal-gm" class="modal-backdrop" onclick="if(event.target === this) closeModal('modal-gm')">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border-4 border-rose-500 relative">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 sm:p-6 text-center shadow-2xl border-4 border-rose-500 relative max-h-[88dvh] overflow-y-auto">
       <button type="button" onclick="closeModal('modal-gm')" aria-label="닫기"
         class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 font-bold text-lg flex items-center justify-center border border-slate-200">✕</button>
       <h2 class="font-game text-2xl text-rose-700 mb-0.5">🛡️ 선생님 GM 컨트롤</h2>
@@ -965,6 +1031,26 @@
         <button id="btn-gm-bell" type="button" class="btn-voxel w-full py-3 rounded-2xl bg-sky-500 hover:bg-sky-400 text-white font-game text-base">🔔 쉬는 시간 종소리 (집합 알림)</button>
         <button id="btn-gm-tag" type="button" class="btn-voxel w-full py-3 rounded-2xl bg-purple-600 hover:bg-purple-500 text-white font-game text-base">🏃 운동장 술래잡기 시작/종료</button>
         <button id="btn-gm-fever" type="button" class="btn-voxel w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-rose-500 hover:brightness-105 text-white font-game text-base">🎉 깜짝 피버 이벤트 시작(30초 별 2배)</button>
+        <div class="pt-2 border-t border-slate-200">
+          <p class="text-[11px] font-bold text-amber-700 mb-1.5">🦸 선생님 슈퍼파워 &amp; 학교 마법</p>
+          <div class="grid grid-cols-2 gap-1.5 mb-1.5">
+            <button id="btn-gm-hero" type="button" class="btn-voxel py-2.5 rounded-xl bg-gradient-to-r from-red-500 to-amber-500 text-white font-game text-xs">🦸 슈퍼히어로 변신</button>
+            <button id="btn-gm-flight" type="button" class="btn-voxel py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-white font-game text-xs">🪽 하늘 날기 ON/OFF</button>
+            <button id="btn-gm-freeze" type="button" class="btn-voxel py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-game text-xs">⏸ 시간 멈추기</button>
+            <button id="btn-gm-size" type="button" class="btn-voxel py-2.5 rounded-xl bg-purple-500 hover:bg-purple-400 text-white font-game text-xs">📏 거인 ↔ 꼬마</button>
+            <button id="btn-gm-flash" type="button" class="btn-voxel py-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-game text-xs">⚡ 초스피드 대시</button>
+            <button id="btn-gm-starrain" type="button" class="btn-voxel py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-white font-game text-xs">🌟 황금 별비 축제</button>
+            <button id="btn-gm-summon" type="button" class="btn-voxel py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-game text-xs">📣 학생 전원 소환</button>
+            <button id="btn-gm-dance" type="button" class="btn-voxel py-2.5 rounded-xl bg-fuchsia-500 hover:bg-fuchsia-400 text-white font-game text-xs">💃 깜짝 댄스 파티</button>
+          </div>
+          <p class="text-[10px] font-bold text-slate-500 mb-1">🌈 학교 전체 날씨 마법</p>
+          <div class="grid grid-cols-4 gap-1">
+            <button id="btn-gm-weather-clear" type="button" class="btn-voxel py-2 rounded-xl bg-slate-200 text-slate-700 font-game text-[11px]">☀️ 맑음</button>
+            <button id="btn-gm-weather-cherry" type="button" class="btn-voxel py-2 rounded-xl bg-pink-200 text-pink-900 font-game text-[11px]">🌸 벚꽃</button>
+            <button id="btn-gm-weather-snow" type="button" class="btn-voxel py-2 rounded-xl bg-sky-100 text-sky-900 font-game text-[11px]">❄️ 눈꽃</button>
+            <button id="btn-gm-weather-rainbow" type="button" class="btn-voxel py-2 rounded-xl bg-gradient-to-r from-rose-200 via-amber-200 to-sky-200 text-slate-900 font-game text-[11px]">🌈 무지개</button>
+          </div>
+        </div>
         <div class="pt-2 border-t border-slate-200">
           <p class="text-[11px] font-bold text-slate-500 mb-1.5">🔄 방 점수·게임 초기화</p>
           <div class="grid grid-cols-2 gap-1.5 mb-1.5">
@@ -1492,6 +1578,7 @@
           mathHistory: state.mathHistory.slice(0, 5),
           barsBestSec: state.barsBestSec,
           muted: state.muted,
+          bgmMuted: !!state.bgmMuted,
           chosungCleared: state.chosungCleared,
           libFoundBooks: Array.from(new Set(state.libFoundBooks)),
           animalPetsCount: state.animalPetsCount,
@@ -1520,6 +1607,7 @@
         if (Array.isArray(d.mathHistory)) state.mathHistory = d.mathHistory.slice(0, 5);
         if (typeof d.barsBestSec === 'number') state.barsBestSec = d.barsBestSec;
         if (typeof d.muted === 'boolean') state.muted = d.muted;
+        if (typeof d.bgmMuted === 'boolean') state.bgmMuted = d.bgmMuted;
         if (typeof d.chosungCleared === 'number') state.chosungCleared = d.chosungCleared;
         if (Array.isArray(d.libFoundBooks)) state.libFoundBooks = Array.from(new Set(d.libFoundBooks));
         if (typeof d.animalPetsCount === 'number') state.animalPetsCount = d.animalPetsCount;
@@ -1921,6 +2009,16 @@
           applySyncedTagState(msg.payload);
         } else if (msg.type === 'room_reset') {
           applyRoomReset((msg.payload && msg.payload.scope) || 'all', false);
+        } else if (msg.type === 'time_freeze') {
+          applyTimeFreeze(!!(msg.payload && msg.payload.active), msg.payload && msg.payload.until, false);
+        } else if (msg.type === 'weather_magic') {
+          applyWeatherMagic((msg.payload && msg.payload.mode) || 'clear', false);
+        } else if (msg.type === 'star_rain') {
+          triggerStarRain(false);
+        } else if (msg.type === 'dance_party') {
+          triggerDanceParty(false);
+        } else if (msg.type === 'summon_all') {
+          receiveSummon(msg.payload);
         }
       };
       localChannel.postMessage({ type: 'hello', sender: mySessionId });
@@ -2060,6 +2158,26 @@
           window._lastResetTs = d.reset.ts;
           applyRoomReset(d.reset.scope || 'all', false);
         }
+        if (d.freeze && d.freeze.ts && d.freeze.ts !== window._lastFreezeTs && d.freeze.sender !== mySessionId) {
+          window._lastFreezeTs = d.freeze.ts;
+          applyTimeFreeze(!!d.freeze.active, d.freeze.until, false);
+        }
+        if (d.weather && d.weather.ts && d.weather.ts !== window._lastWeatherTs && d.weather.sender !== mySessionId) {
+          window._lastWeatherTs = d.weather.ts;
+          applyWeatherMagic(d.weather.mode || 'clear', false);
+        }
+        if (d.starrain && d.starrain.ts && d.starrain.ts !== window._lastStarRainTs && d.starrain.sender !== mySessionId) {
+          window._lastStarRainTs = d.starrain.ts;
+          triggerStarRain(false);
+        }
+        if (d.dance && d.dance.ts && d.dance.ts !== window._lastDanceTs && d.dance.sender !== mySessionId) {
+          window._lastDanceTs = d.dance.ts;
+          triggerDanceParty(false);
+        }
+        if (d.summon && d.summon.ts && d.summon.ts !== window._lastSummonTs && d.summon.sender !== mySessionId) {
+          window._lastSummonTs = d.summon.ts;
+          receiveSummon(d.summon);
+        }
         if (d.soccer && d.soccer.sender !== mySessionId) {
           if (typeof d.soccer.blue === 'number') state.soccerScore.blue = d.soccer.blue;
           if (typeof d.soccer.red === 'number') state.soccerScore.red = d.soccer.red;
@@ -2090,6 +2208,286 @@
       }, (err) => console.warn('Firestore guestbook listener error:', err));
     }
 
+    // V18: Teacher Superhero & Magic Powers State
+    const teacherPowers = {
+      heroMode: false,
+      flying: false,
+      sizeMode: 'normal', // 'normal' | 'giant' | 'mini'
+      flashDash: false,
+      mobileUp: false,
+      mobileDown: false,
+      flightTrailCd: 0
+    };
+    let timeFreezeActive = false;
+    let timeFreezeUntil = 0;
+    let weatherMode = 'clear'; // 'clear' | 'cherry' | 'snow' | 'rainbow'
+    let dancePartyUntil = 0;
+    let danceAudioTimer = null;
+
+    function getSizeMultiplier(mode) {
+      if (mode === 'giant') return 1.85;
+      if (mode === 'mini') return 0.55;
+      return 1.0;
+    }
+
+    function applyHeroVisuals(mesh, isHero, sizeMode, isFlying, animTime, moveSpeedNorm) {
+      if (!mesh || !mesh.userData) return;
+      const isT = !!mesh.userData.isTeacher;
+      const baseX = isT ? 1.34 : 1.0;
+      const baseY = isT ? 1.35 : 1.0;
+      const mul = isT ? getSizeMultiplier(sizeMode || 'normal') : 1.0;
+      mesh.scale.set(baseX * mul, baseY * mul, baseX * mul);
+      if (mesh.userData.heroGroup) {
+        mesh.userData.heroGroup.visible = !!(isT && isHero);
+      }
+      if (mesh.userData.heroCapePivot && isHero) {
+        const wave = isFlying
+          ? 0.92 + Math.sin(animTime * 18) * 0.28
+          : 0.16 + moveSpeedNorm * 0.52 + Math.sin(animTime * (6 + moveSpeedNorm * 10)) * (0.08 + moveSpeedNorm * 0.14);
+        mesh.userData.heroCapePivot.rotation.x = wave;
+      }
+      if (mesh.userData.heroAuraRing && isHero) {
+        mesh.userData.heroAuraRing.rotation.z = animTime * 2.2;
+      }
+    }
+
+    function playHeroSFX(kind) {
+      if (state.muted) return;
+      try {
+        ensureAudioCtx();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const playTone = (freq, start, dur, type = 'triangle', vol = 0.13) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now + start);
+          gain.gain.setValueAtTime(vol, now + start);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now + start); osc.stop(now + start + dur);
+        };
+        if (kind === 'transform') {
+          playTone(392, 0, 0.14, 'sawtooth', 0.08);
+          playTone(523, 0.09, 0.16, 'triangle', 0.12);
+          playTone(659, 0.18, 0.18, 'triangle', 0.13);
+          playTone(784, 0.27, 0.35, 'triangle', 0.15);
+        } else if (kind === 'freeze') {
+          playTone(880, 0, 0.18, 'sine', 0.14);
+          playTone(660, 0.10, 0.22, 'sine', 0.12);
+          playTone(330, 0.22, 0.45, 'triangle', 0.10);
+        } else if (kind === 'unfreeze') {
+          playTone(330, 0, 0.15, 'triangle', 0.11);
+          playTone(660, 0.10, 0.20, 'sine', 0.12);
+          playTone(990, 0.20, 0.30, 'sine', 0.13);
+        } else if (kind === 'magic') {
+          playTone(523, 0, 0.12, 'sine', 0.12);
+          playTone(659, 0.08, 0.12, 'sine', 0.12);
+          playTone(784, 0.16, 0.14, 'sine', 0.12);
+          playTone(1046, 0.24, 0.32, 'triangle', 0.14);
+        }
+      } catch (e) {}
+    }
+
+    function updateTeacherPowerButtons() {
+      const heroLabel = teacherPowers.heroMode ? '🦸 변신 해제' : '🦸 변신';
+      const flightLabel = teacherPowers.flying ? '🛬 착지' : '🪽 비행';
+      const freezeLabel = timeFreezeActive ? '▶ 재개' : '⏸ 정지';
+      const sizeLabel = teacherPowers.sizeMode === 'giant' ? '📏 거인' : (teacherPowers.sizeMode === 'mini' ? '📏 꼬마' : '📏 크기');
+      const setTxt = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+      setTxt('tbar-hero', heroLabel);
+      setTxt('tbar-flight', flightLabel);
+      setTxt('tbar-freeze', freezeLabel);
+      setTxt('tbar-size', sizeLabel);
+      setTxt('btn-gm-hero', teacherPowers.heroMode ? '🦸 변신 해제' : '🦸 슈퍼히어로 변신');
+      setTxt('btn-gm-flight', teacherPowers.flying ? '🛬 비행 종료(착지)' : '🪽 하늘 날기 ON/OFF');
+      setTxt('btn-gm-freeze', timeFreezeActive ? '▶ 시간 재개하기' : '⏸ 시간 멈추기');
+      setTxt('btn-gm-flash', teacherPowers.flashDash ? '⚡ 초스피드 ON' : '⚡ 초스피드 대시');
+      const fc = document.getElementById('mobile-flight-controls');
+      if (fc) fc.classList.toggle('hidden', !(state.role === 'teacher' && teacherPowers.flying && state.started));
+    }
+
+    function toggleHeroMode() {
+      if (state.role !== 'teacher') return;
+      teacherPowers.heroMode = !teacherPowers.heroMode;
+      if (!teacherPowers.heroMode && teacherPowers.flying) {
+        teacherPowers.flying = false;
+      }
+      playHeroSFX('transform');
+      if (typeof spawnConfetti === 'function') spawnConfetti(playerPos, 28);
+      const heroTitle = state.gender === 'girl' ? '수퍼우먼' : '슈퍼맨';
+      showToast(teacherPowers.heroMode ? `${heroTitle} 변신! 🦸` : '일반 선생님 복장으로 돌아왔어요!');
+      updateTeacherPowerButtons();
+      if (typeof startOrRefreshBgm === 'function') startOrRefreshBgm();
+      syncMyState(true);
+    }
+
+    function toggleFlightMode() {
+      if (state.role !== 'teacher') return;
+      teacherPowers.flying = !teacherPowers.flying;
+      if (teacherPowers.flying && !teacherPowers.heroMode) {
+        teacherPowers.heroMode = true;
+      }
+      if (teacherPowers.flying) {
+        if (playerPos.y < 1.2) playerPos.y = 1.6;
+        isGrounded = false;
+        playHeroSFX('transform');
+        if (typeof spawnConfetti === 'function') spawnConfetti(playerPos, 20);
+        showToast('🪽 하늘 날기 ON! PC: Space 상승 / C 하강 · 모바일: ▲▼ 버튼');
+      } else {
+        teacherPowers.mobileUp = false;
+        teacherPowers.mobileDown = false;
+        if (typeof spawnConfetti === 'function') spawnConfetti(playerPos, 12);
+        showToast('🛬 비행을 마치고 착지합니다!');
+      }
+      updateTeacherPowerButtons();
+      syncMyState(true);
+    }
+
+    function cycleTeacherSize() {
+      if (state.role !== 'teacher') return;
+      const next = teacherPowers.sizeMode === 'normal' ? 'giant' : (teacherPowers.sizeMode === 'giant' ? 'mini' : 'normal');
+      teacherPowers.sizeMode = next;
+      playHeroSFX('magic');
+      if (typeof spawnConfetti === 'function') spawnConfetti(playerPos, 18);
+      showToast(next === 'giant' ? '🦖 거인 선생님 변신!' : (next === 'mini' ? '🐣 꼬마 선생님 변신!' : '📏 원래 크기로 돌아왔어요!'));
+      updateTeacherPowerButtons();
+      syncMyState(true);
+    }
+
+    function toggleTeacherFlash() {
+      if (state.role !== 'teacher') return;
+      teacherPowers.flashDash = !teacherPowers.flashDash;
+      playHeroSFX('magic');
+      showToast(teacherPowers.flashDash ? '⚡ 초스피드 플래시 대시 ON!' : '⚡ 초스피드 대시 OFF');
+      updateTeacherPowerButtons();
+      syncMyState(true);
+    }
+
+    function applyTimeFreeze(active, untilTs, broadcast = true) {
+      timeFreezeActive = !!active;
+      timeFreezeUntil = active ? (untilTs || (Date.now() + 30000)) : 0;
+      const ov = document.getElementById('time-freeze-overlay');
+      const bn = document.getElementById('hud-freeze-banner');
+      if (ov) ov.classList.toggle('hidden', !timeFreezeActive);
+      if (bn) bn.classList.toggle('hidden', !timeFreezeActive);
+      playHeroSFX(timeFreezeActive ? 'freeze' : 'unfreeze');
+      showToast(timeFreezeActive ? '⏸ 선생님이 시간을 멈췄습니다! (최대 30초)' : '▶ 시간이 다시 흐릅니다!');
+      updateTeacherPowerButtons();
+      if (broadcast) {
+        broadcastRoomEvent('time_freeze', { active: timeFreezeActive, until: timeFreezeUntil, ts: Date.now() });
+      }
+    }
+
+    function applyWeatherMagic(mode, broadcast = true) {
+      weatherMode = mode || 'clear';
+      const ov = document.getElementById('weather-overlay');
+      if (ov) {
+        ov.innerHTML = '';
+        ov.classList.remove('rainbow-mode');
+        if (weatherMode === 'clear') {
+          ov.classList.add('hidden');
+        } else {
+          ov.classList.remove('hidden');
+          if (weatherMode === 'rainbow') {
+            ov.classList.add('rainbow-mode');
+            const emojis = ['🌈', '✨', '⭐'];
+            for (let i = 0; i < 16; i++) {
+              const el = document.createElement('span');
+              el.className = 'weather-flake';
+              el.textContent = emojis[i % emojis.length];
+              el.style.left = `${(i * 6.5 + Math.random() * 4) % 98}%`;
+              el.style.animationDuration = `${4 + Math.random() * 3.5}s`;
+              el.style.animationDelay = `${Math.random() * 3}s`;
+              ov.appendChild(el);
+            }
+          } else {
+            const ch = weatherMode === 'cherry' ? '🌸' : '❄️';
+            for (let i = 0; i < 24; i++) {
+              const el = document.createElement('span');
+              el.className = 'weather-flake';
+              el.textContent = ch;
+              el.style.left = `${Math.random() * 96}%`;
+              el.style.fontSize = `${14 + Math.random() * 10}px`;
+              el.style.animationDuration = `${4.5 + Math.random() * 4}s`;
+              el.style.animationDelay = `${Math.random() * 4}s`;
+              ov.appendChild(el);
+            }
+          }
+        }
+      }
+      playHeroSFX('magic');
+      const labels = { clear: '☀️ 맑은 하늘로 돌아왔어요!', cherry: '🌸 벚꽃 마법이 학교에 내립니다!', snow: '❄️ 눈꽃 마법이 학교에 내립니다!', rainbow: '🌈 무지개 오로라 마법이 펼쳐졌어요!' };
+      showToast(labels[weatherMode] || labels.clear);
+      if (broadcast) {
+        broadcastRoomEvent('weather_magic', { mode: weatherMode, ts: Date.now() });
+      }
+    }
+
+    function triggerStarRain(broadcast = true) {
+      playHeroSFX('transform');
+      if (typeof spawnConfetti === 'function') {
+        for (let i = 0; i < 4; i++) {
+          const offset = new THREE.Vector3(playerPos.x + (Math.random() - 0.5) * 14, playerPos.y + 4 + Math.random() * 3, playerPos.z + (Math.random() - 0.5) * 14);
+          spawnConfetti(offset, 22);
+        }
+      }
+      showToast('🌟 선생님이 황금 별비 축제를 열었어요!');
+      if (broadcast) {
+        broadcastRoomEvent('star_rain', { ts: Date.now() });
+      }
+    }
+
+    function triggerDanceParty(broadcast = true) {
+      dancePartyUntil = Date.now() + 12000;
+      const ov = document.getElementById('dance-party-overlay');
+      const bn = document.getElementById('hud-dance-banner');
+      if (ov) ov.classList.remove('hidden');
+      if (bn) bn.classList.remove('hidden');
+      if (typeof triggerEmote === 'function') triggerEmote('dance');
+      if (typeof spawnConfetti === 'function') spawnConfetti(playerPos, 24);
+      playHeroSFX('transform');
+      showToast('💃 선생님 깜짝 댄스 파티 시작! (12초)');
+      if (danceAudioTimer) clearInterval(danceAudioTimer);
+      danceAudioTimer = setInterval(() => {
+        if (Date.now() >= dancePartyUntil) {
+          clearInterval(danceAudioTimer);
+          danceAudioTimer = null;
+          return;
+        }
+        playHeroSFX('magic');
+      }, 2800);
+      if (broadcast) {
+        broadcastRoomEvent('dance_party', { until: dancePartyUntil, ts: Date.now() });
+      }
+    }
+
+    function summonAllToTeacher(broadcast = true) {
+      if (broadcast) {
+        broadcastRoomEvent('summon_all', { zone: state.zone, x: Number(playerPos.x.toFixed(2)), z: Number(playerPos.z.toFixed(2)), ts: Date.now() });
+        playHeroSFX('magic');
+        if (typeof spawnConfetti === 'function') spawnConfetti(playerPos, 24);
+        showToast('📣 학생 전원을 선생님 앞으로 소환했습니다!');
+      }
+    }
+
+    function receiveSummon(p) {
+      if (!p || state.role === 'teacher') return;
+      if (p.zone && p.zone !== state.zone && typeof switchZone === 'function') {
+        switchZone(p.zone);
+      }
+      const ang = Math.random() * Math.PI * 2;
+      const dist = 2.0 + Math.random() * 1.6;
+      playerPos.set((p.x || 0) + Math.cos(ang) * dist, 0, (p.z || 0) + Math.sin(ang) * dist);
+      playerMesh.position.copy(playerPos);
+      isGrounded = true;
+      playerVelY = 0;
+      playHeroSFX('magic');
+      if (typeof spawnConfetti === 'function') spawnConfetti(playerPos, 18);
+      showToast('📣 선생님이 모두를 앞으로 소환했어요!');
+      syncMyState(true);
+    }
+
     let lastSyncTime = 0;
     function syncMyState(force = false, extra = {}) {
       if (!state.started) return;
@@ -2105,6 +2503,9 @@
         costume: state.costume,
         title: state.selectedTitle,
         petEquipped: state.petEquipped,
+        heroMode: state.role === 'teacher' ? !!teacherPowers.heroMode : false,
+        heroFlying: state.role === 'teacher' ? !!teacherPowers.flying : false,
+        heroSize: state.role === 'teacher' ? (teacherPowers.sizeMode || 'normal') : 'normal',
         zone: state.zone,
         x: Number(playerPos.x.toFixed(2)),
         y: Number(playerPos.y.toFixed(2)),
@@ -2372,8 +2773,63 @@
         bodyGroup.add(costumeGroup);
         applyCostumeToGroup(costumeGroup, costumeId);
 
+        // V18: Hidden Superhero Gear (red billowing cape, glowing KW chest emblem, golden aura ring)
+        const heroGroup = new THREE.Group();
+        heroGroup.visible = false;
+        const heroCapePivot = new THREE.Group();
+        heroCapePivot.position.set(0, 1.62, -0.30);
+        // Segmented voxel red cape with golden trim
+        makeBox(0.94, 0.56, 0.08, 0xDC2626, 0, -0.26, -0.06, heroCapePivot, false, false);
+        makeBox(1.06, 0.56, 0.08, 0xEF4444, 0, -0.78, -0.14, heroCapePivot, false, false);
+        makeBox(1.16, 0.42, 0.08, 0xB91C1C, 0, -1.24, -0.22, heroCapePivot, false, false);
+        makeBox(1.18, 0.10, 0.09, 0xFBBF24, 0, -1.46, -0.24, heroCapePivot, false, false);
+        heroGroup.add(heroCapePivot);
+
+        // Golden Shoulder Guards
+        makeBox(0.32, 0.14, 0.42, 0xFBBF24, -0.56, 1.66, 0, heroGroup, false, false);
+        makeBox(0.32, 0.14, 0.42, 0xFBBF24, 0.56, 1.66, 0, heroGroup, false, false);
+
+        // Glowing KW Shield Emblem on chest (CanvasTexture)
+        let emblemMat = null;
+        try {
+          const ec = document.createElement('canvas');
+          ec.width = 128; ec.height = 128;
+          const ex = ec.getContext('2d');
+          ex.fillStyle = '#1D4ED8';
+          ex.beginPath();
+          ex.moveTo(64, 8); ex.lineTo(118, 40); ex.lineTo(100, 108); ex.lineTo(64, 122); ex.lineTo(28, 108); ex.lineTo(10, 40);
+          ex.closePath();
+          ex.fill();
+          ex.lineWidth = 10;
+          ex.strokeStyle = '#FACC15';
+          ex.stroke();
+          ex.fillStyle = '#EF4444';
+          ex.font = 'bold 48px sans-serif';
+          ex.textAlign = 'center';
+          ex.textBaseline = 'middle';
+          ex.fillText('KW', 64, 66);
+          const etex = new THREE.CanvasTexture(ec);
+          emblemMat = new THREE.MeshBasicMaterial({ map: etex, side: THREE.DoubleSide });
+        } catch (e) {
+          emblemMat = new THREE.MeshBasicMaterial({ color: 0xFACC15, side: THREE.DoubleSide });
+        }
+        const emblemMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.46), emblemMat);
+        emblemMesh.position.set(0, 1.28, 0.34);
+        heroGroup.add(emblemMesh);
+
+        // Golden Foot Aura Ring
+        const heroAuraRing = new THREE.Mesh(
+          new THREE.RingGeometry(0.68, 0.92, 24),
+          new THREE.MeshBasicMaterial({ color: 0xFACC15, side: THREE.DoubleSide, transparent: true, opacity: 0.72 })
+        );
+        heroAuraRing.rotation.x = -Math.PI / 2;
+        heroAuraRing.position.set(0, 0.08, 0);
+        heroGroup.add(heroAuraRing);
+
+        bodyGroup.add(heroGroup);
+
         root.scale.set(1.34, 1.35, 1.34);
-        root.userData = { bodyGroup, costumeGroup, isTeacher: true };
+        root.userData = { bodyGroup, costumeGroup, isTeacher: true, heroGroup, heroCapePivot, heroAuraRing };
         return root;
       }
 
@@ -5527,6 +5983,175 @@
       }
     }
 
+    // =========================================================================
+    // V19: WEB AUDIO ZONE-ADAPTIVE BGM ENGINE (ZERO EXTERNAL ASSETS)
+    // =========================================================================
+    const BGM_TRACKS = {
+      outdoor: {
+        tempo: 235, wave: 'triangle', vol: 0.048, dur: 0.19,
+        notes: [523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 587.33, 523.25, 0, 659.25, 783.99, 1046.5, 880.00, 783.99, 659.25],
+        bass:  [261.63, 0, 261.63, 0, 220.00, 0, 220.00, 0, 174.61, 0, 174.61, 0, 196.00, 0, 196.00, 0]
+      },
+      gym: {
+        tempo: 205, wave: 'square', vol: 0.026, dur: 0.15,
+        notes: [392.00, 493.88, 587.33, 587.33, 659.25, 587.33, 493.88, 392.00, 440.00, 523.25, 659.25, 659.25, 783.99, 659.25, 587.33, 493.88],
+        bass:  [196.00, 0, 196.00, 196.00, 164.81, 0, 164.81, 0, 220.00, 0, 220.00, 220.00, 196.00, 0, 146.83, 0]
+      },
+      classroom: {
+        tempo: 280, wave: 'sine', vol: 0.044, dur: 0.28,
+        notes: [349.23, 440.00, 523.25, 440.00, 587.33, 523.25, 440.00, 392.00, 349.23, 440.00, 523.25, 659.25, 587.33, 523.25, 440.00, 0],
+        bass:  [174.61, 0, 0, 0, 233.08, 0, 0, 0, 261.63, 0, 0, 0, 174.61, 0, 0, 0]
+      },
+      library: {
+        tempo: 390, wave: 'sine', vol: 0.032, dur: 0.48,
+        notes: [523.25, 0, 493.88, 0, 440.00, 0, 392.00, 0, 349.23, 0, 392.00, 0, 440.00, 0, 392.00, 0],
+        bass:  [261.63, 0, 0, 0, 220.00, 0, 0, 0, 174.61, 0, 0, 0, 196.00, 0, 0, 0]
+      },
+      science: {
+        tempo: 245, wave: 'triangle', vol: 0.036, dur: 0.16,
+        notes: [587.33, 739.99, 880.00, 739.99, 659.25, 830.61, 987.77, 830.61, 587.33, 0, 880.00, 987.77, 1174.66, 987.77, 880.00, 739.99],
+        bass:  [146.83, 0, 220.00, 0, 164.81, 0, 246.94, 0, 146.83, 0, 220.00, 0, 196.00, 0, 220.00, 0]
+      },
+      english: {
+        tempo: 245, wave: 'triangle', vol: 0.044, dur: 0.18,
+        notes: [392.00, 493.88, 587.33, 783.99, 659.25, 587.33, 493.88, 0, 523.25, 659.25, 783.99, 659.25, 587.33, 493.88, 440.00, 0],
+        bass:  [196.00, 0, 246.94, 0, 164.81, 0, 196.00, 0, 261.63, 0, 261.63, 0, 196.00, 0, 146.83, 0]
+      },
+      music: {
+        tempo: 520, wave: 'sine', vol: 0.012, dur: 0.45,
+        notes: [523.25, 0, 0, 0, 659.25, 0, 0, 0, 783.99, 0, 0, 0, 659.25, 0, 0, 0],
+        bass:  [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+      },
+      hero: {
+        tempo: 210, wave: 'sawtooth', vol: 0.022, dur: 0.18,
+        notes: [587.33, 587.33, 880.00, 0, 739.99, 880.00, 1174.66, 0, 1046.5, 987.77, 880.00, 739.99, 880.00, 0, 1174.66, 0],
+        bass:  [146.83, 146.83, 220.00, 0, 196.00, 0, 220.00, 0, 174.61, 0, 196.00, 0, 220.00, 0, 146.83, 0]
+      }
+    };
+
+    let bgmGain = null;
+    let bgmFilter = null;
+    let bgmStepTimer = null;
+    let bgmStepIdx = 0;
+    let bgmCurrentTrack = null;
+    let bgmUnlocked = false;
+
+    function ensureBgmNodes() {
+      ensureAudioCtx();
+      if (!audioCtx) return false;
+      if (!bgmFilter) {
+        bgmFilter = audioCtx.createBiquadFilter();
+        bgmFilter.type = 'lowpass';
+        bgmFilter.frequency.value = 12000;
+        bgmGain = audioCtx.createGain();
+        bgmGain.gain.value = 0.0;
+        bgmFilter.connect(bgmGain);
+        bgmGain.connect(audioCtx.destination);
+      }
+      return true;
+    }
+
+    function updateBgmUI() {
+      const btn = document.getElementById('btn-toggle-bgm');
+      if (!btn) return;
+      const off = !!(state.muted || state.bgmMuted);
+      btn.textContent = off ? '🔇' : '🎵';
+      btn.title = off ? '배경음악 꺼짐 (클릭해 켜기)' : '배경음악 켜짐 (클릭해 끄기)';
+    }
+
+    function getDesiredBgmTrack() {
+      if (state.role === 'teacher' && typeof teacherPowers !== 'undefined' && teacherPowers.heroMode) return 'hero';
+      return BGM_TRACKS[state.zone] ? state.zone : 'outdoor';
+    }
+
+    function stopBgmLoop() {
+      if (bgmStepTimer) {
+        clearTimeout(bgmStepTimer);
+        bgmStepTimer = null;
+      }
+      bgmCurrentTrack = null;
+      if (bgmGain && audioCtx) {
+        try {
+          bgmGain.gain.cancelScheduledValues(audioCtx.currentTime);
+          bgmGain.gain.setTargetAtTime(0.0, audioCtx.currentTime, 0.06);
+        } catch (e) {}
+      }
+    }
+
+    function scheduleNextBgmStep() {
+      if (!bgmUnlocked || !state.started || state.muted || state.bgmMuted) {
+        stopBgmLoop();
+        return;
+      }
+      const desired = getDesiredBgmTrack();
+      if (desired !== bgmCurrentTrack) {
+        bgmCurrentTrack = desired;
+        bgmStepIdx = 0;
+      }
+      const tr = BGM_TRACKS[bgmCurrentTrack] || BGM_TRACKS.outdoor;
+      const frozen = (typeof timeFreezeActive !== 'undefined' && timeFreezeActive);
+
+      if (ensureBgmNodes() && audioCtx) {
+        const now = audioCtx.currentTime;
+        const targetFreq = frozen ? 380 : 12000;
+        bgmFilter.frequency.setTargetAtTime(targetFreq, now, 0.12);
+        const targetGain = frozen ? tr.vol * 0.45 : tr.vol;
+        bgmGain.gain.setTargetAtTime(targetGain, now, 0.08);
+
+        if (!frozen) {
+          const idx = bgmStepIdx % tr.notes.length;
+          const nFreq = tr.notes[idx];
+          const bFreq = tr.bass[idx];
+          if (nFreq > 0) {
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = tr.wave;
+            osc.frequency.setValueAtTime(nFreq, now);
+            g.gain.setValueAtTime(0.95, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + tr.dur);
+            osc.connect(g); g.connect(bgmFilter);
+            osc.start(now); osc.stop(now + tr.dur + 0.02);
+          }
+          if (bFreq > 0) {
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(bFreq, now);
+            g.gain.setValueAtTime(0.65, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + tr.dur * 1.4);
+            osc.connect(g); g.connect(bgmFilter);
+            osc.start(now); osc.stop(now + tr.dur * 1.4 + 0.02);
+          }
+          bgmStepIdx++;
+        }
+      }
+      const delay = frozen ? tr.tempo * 2.0 : tr.tempo;
+      bgmStepTimer = setTimeout(scheduleNextBgmStep, delay);
+    }
+
+    function startOrRefreshBgm() {
+      updateBgmUI();
+      if (!bgmUnlocked || !state.started || state.muted || state.bgmMuted) {
+        stopBgmLoop();
+        return;
+      }
+      if (!ensureBgmNodes()) return;
+      const desired = getDesiredBgmTrack();
+      if (desired !== bgmCurrentTrack) {
+        if (bgmStepTimer) clearTimeout(bgmStepTimer);
+        bgmCurrentTrack = desired;
+        bgmStepIdx = 0;
+        scheduleNextBgmStep();
+      } else if (!bgmStepTimer) {
+        scheduleNextBgmStep();
+      }
+    }
+
+    function unlockAndStartBgm() {
+      bgmUnlocked = true;
+      startOrRefreshBgm();
+    }
+
     function cleanupZoneUI(zone) {
       // 1. Always close shot timing gauge & cancel pending ball reset timers
       if (window._v10Ready && typeof cancelShotGauge === 'function') cancelShotGauge(false);
@@ -5537,6 +6162,8 @@
       if (promptEl) promptEl.classList.add('hidden');
       // 4. Cancel any ongoing sit/dance emote
       if (window._v10Ready && typeof clearMyEmote === 'function') clearMyEmote();
+      // 4b. V19: Crossfade BGM smoothly to match new zone
+      if (typeof startOrRefreshBgm === 'function') startOrRefreshBgm();
 
       // 5. Gym-specific cleanup when leaving gym
       if (zone !== 'gym') {
@@ -7529,7 +8156,7 @@
       }
       if (isOnline && db) {
         const ref = doc(db, 'artifacts', appId, 'public', 'data', `roomState_${state.roomId}`, 'live');
-        const keyMap = { gym_state: 'gym', ball_kick: 'kick', ox_state: 'ox', gm_action: 'gm', tag_state: 'tag', ball_steal: 'steal', emote: 'emote', outdoor_soccer: 'soccer', room_reset: 'reset' };
+        const keyMap = { gym_state: 'gym', ball_kick: 'kick', ox_state: 'ox', gm_action: 'gm', tag_state: 'tag', ball_steal: 'steal', emote: 'emote', outdoor_soccer: 'soccer', room_reset: 'reset', time_freeze: 'freeze', weather_magic: 'weather', star_rain: 'starrain', dance_party: 'dance', summon_all: 'summon' };
         const field = keyMap[type];
         if (field) {
           const cleanEvent = sanitizeFirestoreData({ ...payload, sender: mySessionId, ts: Date.now() });
@@ -8037,6 +8664,7 @@
       }
       rp.targetPos.set(data.x || 0, data.y || 0, data.z || 0);
       rp.mesh.rotation.y = data.rotY || 0;
+      applyHeroVisuals(rp.mesh, !!data.heroMode, data.heroSize || 'normal', !!data.heroFlying, clockTime, data.heroFlying ? 1 : 0.4);
       if (data.lastEmoji && data.lastEmojiTs && data.lastEmojiTs > rp.lastEmojiTs) {
         rp.lastEmojiTs = data.lastEmojiTs;
         showBubble(rp.labelEl, data.lastEmoji);
@@ -8602,9 +9230,17 @@
         showToast(graphicsQuality === 'high' ? '💎 고화질 모드(그림자 ON)' : '✨ 표준 모드(프레임 최적화)');
       });
     }
+    document.getElementById('btn-toggle-bgm').addEventListener('click', () => {
+      bgmUnlocked = true;
+      state.bgmMuted = !state.bgmMuted;
+      saveProgress();
+      startOrRefreshBgm();
+      showToast(state.bgmMuted ? '🔇 배경음악을 껐습니다.' : '🎵 배경음악을 켰습니다.');
+    });
     document.getElementById('btn-toggle-mute').addEventListener('click', () => {
       state.muted = !state.muted;
       updateMuteUI();
+      startOrRefreshBgm();
       saveProgress();
       showToast(state.muted ? '🔇 효과음을 껐습니다.' : '🔊 효과음을 켰습니다.');
     });
@@ -8617,6 +9253,34 @@
     document.getElementById('btn-gm-reset-soccer').addEventListener('click', () => { closeModal('modal-gm'); applyRoomReset('soccer', true); });
     document.getElementById('btn-gm-reset-basket').addEventListener('click', () => { closeModal('modal-gm'); applyRoomReset('basket', true); });
     document.getElementById('btn-gm-reset-all').addEventListener('click', () => { closeModal('modal-gm'); applyRoomReset('all', true); });
+    // V18: Teacher Superhero & Magic Listeners
+    document.getElementById('tbar-hero').addEventListener('click', toggleHeroMode);
+    document.getElementById('tbar-flight').addEventListener('click', toggleFlightMode);
+    document.getElementById('tbar-freeze').addEventListener('click', () => applyTimeFreeze(!timeFreezeActive, Date.now() + 30000, true));
+    document.getElementById('tbar-size').addEventListener('click', cycleTeacherSize);
+    document.getElementById('tbar-starrain').addEventListener('click', () => triggerStarRain(true));
+    document.getElementById('btn-gm-hero').addEventListener('click', () => { closeModal('modal-gm'); toggleHeroMode(); });
+    document.getElementById('btn-gm-flight').addEventListener('click', () => { closeModal('modal-gm'); toggleFlightMode(); });
+    document.getElementById('btn-gm-freeze').addEventListener('click', () => { closeModal('modal-gm'); applyTimeFreeze(!timeFreezeActive, Date.now() + 30000, true); });
+    document.getElementById('btn-gm-size').addEventListener('click', () => { closeModal('modal-gm'); cycleTeacherSize(); });
+    document.getElementById('btn-gm-flash').addEventListener('click', () => { closeModal('modal-gm'); toggleTeacherFlash(); });
+    document.getElementById('btn-gm-starrain').addEventListener('click', () => { closeModal('modal-gm'); triggerStarRain(true); });
+    document.getElementById('btn-gm-summon').addEventListener('click', () => { closeModal('modal-gm'); summonAllToTeacher(true); });
+    document.getElementById('btn-gm-dance').addEventListener('click', () => { closeModal('modal-gm'); triggerDanceParty(true); });
+    document.getElementById('btn-gm-weather-clear').addEventListener('click', () => { closeModal('modal-gm'); applyWeatherMagic('clear', true); });
+    document.getElementById('btn-gm-weather-cherry').addEventListener('click', () => { closeModal('modal-gm'); applyWeatherMagic('cherry', true); });
+    document.getElementById('btn-gm-weather-snow').addEventListener('click', () => { closeModal('modal-gm'); applyWeatherMagic('snow', true); });
+    document.getElementById('btn-gm-weather-rainbow').addEventListener('click', () => { closeModal('modal-gm'); applyWeatherMagic('rainbow', true); });
+    const fUp = document.getElementById('btn-flight-up');
+    const fDn = document.getElementById('btn-flight-down');
+    if (fUp) {
+      ['pointerdown','touchstart','mousedown'].forEach(ev => fUp.addEventListener(ev, e => { e.preventDefault(); teacherPowers.mobileUp = true; }, { passive: false }));
+      ['pointerup','pointercancel','touchend','mouseup','mouseleave'].forEach(ev => fUp.addEventListener(ev, () => { teacherPowers.mobileUp = false; }));
+    }
+    if (fDn) {
+      ['pointerdown','touchstart','mousedown'].forEach(ev => fDn.addEventListener(ev, e => { e.preventDefault(); teacherPowers.mobileDown = true; }, { passive: false }));
+      ['pointerup','pointercancel','touchend','mouseup','mouseleave'].forEach(ev => fDn.addEventListener(ev, () => { teacherPowers.mobileDown = false; }));
+    }
     document.getElementById('btn-gym-shoot').addEventListener('click', shootGymBasketball);
     document.getElementById('btn-gym-steal').addEventListener('click', tryStealGymBall);
     document.getElementById('btn-toggle-emotes').addEventListener('click', (e) => {
@@ -8801,9 +9465,13 @@
       scene.add(playerMesh);
       updateLabelName(myLabelEl, state.nickname, state.role, state.selectedTitle);
       document.getElementById('btn-open-gm').classList.toggle('hidden', state.role !== 'teacher');
+      const tbar = document.getElementById('teacher-power-bar');
+      if (tbar) tbar.classList.toggle('hidden', state.role !== 'teacher');
+      updateTeacherPowerButtons();
       document.getElementById('hud-stars').textContent = state.stars;
       updateMuteUI();
       ensureAudioCtx();
+      unlockAndStartBgm();
 
       document.getElementById('title-screen').classList.add('hidden');
       document.getElementById('hud-container').classList.remove('hidden');
@@ -9049,8 +9717,32 @@
         item.mesh.rotation.y += item.spin;
       });
 
+      // V18: Auto-expire Time Freeze after 30s safety cap & update countdown banner
+      if (timeFreezeActive) {
+        const remFreeze = Math.max(0, Math.ceil((timeFreezeUntil - Date.now()) / 1000));
+        if (remFreeze <= 0) {
+          applyTimeFreeze(false, 0, false);
+        } else {
+          setTextIfChanged('hud-freeze-text', `선생님이 시간을 멈췄습니다! (${remFreeze}초)`);
+        }
+      }
+      // V18: Dance Party countdown
+      if (dancePartyUntil > 0) {
+        const remDance = Math.max(0, Math.ceil((dancePartyUntil - Date.now()) / 1000));
+        if (remDance <= 0) {
+          dancePartyUntil = 0;
+          const ov = document.getElementById('dance-party-overlay');
+          const bn = document.getElementById('hud-dance-banner');
+          if (ov) ov.classList.add('hidden');
+          if (bn) bn.classList.add('hidden');
+        } else {
+          setTextIfChanged('hud-dance-text', `선생님 깜짝 댄스 파티! (${remDance}초)`);
+        }
+      }
+      const isFrozenForWorld = timeFreezeActive;
+
       // Gently drift voxel clouds & wave school flags (only in outdoor zone)
-      if (state.zone === 'outdoor') {
+      if (state.zone === 'outdoor' && !isFrozenForWorld) {
         driftingClouds.forEach(c => {
           c.mesh.position.x += c.speed * dtScale;
           if (c.mesh.position.x > 65) c.mesh.position.x = -65;
@@ -9061,7 +9753,7 @@
       }
 
       // Occasional Flying Sparrows across the Outdoor Campus
-      if (state.zone === 'outdoor') {
+      if (state.zone === 'outdoor' && !isFrozenForWorld) {
         flyingSparrows.forEach(sp => {
           if (!sp.active) {
             sp.waitTimer -= 0.016;
@@ -9204,26 +9896,38 @@
         playerMesh.position.copy(playerPos);
         syncMyState(false);
       } else {
-        if (moving) {
+        const frozenForMe = isFrozenForWorld && state.role !== 'teacher';
+        const isTeacherFlying = state.role === 'teacher' && teacherPowers.flying;
+        if (!frozenForMe && moving) {
           const len = Math.hypot(moveX, moveZ);
           const isDashing = !!(keys['ShiftLeft'] || keys['ShiftRight'] || mobileDashActive);
           let speed = 0.24;
+          if (state.role === 'teacher') speed *= 1.3; // V18: Teacher base/running speed 1.3x faster
           if (isDashing) speed *= 1.5;
+          if (isTeacherFlying) speed *= 2.0;
+          if (state.role === 'teacher' && teacherPowers.flashDash) speed *= 1.9;
           if (state.buffType === 'speed' && Date.now() < state.buffUntil) speed *= 1.42;
           if (state.tagActive && state.taggerId === mySessionId) speed *= 1.16;
           const nx = (moveX / len) * speed;
           const nz = (moveZ / len) * speed;
 
-          // Sliding AABB Collision on X then Z
-          if (!checkCollision(state.zone, playerPos.x + nx, playerPos.z)) {
-            playerPos.x += nx;
-          }
-          if (!checkCollision(state.zone, playerPos.x, playerPos.z + nz)) {
-            playerPos.z += nz;
+          if (isTeacherFlying) {
+            playerPos.x = Math.max(-42, Math.min(42, playerPos.x + nx));
+            playerPos.z = Math.max(-42, Math.min(42, playerPos.z + nz));
+          } else {
+            // Sub-stepped Sliding AABB Collision so fast teacher dash/flash never tunnels walls
+            const steps = Math.max(1, Math.ceil(Math.hypot(nx, nz) / 0.35));
+            const sx = nx / steps, sz = nz / steps;
+            for (let s = 0; s < steps; s++) {
+              if (!checkCollision(state.zone, playerPos.x + sx, playerPos.z)) playerPos.x += sx;
+              if (!checkCollision(state.zone, playerPos.x, playerPos.z + sz)) playerPos.z += sz;
+            }
           }
           playerMesh.rotation.y = Math.atan2(nx, nz);
-          playerMesh.userData.bodyGroup.position.y = Math.abs(Math.sin(clockTime * (isDashing ? 20 : 14))) * 0.14;
-          if (isDashing && isGrounded) {
+          if (!isTeacherFlying) {
+            playerMesh.userData.bodyGroup.position.y = Math.abs(Math.sin(clockTime * (isDashing ? 20 : 14))) * 0.14;
+          }
+          if ((isDashing || (state.role === 'teacher' && teacherPowers.flashDash)) && isGrounded) {
             dustCooldown -= 0.016;
             if (dustCooldown <= 0) {
               spawnDust(playerPos);
@@ -9234,21 +9938,45 @@
           playerMesh.userData.bodyGroup.position.y *= 0.8;
         }
 
-        // Jump & Gravity
-        if (!isGrounded) {
-          playerPos.y += playerVelY;
-          playerVelY -= 0.014;
-          if (playerPos.y <= 0) {
-            playerPos.y = 0;
-            playerVelY = 0;
-            isGrounded = true;
+        // V18: Teacher Flight Mode vs Normal Jump & Gravity
+        if (isTeacherFlying) {
+          const flyUp = !!(keys['Space'] || teacherPowers.mobileUp);
+          const flyDn = !!(keys['KeyC'] || keys['KeyQ'] || teacherPowers.mobileDown);
+          if (flyUp) playerPos.y = Math.min(18, playerPos.y + 0.22);
+          if (flyDn) playerPos.y = Math.max(0, playerPos.y - 0.22);
+          playerVelY = 0;
+          isGrounded = playerPos.y <= 0.01;
+          if (playerMesh.userData && playerMesh.userData.bodyGroup) {
+            playerMesh.userData.bodyGroup.rotation.x += ((moving ? 0.42 : 0.12) - playerMesh.userData.bodyGroup.rotation.x) * 0.15;
+            playerMesh.userData.bodyGroup.position.y = Math.sin(clockTime * 5) * 0.12;
           }
+          teacherPowers.flightTrailCd -= dt;
+          if (teacherPowers.flightTrailCd <= 0 && (moving || flyUp || flyDn)) {
+            teacherPowers.flightTrailCd = 0.09;
+            spawnDust(playerPos);
+          }
+        } else {
+          if (playerMesh.userData && playerMesh.userData.bodyGroup && Math.abs(playerMesh.userData.bodyGroup.rotation.x) > 0.001) {
+            playerMesh.userData.bodyGroup.rotation.x *= 0.82;
+          }
+          if (!frozenForMe && !isGrounded) {
+            playerPos.y += playerVelY;
+            playerVelY -= 0.014;
+            if (playerPos.y <= 0) {
+              playerPos.y = 0;
+              playerVelY = 0;
+              isGrounded = true;
+            }
+          }
+        }
+        if (state.role === 'teacher') {
+          applyHeroVisuals(playerMesh, teacherPowers.heroMode, teacherPowers.sizeMode, isTeacherFlying, clockTime, moving ? 1 : 0);
         }
         playerMesh.position.copy(playerPos);
       }
 
       // Gym Basketball Physics, Stable Dribbling & Goal Scoring
-      if (state.zone === 'gym' && gymBall) {
+      if (state.zone === 'gym' && gymBall && !isFrozenForWorld) {
         // Keep single source of truth between gymBallHolderId and gymBallHeld
         if (gymBallHolderId === mySessionId) {
           gymBallHeld = true;
@@ -9536,7 +10264,7 @@
 
       // Animate Dog ('경운이') & Cat ('나비'): Lively Free-Roaming + Bouncy Hopping
       const _animalModalOpen = document.getElementById('modal-animal')?.classList.contains('is-open');
-      [ [dogObj, dogLabelEl], [catObj, catLabelEl] ].forEach(([a, lbl]) => {
+      if (!isFrozenForWorld) [ [dogObj, dogLabelEl], [catObj, catLabelEl] ].forEach(([a, lbl]) => {
         if (!a) return;
         const vis = (state.zone === a.zone) && state.started;
         a.mesh.visible = (state.zone === a.zone);
@@ -9828,7 +10556,7 @@
       }
 
       // Pooled Particles update (Zero scene.add/remove!)
-      for (let i = activeParticles.length - 1; i >= 0; i--) {
+      if (!isFrozenForWorld) for (let i = activeParticles.length - 1; i >= 0; i--) {
         const pt = activeParticles[i];
         pt.life += dtScale;
         pt.mesh.position.x += pt.vel.x * dtScale;
@@ -9851,7 +10579,7 @@
       // Outdoor-only Interactive Systems: Outdoor Soccer, Voxel Trash Pickup, Compass, Piano Step, Track Time Attack, Tag Mode Bot
       if (state.zone === 'outdoor') {
         // Outdoor Soccer Ball Physics & Goal Scoring
-        if (outdoorSoccerBall) {
+        if (outdoorSoccerBall && !isFrozenForWorld) {
           const odx = outdoorSoccerBall.position.x - playerPos.x;
           const odz = outdoorSoccerBall.position.z - playerPos.z;
           const od = Math.hypot(odx, odz);
@@ -10080,6 +10808,7 @@
       updateMuteUI();
       const hs = document.getElementById('hud-stars');
       if (hs) hs.textContent = state.stars;
+      updateBgmUI();
       initFirebase();
       animate();
     }
