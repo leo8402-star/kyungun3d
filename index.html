@@ -664,11 +664,11 @@
     <!-- V18: Teacher-Only Slim Superhero Quick Bar -->
     <div id="teacher-power-bar" class="hidden fixed left-1/2 -translate-x-1/2 bottom-4 sm:bottom-5 z-30 flex items-center gap-1.5 bg-slate-900/80 backdrop-blur px-2 py-1.5 rounded-2xl border-2 border-amber-400/80 shadow-2xl pointer-events-auto max-w-[calc(100vw-16px)] overflow-x-auto"
       style="bottom: calc(14px + env(safe-area-inset-bottom));">
-      <button id="tbar-hero" type="button" class="btn-voxel whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-red-500 to-amber-500 text-white font-game text-[11px] sm:text-xs">🦸 변신</button>
-      <button id="tbar-flight" type="button" class="btn-voxel whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded-xl bg-sky-500 text-white font-game text-[11px] sm:text-xs">🪽 비행</button>
-      <button id="tbar-freeze" type="button" class="btn-voxel whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded-xl bg-cyan-500 text-slate-950 font-game text-[11px] sm:text-xs">⏸ 정지</button>
-      <button id="tbar-size" type="button" class="btn-voxel whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded-xl bg-purple-500 text-white font-game text-[11px] sm:text-xs">📏 크기</button>
-      <button id="tbar-starrain" type="button" class="btn-voxel whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded-xl bg-amber-400 text-amber-950 font-game text-[11px] sm:text-xs">🌟 별비</button>
+      <button id="tbar-hero" type="button" title="슈퍼히어로 변신 (H)" class="btn-voxel whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-red-500 to-amber-500 text-white font-game text-[11px] sm:text-xs">🦸 변신</button>
+      <button id="tbar-flight" type="button" title="하늘 날기 ON/OFF (V)" class="btn-voxel whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded-xl bg-sky-500 text-white font-game text-[11px] sm:text-xs">🪽 비행</button>
+      <button id="tbar-freeze" type="button" title="시간 멈추기/재개 (T)" class="btn-voxel whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded-xl bg-cyan-500 text-slate-950 font-game text-[11px] sm:text-xs">⏸ 정지</button>
+      <button id="tbar-size" type="button" title="거인↔꼬마 크기 변신 (Z)" class="btn-voxel whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded-xl bg-purple-500 text-white font-game text-[11px] sm:text-xs">📏 크기</button>
+      <button id="tbar-starrain" type="button" title="황금 별비 축제 (R)" class="btn-voxel whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded-xl bg-amber-400 text-amber-950 font-game text-[11px] sm:text-xs">🌟 별비</button>
     </div>
 
     <!-- V18: Mobile Flight Altitude Controls (shown only while teacher is flying) -->
@@ -1043,6 +1043,9 @@
             <button id="btn-gm-summon" type="button" class="btn-voxel py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-game text-xs">📣 학생 전원 소환</button>
             <button id="btn-gm-dance" type="button" class="btn-voxel py-2.5 rounded-xl bg-fuchsia-500 hover:bg-fuchsia-400 text-white font-game text-xs">💃 깜짝 댄스 파티</button>
           </div>
+          <p class="hidden sm:block text-[10px] font-semibold text-slate-500 bg-slate-100 rounded-xl px-2 py-1.5 mb-1.5 leading-relaxed">
+            ⌨️ <b>단축키:</b> [H] 변신 · [V] 비행 · [T] 정지 · [Z] 크기 · [X] 초스피드 · [R] 별비 · [M] 소환 · [Y] 날씨 · [P] 댄스 · [U] GM
+          </p>
           <p class="text-[10px] font-bold text-slate-500 mb-1">🌈 학교 전체 날씨 마법</p>
           <div class="grid grid-cols-4 gap-1">
             <button id="btn-gm-weather-clear" type="button" class="btn-voxel py-2 rounded-xl bg-slate-200 text-slate-700 font-game text-[11px]">☀️ 맑음</button>
@@ -2696,26 +2699,26 @@
         const pantsColor = gender === 'girl' ? 0x1E293B : 0x334155;
         const hairColor = gender === 'girl' ? 0x451A03 : 0x111827;
 
-        // Longer Adult Legs & Dress Shoes
-        makeBox(0.30, 0.72, 0.30, pantsColor, -0.22, 0.44, 0, bodyGroup);
-        makeBox(0.30, 0.72, 0.30, pantsColor, 0.22, 0.44, 0, bodyGroup);
-        makeBox(0.34, 0.14, 0.46, 0x0F172A, -0.22, 0.07, 0.06, bodyGroup);
-        makeBox(0.34, 0.14, 0.46, 0x0F172A, 0.22, 0.07, 0.06, bodyGroup);
+        // V21: Original Voxel Adult Teacher Legs & Dress Shoes on Articulated Pivots
+        const leftLegPivot = new THREE.Group(); leftLegPivot.position.set(-0.22, 0.80, 0); bodyGroup.add(leftLegPivot);
+        const rightLegPivot = new THREE.Group(); rightLegPivot.position.set(0.22, 0.80, 0); bodyGroup.add(rightLegPivot);
+        makeBox(0.30, 0.72, 0.30, pantsColor, 0, -0.36, 0, leftLegPivot);
+        makeBox(0.30, 0.72, 0.30, pantsColor, 0, -0.36, 0, rightLegPivot);
+        makeBox(0.34, 0.14, 0.46, 0x0F172A, 0, -0.73, 0.06, leftLegPivot);
+        makeBox(0.34, 0.14, 0.46, 0x0F172A, 0, -0.73, 0.06, rightLegPivot);
 
-        // Structured Blazer Torso + White Dress Shirt Collar
+        // Structured Voxel Blazer Torso + White Dress Shirt Collar
         makeBox(0.96, 0.86, 0.56, blazerColor, 0, 1.22, 0, bodyGroup);
-        makeBox(0.36, 0.72, 0.08, 0xFFFFFF, 0, 1.24, 0.28, bodyGroup); // inner white shirt
+        makeBox(0.36, 0.72, 0.08, 0xFFFFFF, 0, 1.24, 0.28, bodyGroup);
         if (gender === 'girl') {
-          // Tailored Midi Skirt / Coat Hem + Scarf Brooch (accentColor)
           makeBox(1.00, 0.36, 0.62, 0x1E293B, 0, 0.74, 0, bodyGroup);
-          makeBox(0.28, 0.16, 0.12, accentColor, 0, 1.54, 0.30, bodyGroup); // scarf bow
+          makeBox(0.28, 0.16, 0.12, accentColor, 0, 1.54, 0.30, bodyGroup);
           makeBox(0.12, 0.22, 0.10, accentColor, -0.06, 1.38, 0.30, bodyGroup);
           makeBox(0.12, 0.22, 0.10, accentColor, 0.06, 1.38, 0.30, bodyGroup);
         } else {
-          // Belt + Necktie (accentColor)
           makeBox(0.96, 0.12, 0.56, 0x0F172A, 0, 0.80, 0, bodyGroup);
-          makeBox(0.14, 0.50, 0.10, accentColor, 0, 1.30, 0.31, bodyGroup); // necktie
-          makeBox(0.18, 0.12, 0.11, accentColor, 0, 1.56, 0.31, bodyGroup); // tie knot
+          makeBox(0.14, 0.50, 0.10, accentColor, 0, 1.30, 0.31, bodyGroup);
+          makeBox(0.18, 0.12, 0.11, accentColor, 0, 1.56, 0.31, bodyGroup);
         }
 
         // Teacher ID Lanyard & Badge
@@ -2724,48 +2727,47 @@
         makeBox(0.20, 0.24, 0.06, 0xF8FAFC, 0.22, 1.18, 0.32, bodyGroup, false, false);
         makeBox(0.14, 0.06, 0.07, 0x0284C7, 0.22, 1.24, 0.32, bodyGroup, false, false);
 
-        // Arms (Broad blazer sleeves) + Attendance Book / Clipboard in right hand
-        makeBox(0.26, 0.74, 0.28, blazerColor, -0.63, 1.22, 0, bodyGroup);
-        makeBox(0.26, 0.74, 0.28, blazerColor, 0.63, 1.22, 0, bodyGroup);
-        makeBox(0.22, 0.18, 0.22, skinColor, -0.63, 0.78, 0, bodyGroup);
-        makeBox(0.22, 0.18, 0.22, skinColor, 0.63, 0.78, 0, bodyGroup);
+        // V21: Original Voxel Arms on Articulated Pivots + Attendance Book
+        const leftArmPivot = new THREE.Group(); leftArmPivot.position.set(-0.63, 1.56, 0); bodyGroup.add(leftArmPivot);
+        const rightArmPivot = new THREE.Group(); rightArmPivot.position.set(0.63, 1.56, 0); bodyGroup.add(rightArmPivot);
+        makeBox(0.26, 0.74, 0.28, blazerColor, 0, -0.34, 0, leftArmPivot);
+        makeBox(0.26, 0.74, 0.28, blazerColor, 0, -0.34, 0, rightArmPivot);
+        makeBox(0.22, 0.18, 0.22, skinColor, 0, -0.78, 0, leftArmPivot);
+        makeBox(0.22, 0.18, 0.22, skinColor, 0, -0.78, 0, rightArmPivot);
 
-        // Clipboard / Attendance Book
         const book = new THREE.Group();
-        book.position.set(0.68, 0.78, 0.28);
+        book.position.set(0.05, -0.78, 0.28);
         book.rotation.set(-0.35, -0.25, 0.1);
         makeBox(0.36, 0.46, 0.06, 0xB45309, 0, 0, 0, book, false, false);
         makeBox(0.30, 0.38, 0.07, 0xFFFBEB, 0, 0, 0.01, book, false, false);
         makeBox(0.14, 0.06, 0.09, 0x64748B, 0, 0.22, 0.02, book, false, false);
-        bodyGroup.add(book);
+        rightArmPivot.add(book);
 
-        // Adult Head & Face
-        makeBox(0.82, 0.76, 0.80, skinColor, 0, 1.98, 0, bodyGroup);
-        makeBox(0.11, 0.12, 0.08, 0x0F172A, -0.18, 1.99, 0.40, bodyGroup);
-        makeBox(0.11, 0.12, 0.08, 0x0F172A, 0.18, 1.99, 0.40, bodyGroup);
-        // Dark Metallic Glasses Frame (Female teacher only; male teacher without glasses)
+        // V21: Original Voxel Adult Head & Face (Female teacher glasses only; male teacher NO glasses)
+        const headGroup = new THREE.Group(); headGroup.position.set(0, 1.98, 0); bodyGroup.add(headGroup);
+        makeBox(0.82, 0.76, 0.80, skinColor, 0, 0, 0, headGroup);
+        makeBox(0.11, 0.12, 0.08, 0x0F172A, -0.18, 0.01, 0.40, headGroup);
+        makeBox(0.11, 0.12, 0.08, 0x0F172A, 0.18, 0.01, 0.40, headGroup);
         if (gender === 'girl') {
-          makeBox(0.24, 0.05, 0.06, 0x1E293B, -0.18, 2.08, 0.43, bodyGroup, false, false);
-          makeBox(0.24, 0.05, 0.06, 0x1E293B, -0.18, 1.92, 0.43, bodyGroup, false, false);
-          makeBox(0.24, 0.05, 0.06, 0x1E293B, 0.18, 2.08, 0.43, bodyGroup, false, false);
-          makeBox(0.24, 0.05, 0.06, 0x1E293B, 0.18, 1.92, 0.43, bodyGroup, false, false);
-          makeBox(0.12, 0.04, 0.06, 0x1E293B, 0, 2.01, 0.43, bodyGroup, false, false);
-          makeBox(0.04, 0.18, 0.06, 0x1E293B, -0.29, 2.00, 0.43, bodyGroup, false, false);
-          makeBox(0.04, 0.18, 0.06, 0x1E293B, 0.29, 2.00, 0.43, bodyGroup, false, false);
+          makeBox(0.24, 0.05, 0.06, 0x1E293B, -0.18, 0.10, 0.43, headGroup, false, false);
+          makeBox(0.24, 0.05, 0.06, 0x1E293B, -0.18, -0.06, 0.43, headGroup, false, false);
+          makeBox(0.24, 0.05, 0.06, 0x1E293B, 0.18, 0.10, 0.43, headGroup, false, false);
+          makeBox(0.24, 0.05, 0.06, 0x1E293B, 0.18, -0.06, 0.43, headGroup, false, false);
+          makeBox(0.12, 0.04, 0.06, 0x1E293B, 0, 0.03, 0.43, headGroup, false, false);
+          makeBox(0.04, 0.18, 0.06, 0x1E293B, -0.29, 0.02, 0.43, headGroup, false, false);
+          makeBox(0.04, 0.18, 0.06, 0x1E293B, 0.29, 0.02, 0.43, headGroup, false, false);
         }
 
-        // Neat Adult Hairstyle
-        makeBox(0.88, 0.24, 0.86, hairColor, 0, 2.34, -0.02, bodyGroup);
-        makeBox(0.88, 0.56, 0.22, hairColor, 0, 2.02, -0.35, bodyGroup);
+        // Original Voxel Adult Hairstyle
+        makeBox(0.88, 0.24, 0.86, hairColor, 0, 0.36, -0.02, headGroup);
+        makeBox(0.88, 0.56, 0.22, hairColor, 0, 0.04, -0.35, headGroup);
         if (gender === 'girl') {
-          // Low Bun / Elegant Bob
-          makeBox(0.36, 0.36, 0.28, hairColor, 0, 1.92, -0.52, bodyGroup);
-          makeBox(0.14, 0.46, 0.42, hairColor, -0.44, 1.92, -0.08, bodyGroup);
-          makeBox(0.14, 0.46, 0.42, hairColor, 0.44, 1.92, -0.08, bodyGroup);
+          makeBox(0.36, 0.36, 0.28, hairColor, 0, -0.06, -0.52, headGroup);
+          makeBox(0.14, 0.46, 0.42, hairColor, -0.44, -0.06, -0.08, headGroup);
+          makeBox(0.14, 0.46, 0.42, hairColor, 0.44, -0.06, -0.08, headGroup);
         } else {
-          // Neat Dandy / Side-Part Hair
-          makeBox(0.38, 0.10, 0.24, hairColor, -0.20, 2.24, 0.32, bodyGroup);
-          makeBox(0.30, 0.08, 0.20, hairColor, 0.22, 2.25, 0.32, bodyGroup);
+          makeBox(0.38, 0.10, 0.24, hairColor, -0.20, 0.26, 0.32, headGroup);
+          makeBox(0.30, 0.08, 0.20, hairColor, 0.22, 0.27, 0.32, headGroup);
         }
 
         const costumeGroup = new THREE.Group();
@@ -2829,16 +2831,18 @@
         bodyGroup.add(heroGroup);
 
         root.scale.set(1.34, 1.35, 1.34);
-        root.userData = { bodyGroup, costumeGroup, isTeacher: true, heroGroup, heroCapePivot, heroAuraRing };
+        root.userData = { bodyGroup, costumeGroup, isTeacher: true, heroGroup, heroCapePivot, heroAuraRing, leftArmPivot, rightArmPivot, leftLegPivot, rightLegPivot, headGroup };
         return root;
       }
 
-      // Standard Student Character
+      // V21: Original Voxel Student Character on Articulated Pivots
       const hairColor = gender === 'girl' ? 0x3B2314 : 0x1E293B;
-      makeBox(0.32, 0.52, 0.32, gender === 'girl' ? 0xFDE2C4 : 0x334155, -0.22, 0.34, 0, bodyGroup);
-      makeBox(0.32, 0.52, 0.32, gender === 'girl' ? 0xFDE2C4 : 0x334155, 0.22, 0.34, 0, bodyGroup);
-      makeBox(0.35, 0.16, 0.44, gender === 'girl' ? 0xEC4899 : 0xFFFFFF, -0.22, 0.08, 0.05, bodyGroup);
-      makeBox(0.35, 0.16, 0.44, gender === 'girl' ? 0xEC4899 : 0xFFFFFF, 0.22, 0.08, 0.05, bodyGroup);
+      const leftLegPivot = new THREE.Group(); leftLegPivot.position.set(-0.22, 0.60, 0); bodyGroup.add(leftLegPivot);
+      const rightLegPivot = new THREE.Group(); rightLegPivot.position.set(0.22, 0.60, 0); bodyGroup.add(rightLegPivot);
+      makeBox(0.32, 0.52, 0.32, gender === 'girl' ? 0xFDE2C4 : 0x334155, 0, -0.26, 0, leftLegPivot);
+      makeBox(0.32, 0.52, 0.32, gender === 'girl' ? 0xFDE2C4 : 0x334155, 0, -0.26, 0, rightLegPivot);
+      makeBox(0.35, 0.16, 0.44, gender === 'girl' ? 0xEC4899 : 0xFFFFFF, 0, -0.52, 0.05, leftLegPivot);
+      makeBox(0.35, 0.16, 0.44, gender === 'girl' ? 0xEC4899 : 0xFFFFFF, 0, -0.52, 0.05, rightLegPivot);
 
       makeBox(0.88, 0.78, 0.52, accentColor, 0, 1.0, 0, bodyGroup);
       if (gender === 'girl') {
@@ -2848,33 +2852,36 @@
         makeBox(0.86, 0.24, 0.5, 0x1E293B, 0, 0.64, 0, bodyGroup);
       }
 
-      makeBox(0.24, 0.66, 0.26, accentColor, -0.58, 1.0, 0, bodyGroup);
-      makeBox(0.24, 0.66, 0.26, accentColor, 0.58, 1.0, 0, bodyGroup);
-      makeBox(0.22, 0.18, 0.22, skinColor, -0.58, 0.62, 0, bodyGroup);
-      makeBox(0.22, 0.18, 0.22, skinColor, 0.58, 0.62, 0, bodyGroup);
+      const leftArmPivot = new THREE.Group(); leftArmPivot.position.set(-0.58, 1.32, 0); bodyGroup.add(leftArmPivot);
+      const rightArmPivot = new THREE.Group(); rightArmPivot.position.set(0.58, 1.32, 0); bodyGroup.add(rightArmPivot);
+      makeBox(0.24, 0.66, 0.26, accentColor, 0, -0.32, 0, leftArmPivot);
+      makeBox(0.24, 0.66, 0.26, accentColor, 0, -0.32, 0, rightArmPivot);
+      makeBox(0.22, 0.18, 0.22, skinColor, 0, -0.70, 0, leftArmPivot);
+      makeBox(0.22, 0.18, 0.22, skinColor, 0, -0.70, 0, rightArmPivot);
 
-      makeBox(0.84, 0.76, 0.84, skinColor, 0, 1.72, 0, bodyGroup);
-      makeBox(0.12, 0.14, 0.08, 0x0F172A, -0.19, 1.74, 0.42, bodyGroup);
-      makeBox(0.12, 0.14, 0.08, 0x0F172A, 0.19, 1.74, 0.42, bodyGroup);
+      const headGroup = new THREE.Group(); headGroup.position.set(0, 1.72, 0); bodyGroup.add(headGroup);
+      makeBox(0.84, 0.76, 0.84, skinColor, 0, 0, 0, headGroup);
+      makeBox(0.12, 0.14, 0.08, 0x0F172A, -0.19, 0.02, 0.42, headGroup);
+      makeBox(0.12, 0.14, 0.08, 0x0F172A, 0.19, 0.02, 0.42, headGroup);
       if (gender === 'girl') {
-        makeBox(0.14, 0.08, 0.06, 0xFDA4AF, -0.29, 1.62, 0.42, bodyGroup);
-        makeBox(0.14, 0.08, 0.06, 0xFDA4AF, 0.29, 1.62, 0.42, bodyGroup);
+        makeBox(0.14, 0.08, 0.06, 0xFDA4AF, -0.29, -0.10, 0.42, headGroup);
+        makeBox(0.14, 0.08, 0.06, 0xFDA4AF, 0.29, -0.10, 0.42, headGroup);
       }
 
-      makeBox(0.9, 0.26, 0.9, hairColor, 0, 2.06, -0.02, bodyGroup);
-      makeBox(0.9, 0.56, 0.24, hairColor, 0, 1.76, -0.36, bodyGroup);
+      makeBox(0.9, 0.26, 0.9, hairColor, 0, 0.34, -0.02, headGroup);
+      makeBox(0.9, 0.56, 0.24, hairColor, 0, 0.04, -0.36, headGroup);
       if (gender === 'girl') {
-        makeBox(0.28, 0.58, 0.28, hairColor, -0.54, 1.66, -0.15, bodyGroup);
-        makeBox(0.28, 0.58, 0.28, hairColor, 0.54, 1.66, -0.15, bodyGroup);
-        makeBox(0.18, 0.14, 0.18, 0xF472B6, -0.5, 1.94, -0.15, bodyGroup);
-        makeBox(0.18, 0.14, 0.18, 0xF472B6, 0.5, 1.94, -0.15, bodyGroup);
+        makeBox(0.28, 0.58, 0.28, hairColor, -0.54, -0.06, -0.15, headGroup);
+        makeBox(0.28, 0.58, 0.28, hairColor, 0.54, -0.06, -0.15, headGroup);
+        makeBox(0.18, 0.14, 0.18, 0xF472B6, -0.5, 0.22, -0.15, headGroup);
+        makeBox(0.18, 0.14, 0.18, 0xF472B6, 0.5, 0.22, -0.15, headGroup);
       }
 
       const costumeGroup = new THREE.Group();
       bodyGroup.add(costumeGroup);
       applyCostumeToGroup(costumeGroup, costumeId);
 
-      root.userData = { bodyGroup, costumeGroup, isTeacher: false };
+      root.userData = { bodyGroup, costumeGroup, isTeacher: false, leftArmPivot, rightArmPivot, leftLegPivot, rightLegPivot, headGroup };
       return root;
     }
 
@@ -3883,6 +3890,139 @@
       return mat;
     }
 
+    // V20: Lightweight Cached Low-Poly Geometry Pools (8-10 segs, shared materials, r128 compatible!)
+    const cylGeoCache = new Map();
+    const sphereGeoCache = new Map();
+    function getCachedCylGeo(rt, rb, h, seg = 8) {
+      const key = `${rt}_${rb}_${h}_${seg}`;
+      let geo = cylGeoCache.get(key);
+      if (!geo) {
+        geo = new THREE.CylinderGeometry(rt, rb, h, seg);
+        cylGeoCache.set(key, geo);
+      }
+      return geo;
+    }
+    function getCachedSphereGeo(r, wSeg = 10, hSeg = 8) {
+      const key = `${r}_${wSeg}_${hSeg}`;
+      let geo = sphereGeoCache.get(key);
+      if (!geo) {
+        geo = new THREE.SphereGeometry(r, wSeg, hSeg);
+        sphereGeoCache.set(key, geo);
+      }
+      return geo;
+    }
+    function makeCyl(rt, rb, h, color, x, y, z, parent, seg = 8, castShadow = true, receiveShadow = true) {
+      const mesh = new THREE.Mesh(getCachedCylGeo(rt, rb, h, seg), getCachedColorMat(color));
+      mesh.position.set(x, y, z);
+      mesh.castShadow = castShadow;
+      mesh.receiveShadow = receiveShadow;
+      if (parent) parent.add(mesh);
+      return mesh;
+    }
+    function makeBall(r, color, x, y, z, parent, sx = 1, sy = 1, sz = 1, wSeg = 10, hSeg = 8, castShadow = true, receiveShadow = true) {
+      const mesh = new THREE.Mesh(getCachedSphereGeo(r, wSeg, hSeg), getCachedColorMat(color));
+      mesh.position.set(x, y, z);
+      if (sx !== 1 || sy !== 1 || sz !== 1) mesh.scale.set(sx, sy, sz);
+      mesh.castShadow = castShadow;
+      mesh.receiveShadow = receiveShadow;
+      if (parent) parent.add(mesh);
+      return mesh;
+    }
+
+    // Shared Articulated Walk / Run / Idle / Flight / Emote Limb Animator (Zero GC!)
+    function animateCharacterLimbs(ud, animTime, mode, emoteKind, emoteElapsed) {
+      if (!ud || !ud.bodyGroup) return;
+      const bg = ud.bodyGroup;
+      const lArm = ud.leftArmPivot, rArm = ud.rightArmPivot;
+      const lLeg = ud.leftLegPivot, rLeg = ud.rightLegPivot;
+      const head = ud.headGroup;
+
+      // Priority 1: Emote overrides (1~6)
+      if (emoteKind) {
+        if (emoteKind === 'wave') {
+          if (rArm) { rArm.rotation.x = -2.45; rArm.rotation.z = -0.35 + Math.sin(emoteElapsed * 14) * 0.42; }
+          if (lArm) { lArm.rotation.x = 0.08; lArm.rotation.z = 0; }
+          if (lLeg) lLeg.rotation.x = 0; if (rLeg) rLeg.rotation.x = 0;
+          bg.rotation.z = Math.sin(emoteElapsed * 10) * 0.14;
+          return;
+        }
+        if (emoteKind === 'cheer') {
+          if (lArm) { lArm.rotation.x = -2.8; lArm.rotation.z = 0.25; }
+          if (rArm) { rArm.rotation.x = -2.8; rArm.rotation.z = -0.25; }
+          if (lLeg) lLeg.rotation.x = Math.sin(emoteElapsed * 12) * 0.2;
+          if (rLeg) rLeg.rotation.x = -Math.sin(emoteElapsed * 12) * 0.2;
+          bg.position.y = Math.abs(Math.sin(emoteElapsed * 9)) * 0.45;
+          return;
+        }
+        if (emoteKind === 'bow') {
+          bg.rotation.x = Math.sin(Math.min(1, emoteElapsed / 0.4) * Math.PI * 0.5) * 0.58;
+          if (lArm) lArm.rotation.x = 0.25; if (rArm) rArm.rotation.x = 0.25;
+          if (lLeg) lLeg.rotation.x = 0; if (rLeg) rLeg.rotation.x = 0;
+          return;
+        }
+        if (emoteKind === 'sit') {
+          bg.position.y = -0.28;
+          bg.rotation.x = -0.14;
+          if (lLeg) lLeg.rotation.x = -1.35; if (rLeg) rLeg.rotation.x = -1.35;
+          if (lArm) lArm.rotation.x = -0.45; if (rArm) rArm.rotation.x = -0.45;
+          return;
+        }
+        if (emoteKind === 'dance') {
+          const d = Math.sin(emoteElapsed * 12);
+          bg.position.y = Math.abs(d) * 0.36;
+          bg.rotation.z = d * 0.18;
+          if (lArm) { lArm.rotation.x = -1.2 + d * 0.85; lArm.rotation.z = 0.25; }
+          if (rArm) { rArm.rotation.x = -1.2 - d * 0.85; rArm.rotation.z = -0.25; }
+          if (lLeg) lLeg.rotation.x = d * 0.42;
+          if (rLeg) rLeg.rotation.x = -d * 0.42;
+          return;
+        }
+      }
+
+      // Priority 2: Superhero Flying Pose
+      if (mode === 'fly') {
+        if (lArm) { lArm.rotation.x += (-1.45 - lArm.rotation.x) * 0.2; lArm.rotation.z *= 0.85; }
+        if (rArm) { rArm.rotation.x += (-1.45 - rArm.rotation.x) * 0.2; rArm.rotation.z *= 0.85; }
+        if (lLeg) lLeg.rotation.x += (0.28 - lLeg.rotation.x) * 0.2;
+        if (rLeg) rLeg.rotation.x += (0.18 - rLeg.rotation.x) * 0.2;
+        if (head) head.rotation.x = -0.22;
+        return;
+      }
+
+      // Priority 3: Walk / Run / Idle Breathing
+      if (mode === 'run' || mode === 'walk') {
+        const isRun = (mode === 'run');
+        const freq = isRun ? 16.5 : 10.5;
+        const swing = isRun ? 0.92 : 0.56;
+        const armSwing = isRun ? 1.05 : 0.62;
+        const s = Math.sin(animTime * freq);
+        if (lLeg) lLeg.rotation.x = s * swing;
+        if (rLeg) rLeg.rotation.x = -s * swing;
+        if (lArm) { lArm.rotation.x = -s * armSwing; lArm.rotation.z *= 0.85; }
+        if (rArm) { rArm.rotation.x = s * armSwing; rArm.rotation.z *= 0.85; }
+        bg.rotation.z = s * (isRun ? 0.06 : 0.03);
+        bg.rotation.x += ((isRun ? 0.16 : 0.05) - bg.rotation.x) * 0.18;
+        if (head) {
+          head.rotation.x = isRun ? -0.10 : -0.02;
+          head.rotation.y = Math.sin(animTime * freq * 0.5) * (isRun ? 0.06 : 0.03);
+        }
+      } else {
+        // Gentle idle breathing
+        const breath = Math.sin(animTime * 2.4);
+        if (lLeg) lLeg.rotation.x *= 0.78;
+        if (rLeg) rLeg.rotation.x *= 0.78;
+        if (lArm) { lArm.rotation.x *= 0.78; lArm.rotation.z = 0.04 + breath * 0.02; }
+        if (rArm) { rArm.rotation.x *= 0.78; rArm.rotation.z = -0.04 - breath * 0.02; }
+        bg.rotation.z *= 0.8;
+        bg.rotation.x *= 0.82;
+        bg.position.y = bg.position.y * 0.82 + (breath * 0.022);
+        if (head) {
+          head.rotation.x *= 0.82;
+          head.rotation.y = Math.sin(animTime * 1.1) * 0.04;
+        }
+      }
+    }
+
     // Helper: Voxel Box Builder (Reuses Cached Geometries & Materials)
     function makeBox(w, h, d, color, x, y, z, parent, castShadow = true, receiveShadow = true) {
       const geo = getCachedBoxGeo(w, h, d);
@@ -4675,8 +4815,9 @@
       [[-30, 26, -24], [8, 29, -16], [34, 25, 6], [-16, 28, 22]].forEach(([cx, cy, cz], idx) => {
         const cg = new THREE.Group();
         cg.position.set(cx, cy, cz);
-        makeBox(7.5, 1.8, 4.2, 0xFFFFFF, 0, 0, 0, cg, false, false);
-        makeBox(4.5, 1.5, 3.2, 0xF8FAFC, 1.2, 1.2, 0, cg, false, false);
+        makeBall(2.2, 0xFFFFFF, 0, 0.3, 0, cg, 1.8, 0.78, 1.15, 8, 6, false, false);
+        makeBall(1.7, 0xF8FAFC, 2.0, 0.8, 0.2, cg, 1.4, 0.82, 1.0, 8, 6, false, false);
+        makeBall(1.5, 0xF8FAFC, -1.9, 0.4, -0.1, cg, 1.35, 0.74, 0.95, 8, 6, false, false);
         g.add(cg);
         driftingClouds.push({ mesh: cg, speed: 0.014 + idx * 0.004 });
       });
@@ -9636,7 +9777,8 @@
     }
 
     window.addEventListener('keydown', (e) => {
-      if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+      const ae = document.activeElement;
+      if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT' || ae.isContentEditable)) return;
       keys[e.code] = true;
       if (e.code === 'Escape' && shotGaugeOpen) { e.preventDefault(); cancelShotGauge(true); return; }
       if (e.code === 'Space') {
@@ -9652,6 +9794,30 @@
       if (e.code === 'KeyF' && state.zone === 'gym') { e.preventDefault(); shootGymBasketball(); }
       const _emoteKeys = { Digit1: 'wave', Digit2: 'cheer', Digit3: 'bow', Digit4: 'spin', Digit5: 'dance', Digit6: 'sit' };
       if (_emoteKeys[e.code]) { playEmote(_emoteKeys[e.code], true); }
+
+      // V20: Teacher-Only Keyboard Shortcuts (blocked for students & modifier combos)
+      if (state.started && state.role === 'teacher' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        if (e.code === 'KeyH') { e.preventDefault(); toggleHeroMode(); }
+        else if (e.code === 'KeyV') { e.preventDefault(); toggleFlightMode(); }
+        else if (e.code === 'KeyT') { e.preventDefault(); applyTimeFreeze(!timeFreezeActive, Date.now() + 30000, true); }
+        else if (e.code === 'KeyZ') { e.preventDefault(); cycleTeacherSize(); }
+        else if (e.code === 'KeyX') { e.preventDefault(); toggleTeacherFlash(); }
+        else if (e.code === 'KeyR') { e.preventDefault(); triggerStarRain(true); }
+        else if (e.code === 'KeyM') { e.preventDefault(); summonAllToTeacher(true); }
+        else if (e.code === 'KeyY') {
+          e.preventDefault();
+          const order = ['clear', 'cherry', 'snow', 'rainbow'];
+          const next = order[(order.indexOf(weatherMode) + 1) % order.length];
+          applyWeatherMagic(next, true);
+        }
+        else if (e.code === 'KeyP') { e.preventDefault(); triggerDanceParty(true); }
+        else if (e.code === 'KeyU') {
+          e.preventDefault();
+          const gm = document.getElementById('modal-gm');
+          if (gm && gm.classList.contains('is-open')) closeModal('modal-gm');
+          else openModal('modal-gm');
+        }
+      }
     });
     window.addEventListener('keyup', (e) => {
       keys[e.code] = false;
@@ -9969,8 +10135,14 @@
             }
           }
         }
+        // V20: Natural Walk / Run / Idle / Flight / Emote Limb Motion
+        const myMoveFast = !!(keys['ShiftLeft'] || keys['ShiftRight'] || mobileDashActive || (state.role === 'teacher' && teacherPowers.flashDash) || (state.buffType === 'speed' && Date.now() < state.buffUntil));
+        const myAnimMode = isTeacherFlying ? 'fly' : ((!frozenForMe && moving) ? ((myMoveFast || state.role === 'teacher') ? 'run' : 'walk') : 'idle');
+        const myEmoteKind = (typeof myEmote !== 'undefined' && myEmote) ? myEmote.kind : null;
+        const myEmoteElapsed = (typeof myEmote !== 'undefined' && myEmote) ? (myEmote.duration - myEmote.timer) : 0;
+        animateCharacterLimbs(playerMesh.userData, clockTime, myAnimMode, myEmoteKind, myEmoteElapsed);
         if (state.role === 'teacher') {
-          applyHeroVisuals(playerMesh, teacherPowers.heroMode, teacherPowers.sizeMode, isTeacherFlying, clockTime, moving ? 1 : 0);
+          applyHeroVisuals(playerMesh, teacherPowers.heroMode, teacherPowers.sizeMode, isTeacherFlying, clockTime, moving ? (myMoveFast ? 1.0 : 0.65) : 0);
         }
         playerMesh.position.copy(playerPos);
       }
@@ -10209,7 +10381,12 @@
         const sameZone = rp.data.zone === state.zone;
         rp.mesh.visible = sameZone;
         if (sameZone) {
+          const rMoveDist = rp.mesh.position.distanceTo(rp.targetPos);
           rp.mesh.position.lerp(rp.targetPos, 0.2);
+          const rMode = rp.data.heroFlying ? 'fly' : (rMoveDist > 0.22 ? 'run' : (rMoveDist > 0.03 ? 'walk' : 'idle'));
+          const rEmoteKind = rp.activeEmote ? rp.activeEmote.kind : null;
+          const rEmoteElapsed = rp.activeEmote ? rp.activeEmote.elapsed : 0;
+          animateCharacterLimbs(rp.mesh.userData, clockTime, rMode, rEmoteKind, rEmoteElapsed);
           if (rp.activeEmote) {
             rp.activeEmote.elapsed += dt;
             rp.activeEmote.timer -= dt;
