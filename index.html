@@ -746,7 +746,7 @@
                 <span id="hud-zone-name" class="font-game text-xs sm:text-base text-slate-800 leading-tight">야외 운동장</span>
                 <span id="hud-room-tag" class="text-[10px] font-bold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-md">방 101</span>
                 <span id="hud-net-status" class="text-[10px] font-bold bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-md">연결 중</span>
-                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v27</span>
+                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v27.1</span>
               </div>
               <div class="text-[10px] sm:text-[11px] font-bold text-slate-500">
                 현재 구역 <span id="hud-zone-count" class="text-sky-600">1</span>명 / 방 전체 <span id="hud-total-count" class="text-emerald-600">1</span>명
@@ -1990,7 +1990,7 @@
     }
 
     function playSFX(kind, param = 0) {
-      if (state.muted) return;
+      if (state.muted || !state.started) return;
       switch (kind) {
         case 'jump':
           playTone(280, 0.13, 'triangle', 0.10, 0, 520);
@@ -2446,28 +2446,48 @@
 
       const roomLiveRef = doc(db, 'artifacts', appId, 'public', 'data', `roomState_${state.roomId}`, 'live');
       if (window._unsubRoomLive) window._unsubRoomLive();
+      // V27.1: Ignore stale one-shot events stored before joining this room
+      const roomJoinedAtTs = Date.now();
+      window._roomJoinedAt = roomJoinedAtTs;
+      let isInitialRoomSnap = true;
       window._unsubRoomLive = onSnapshot(roomLiveRef, (snap) => {
         if (!snap.exists()) return;
         const d = snap.data();
         if (!d) return;
+        const isInitSnap = isInitialRoomSnap;
+        isInitialRoomSnap = false;
+        const isFreshEvt = (evt) => !isInitSnap && !!(evt && evt.ts && Number(evt.ts) >= roomJoinedAtTs && evt.sender !== mySessionId);
+        // V27.1: Consume stale one-shot timestamps on initial snapshot without replaying effects/toasts/SFX
+        if (isInitSnap) {
+          if (d.reset && d.reset.ts) window._lastResetTs = Math.max(window._lastResetTs || 0, Number(d.reset.ts) || 0);
+          if (d.gm && d.gm.ts) lastProcessedGmTs = d.gm.ts;
+          if (d.kick && d.kick.ts) lastProcessedKickTs = d.kick.ts;
+          if (d.steal && d.steal.ts) window._lastStealTs = d.steal.ts;
+          if (d.emote && d.emote.ts) window._lastEmoteTs = d.emote.ts;
+          if (d.freeze && d.freeze.ts) window._lastFreezeTs = d.freeze.ts;
+          if (d.starrain && d.starrain.ts) window._lastStarRainTs = d.starrain.ts;
+          if (d.dance && d.dance.ts) window._lastDanceTs = d.dance.ts;
+          if (d.summon && d.summon.ts) window._lastSummonTs = d.summon.ts;
+        }
         // V26: Process room reset FIRST so monotonic reset timestamps guard older gym/soccer packets in the same snapshot
-        if (d.reset && d.reset.ts && d.reset.ts > (window._lastResetTs || 0) && d.reset.sender !== mySessionId) {
+        if (isFreshEvt(d.reset) && d.reset.ts > (window._lastResetTs || 0)) {
           applyRoomReset(d.reset.scope || 'all', false, d.reset.ts);
         }
+        // Persistent room state (scores, ball positions, weather) always applies
         if (d.gym && d.gym.sender !== mySessionId) applySyncedGymState(d.gym);
-        if (d.ox && d.ox.sender !== mySessionId) applySyncedOXState(d.ox);
-        if (d.tag && d.tag.sender !== mySessionId) applySyncedTagState(d.tag);
-        if (d.gm && d.gm.ts && d.gm.ts !== lastProcessedGmTs && d.gm.sender !== mySessionId) {
+        if (d.ox && d.ox.sender !== mySessionId && !isInitSnap && (!d.ox.ts || Number(d.ox.ts) >= roomJoinedAtTs)) applySyncedOXState(d.ox);
+        if (d.tag && d.tag.sender !== mySessionId && !isInitSnap && (!d.tag.ts || Number(d.tag.ts) >= roomJoinedAtTs)) applySyncedTagState(d.tag);
+        if (isFreshEvt(d.gm) && d.gm.ts !== lastProcessedGmTs) {
           lastProcessedGmTs = d.gm.ts;
           handleGMAction(d.gm, false);
         }
-        if (d.kick && d.kick.ts && d.kick.ts !== lastProcessedKickTs && d.kick.sender !== mySessionId && isRoomHost()) {
+        if (isFreshEvt(d.kick) && d.kick.ts !== lastProcessedKickTs && isRoomHost()) {
           lastProcessedKickTs = d.kick.ts;
           gymBallVel.x = d.kick.vx || 0;
           gymBallVel.z = d.kick.vz || 0;
           playSFX('kick');
         }
-        if (d.steal && d.steal.ts && d.steal.ts !== window._lastStealTs && d.steal.sender !== mySessionId && d.steal.holderId) {
+        if (isFreshEvt(d.steal) && d.steal.ts !== window._lastStealTs && d.steal.holderId) {
           window._lastStealTs = d.steal.ts;
           const prev = gymBallHolderId;
           gymBallHolderId = d.steal.holderId;
@@ -2479,7 +2499,7 @@
             showToast('😅 공을 뺏겼어요!');
           }
         }
-        if (d.emote && d.emote.ts && d.emote.ts !== window._lastEmoteTs && d.emote.sender !== mySessionId) {
+        if (isFreshEvt(d.emote) && d.emote.ts !== window._lastEmoteTs) {
           window._lastEmoteTs = d.emote.ts;
           const rp = state.remotePlayers[d.emote.sender];
           const em = (typeof EMOTE_META !== 'undefined') ? EMOTE_META[d.emote.emote] : null;
@@ -2489,23 +2509,25 @@
           }
         }
         // (d.reset already processed at top of snapshot listener to prevent stale score overwrite)
-        if (d.freeze && d.freeze.ts && d.freeze.ts !== window._lastFreezeTs && d.freeze.sender !== mySessionId) {
+        if (isFreshEvt(d.freeze) && d.freeze.ts !== window._lastFreezeTs) {
           window._lastFreezeTs = d.freeze.ts;
-          applyTimeFreeze(!!d.freeze.active, d.freeze.until, false);
+          if (!d.freeze.active || !d.freeze.until || Number(d.freeze.until) > Date.now()) {
+            applyTimeFreeze(!!d.freeze.active, d.freeze.until, false);
+          }
         }
         if (d.weather && d.weather.ts && d.weather.ts !== window._lastWeatherTs && d.weather.sender !== mySessionId) {
           window._lastWeatherTs = d.weather.ts;
           applyWeatherMagic(d.weather.mode || 'clear', false);
         }
-        if (d.starrain && d.starrain.ts && d.starrain.ts !== window._lastStarRainTs && d.starrain.sender !== mySessionId) {
+        if (isFreshEvt(d.starrain) && d.starrain.ts !== window._lastStarRainTs) {
           window._lastStarRainTs = d.starrain.ts;
           triggerStarRain(false);
         }
-        if (d.dance && d.dance.ts && d.dance.ts !== window._lastDanceTs && d.dance.sender !== mySessionId) {
+        if (isFreshEvt(d.dance) && d.dance.ts !== window._lastDanceTs) {
           window._lastDanceTs = d.dance.ts;
           triggerDanceParty(false);
         }
-        if (d.summon && d.summon.ts && d.summon.ts !== window._lastSummonTs && d.summon.sender !== mySessionId) {
+        if (isFreshEvt(d.summon) && d.summon.ts !== window._lastSummonTs) {
           window._lastSummonTs = d.summon.ts;
           receiveSummon(d.summon);
         }
@@ -2587,7 +2609,7 @@
     }
 
     function playHeroSFX(kind) {
-      if (state.muted) return;
+      if (state.muted || !state.started) return;
       try {
         ensureAudioCtx();
         if (!audioCtx) return;
