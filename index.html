@@ -746,7 +746,7 @@
                 <span id="hud-zone-name" class="font-game text-xs sm:text-base text-slate-800 leading-tight">야외 운동장</span>
                 <span id="hud-room-tag" class="text-[10px] font-bold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-md">방 101</span>
                 <span id="hud-net-status" class="text-[10px] font-bold bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-md">연결 중</span>
-                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v25</span>
+                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v27</span>
               </div>
               <div class="text-[10px] sm:text-[11px] font-bold text-slate-500">
                 현재 구역 <span id="hud-zone-count" class="text-sky-600">1</span>명 / 방 전체 <span id="hud-total-count" class="text-emerald-600">1</span>명
@@ -2286,6 +2286,19 @@
           }
         } else if (msg.type === 'gym_state') {
           applySyncedGymState(msg.payload);
+        } else if (msg.type === 'outdoor_soccer') {
+          const p = msg.payload || {};
+          const sTs = Number(p.ts) || 0;
+          if (!sTs || sTs >= (window._lastSoccerResetTs || 0)) {
+            if (typeof p.blue === 'number') state.soccerScore.blue = p.blue;
+            if (typeof p.red === 'number') state.soccerScore.red = p.red;
+            if (typeof outdoorSoccerBall !== 'undefined' && outdoorSoccerBall && typeof p.x === 'number' && typeof p.z === 'number') {
+              outdoorSoccerBall.position.x = p.x;
+              outdoorSoccerBall.position.z = p.z;
+              if (p.reset && typeof outdoorBallVel !== 'undefined' && outdoorBallVel) outdoorBallVel.set(0, 0, 0);
+            }
+            if (typeof updateScoreboardUI === 'function') updateScoreboardUI();
+          }
         } else if (msg.type === 'emote') {
           if (msg.payload && msg.payload.sender && state.remotePlayers[msg.payload.sender]) {
             const rp = state.remotePlayers[msg.payload.sender];
@@ -2293,7 +2306,7 @@
             const em = EMOTE_META[ek];
             if (em) {
               rp.activeEmote = { kind: ek, timer: Math.min(em.dur, 4), elapsed: 0 };
-              showBubble(rp.labelEl, em.text);
+              if (em.text) showBubble(rp.labelEl, em.text);
             }
           }
         } else if (msg.type === 'ball_steal') {
@@ -2321,7 +2334,11 @@
         } else if (msg.type === 'tag_state') {
           applySyncedTagState(msg.payload);
         } else if (msg.type === 'room_reset') {
-          applyRoomReset((msg.payload && msg.payload.scope) || 'all', false);
+          const rp = msg.payload || {};
+          const rts = Number(rp.ts) || Date.now();
+          if (rts >= (window._lastResetTs || 0)) {
+            applyRoomReset(rp.scope || 'all', false, rts);
+          }
         } else if (msg.type === 'time_freeze') {
           applyTimeFreeze(!!(msg.payload && msg.payload.active), msg.payload && msg.payload.until, false);
         } else if (msg.type === 'weather_magic') {
@@ -2433,6 +2450,10 @@
         if (!snap.exists()) return;
         const d = snap.data();
         if (!d) return;
+        // V26: Process room reset FIRST so monotonic reset timestamps guard older gym/soccer packets in the same snapshot
+        if (d.reset && d.reset.ts && d.reset.ts > (window._lastResetTs || 0) && d.reset.sender !== mySessionId) {
+          applyRoomReset(d.reset.scope || 'all', false, d.reset.ts);
+        }
         if (d.gym && d.gym.sender !== mySessionId) applySyncedGymState(d.gym);
         if (d.ox && d.ox.sender !== mySessionId) applySyncedOXState(d.ox);
         if (d.tag && d.tag.sender !== mySessionId) applySyncedTagState(d.tag);
@@ -2464,13 +2485,10 @@
           const em = (typeof EMOTE_META !== 'undefined') ? EMOTE_META[d.emote.emote] : null;
           if (rp && em) {
             rp.activeEmote = { kind: d.emote.emote, timer: Math.min(em.dur, 4), elapsed: 0 };
-            showBubble(rp.labelEl, em.text);
+            if (em.text) showBubble(rp.labelEl, em.text);
           }
         }
-        if (d.reset && d.reset.ts && d.reset.ts !== window._lastResetTs && d.reset.sender !== mySessionId) {
-          window._lastResetTs = d.reset.ts;
-          applyRoomReset(d.reset.scope || 'all', false);
-        }
+        // (d.reset already processed at top of snapshot listener to prevent stale score overwrite)
         if (d.freeze && d.freeze.ts && d.freeze.ts !== window._lastFreezeTs && d.freeze.sender !== mySessionId) {
           window._lastFreezeTs = d.freeze.ts;
           applyTimeFreeze(!!d.freeze.active, d.freeze.until, false);
@@ -2492,13 +2510,17 @@
           receiveSummon(d.summon);
         }
         if (d.soccer && d.soccer.sender !== mySessionId) {
-          if (typeof d.soccer.blue === 'number') state.soccerScore.blue = d.soccer.blue;
-          if (typeof d.soccer.red === 'number') state.soccerScore.red = d.soccer.red;
-          if (typeof outdoorSoccerBall !== 'undefined' && outdoorSoccerBall && typeof d.soccer.x === 'number' && typeof d.soccer.z === 'number') {
-            outdoorSoccerBall.position.x = d.soccer.x;
-            outdoorSoccerBall.position.z = d.soccer.z;
+          const sTs = Number(d.soccer.ts) || 0;
+          if (!sTs || sTs >= (window._lastSoccerResetTs || 0)) {
+            if (typeof d.soccer.blue === 'number') state.soccerScore.blue = d.soccer.blue;
+            if (typeof d.soccer.red === 'number') state.soccerScore.red = d.soccer.red;
+            if (typeof outdoorSoccerBall !== 'undefined' && outdoorSoccerBall && typeof d.soccer.x === 'number' && typeof d.soccer.z === 'number') {
+              outdoorSoccerBall.position.x = d.soccer.x;
+              outdoorSoccerBall.position.z = d.soccer.z;
+              if (d.soccer.reset && typeof outdoorBallVel !== 'undefined' && outdoorBallVel) outdoorBallVel.set(0, 0, 0);
+            }
+            if (typeof updateScoreboardUI === 'function') updateScoreboardUI();
           }
-          if (typeof updateScoreboardUI === 'function') updateScoreboardUI();
         }
       }, (err) => console.warn('Firestore roomState listener error:', err));
 
@@ -7815,7 +7837,7 @@
       spin:  { text: '빙글빙글~ 🌀', dur: 1.2, sfx: 'boost' },
       dance: { text: '신난다 댄스! 💃', dur: 2.6, sfx: 'goal' },
       sit:   { text: '잠깐 쉬는 중 🪑', dur: 999, sfx: 'boost' },
-      takethel: { text: 'L을 가져가! 🇱', dur: 3.4, sfx: null }
+      takethel: { text: '', dur: 3.4, sfx: null }
     };
 
     function playTakeTheLSfx() {
@@ -7860,7 +7882,7 @@
         return;
       }
       myEmote = { kind, timer: m.dur, duration: m.dur, elapsed: 0, baseRotY: playerMesh.rotation.y };
-      showBubble(myLabelEl, m.text);
+      if (m.text) showBubble(myLabelEl, m.text);
       if (m.sfx) playSFX(m.sfx);
       if (kind === 'takethel') {
         playTakeTheLSfx();
@@ -8716,22 +8738,48 @@
     }
 
     function broadcastRoomEvent(type, payload) {
+      const eventTs = (payload && Number(payload.ts)) || Date.now();
+      const enriched = { ...(payload || {}), sender: mySessionId, ts: eventTs };
       if (localChannel) {
-        localChannel.postMessage({ type, sender: mySessionId, payload });
+        localChannel.postMessage({ type, sender: mySessionId, payload: enriched });
       }
       if (isOnline && db) {
         const ref = doc(db, 'artifacts', appId, 'public', 'data', `roomState_${state.roomId}`, 'live');
         const keyMap = { gym_state: 'gym', ball_kick: 'kick', ox_state: 'ox', gm_action: 'gm', tag_state: 'tag', ball_steal: 'steal', emote: 'emote', outdoor_soccer: 'soccer', room_reset: 'reset', time_freeze: 'freeze', weather_magic: 'weather', star_rain: 'starrain', dance_party: 'dance', summon_all: 'summon' };
         const field = keyMap[type];
         if (field) {
-          const cleanEvent = sanitizeFirestoreData({ ...payload, sender: mySessionId, ts: Date.now() });
+          const cleanEvent = sanitizeFirestoreData(enriched);
           setDoc(ref, { [field]: cleanEvent }, { merge: true }).catch((err) => console.warn('broadcastRoomEvent setDoc failed:', type, err));
         }
       }
     }
 
+    function broadcastRoomResetAtomic(scope, ts) {
+      const resetPayload = { scope, ts, sender: mySessionId };
+      const soccerResetPayload = { x: 0, z: 2.0, blue: 0, red: 0, reset: true, ts, sender: mySessionId };
+      const gymResetPayload = { x: 0, z: 1.5, blue: 0, red: 0, holderId: null, reset: true, ts, sender: mySessionId };
+      if (localChannel) {
+        localChannel.postMessage({ type: 'room_reset', sender: mySessionId, payload: resetPayload });
+        if (scope === 'soccer' || scope === 'all') {
+          localChannel.postMessage({ type: 'outdoor_soccer', sender: mySessionId, payload: soccerResetPayload });
+        }
+        if (scope === 'basket' || scope === 'all') {
+          localChannel.postMessage({ type: 'gym_state', sender: mySessionId, payload: gymResetPayload });
+        }
+      }
+      if (isOnline && db) {
+        const ref = doc(db, 'artifacts', appId, 'public', 'data', `roomState_${state.roomId}`, 'live');
+        const patch = { reset: sanitizeFirestoreData(resetPayload) };
+        if (scope === 'soccer' || scope === 'all') patch.soccer = sanitizeFirestoreData(soccerResetPayload);
+        if (scope === 'basket' || scope === 'all') patch.gym = sanitizeFirestoreData(gymResetPayload);
+        setDoc(ref, patch, { merge: true }).catch((err) => console.warn('broadcastRoomResetAtomic setDoc failed:', scope, err));
+      }
+    }
+
     function applySyncedGymState(p) {
       if (!p || !gymBall) return;
+      const gTs = Number(p.ts) || 0;
+      if (gTs && gTs < (window._lastBasketResetTs || 0)) return;
       if (typeof p.blue === 'number') {
         state.basketballScore.blue = p.blue;
       }
@@ -8774,26 +8822,40 @@
       }
     }
 
-    function applyRoomReset(scope = 'all', broadcast = true) {
+    function applyRoomReset(scope = 'all', broadcast = true, resetTs = 0) {
+      const ts = broadcast
+        ? Math.max(Date.now(), (window._lastResetTs || 0) + 1)
+        : Math.max(Number(resetTs) || Date.now(), window._lastResetTs || 0);
+      window._lastResetTs = Math.max(window._lastResetTs || 0, ts);
+
       if (scope === 'soccer' || scope === 'all') {
+        window._lastSoccerResetTs = Math.max(window._lastSoccerResetTs || 0, ts);
         state.soccerScore.blue = 0;
         state.soccerScore.red = 0;
         if (typeof resetOutdoorBall === 'function') resetOutdoorBall();
       }
       if (scope === 'basket' || scope === 'all') {
+        window._lastBasketResetTs = Math.max(window._lastBasketResetTs || 0, ts);
         state.basketballScore.blue = 0;
         state.basketballScore.red = 0;
+        if (typeof gymResetTimeout !== 'undefined' && gymResetTimeout) { clearTimeout(gymResetTimeout); gymResetTimeout = null; }
         if (typeof cancelShotGauge === 'function') cancelShotGauge(false);
         gymBallHeld = false;
         gymBallHolderId = null;
+        gymBallAirborne = false;
+        gymBallWillScore = false;
+        gymBallMissBounced = false;
+        gymBallPickupCd = 0.15;
+        if (typeof goalCooldown !== 'undefined') goalCooldown = 0;
         if (typeof gymBall !== 'undefined' && gymBall) {
-          gymBall.position.set(0, 0.55, 1.5);
+          gymBall.position.set(0, 0.85, 1.5);
           if (typeof gymBallVel !== 'undefined' && gymBallVel) gymBallVel.set(0, 0, 0);
         }
       }
       if (scope === 'all') {
         state.oxActive = false;
-        if (typeof oxInterval !== 'undefined') clearInterval(oxInterval);
+        if (typeof oxInterval !== 'undefined' && oxInterval) { clearInterval(oxInterval); oxInterval = null; }
+        if (window._oxIntervalRef) { clearInterval(window._oxIntervalRef); window._oxIntervalRef = null; }
         const oxBanner = document.getElementById('ox-banner');
         if (oxBanner) oxBanner.classList.add('hidden');
         if (state.tagActive && typeof stopTagMode === 'function') stopTagMode(false);
@@ -8801,7 +8863,7 @@
       }
       if (typeof updateScoreboardUI === 'function') updateScoreboardUI();
       if (broadcast) {
-        broadcastRoomEvent('room_reset', { scope, ts: Date.now() });
+        broadcastRoomResetAtomic(scope, ts);
       }
       if (scope === 'soccer') showToast('⚽ 축구 점수를 0:0으로 초기화했습니다!');
       else if (scope === 'basket') showToast('🏀 농구 점수를 0:0으로 초기화했습니다!');
@@ -9596,7 +9658,7 @@
     document.getElementById('btn-reset-ball').addEventListener('click', () => {
       if (state.zone === 'outdoor') {
         resetOutdoorBall();
-        broadcastRoomEvent('outdoor_soccer', { x: 0, z: 2.0, blue: state.soccerScore.blue, red: state.soccerScore.red });
+        broadcastRoomEvent('outdoor_soccer', { x: 0, z: 2.0, reset: true, ts: Date.now(), blue: state.soccerScore.blue, red: state.soccerScore.red });
         showToast('⚽ 축구공이 중앙으로 돌아갔습니다!');
       } else {
         resetGymBall();
