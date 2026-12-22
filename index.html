@@ -356,6 +356,13 @@
           </div>
         </div>
 
+        <!-- Teacher Password Input (only visible for teacher role) -->
+        <div id="teacher-pw-wrap" class="hidden">
+          <label for="input-teacher-pw" class="block text-xs font-bold text-amber-700 mb-1 ml-1">🔒 선생님 비밀번호</label>
+          <input id="input-teacher-pw" type="password" autocomplete="off" placeholder="선생님 비밀번호 입력"
+            class="w-full min-w-0 h-10 text-base px-4 rounded-2xl border-2 border-amber-300 focus:border-amber-500 focus:outline-none font-bold text-slate-700 bg-amber-50" />
+        </div>
+
         <!-- Nickname Input -->
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1 ml-1">닉네임 (예: 3학년 2반 김경운)</label>
@@ -958,6 +965,14 @@
         <button id="btn-gm-bell" type="button" class="btn-voxel w-full py-3 rounded-2xl bg-sky-500 hover:bg-sky-400 text-white font-game text-base">🔔 쉬는 시간 종소리 (집합 알림)</button>
         <button id="btn-gm-tag" type="button" class="btn-voxel w-full py-3 rounded-2xl bg-purple-600 hover:bg-purple-500 text-white font-game text-base">🏃 운동장 술래잡기 시작/종료</button>
         <button id="btn-gm-fever" type="button" class="btn-voxel w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-rose-500 hover:brightness-105 text-white font-game text-base">🎉 깜짝 피버 이벤트 시작(30초 별 2배)</button>
+        <div class="pt-2 border-t border-slate-200">
+          <p class="text-[11px] font-bold text-slate-500 mb-1.5">🔄 방 점수·게임 초기화</p>
+          <div class="grid grid-cols-2 gap-1.5 mb-1.5">
+            <button id="btn-gm-reset-soccer" type="button" class="btn-voxel py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-game text-xs">⚽ 축구 점수 초기화</button>
+            <button id="btn-gm-reset-basket" type="button" class="btn-voxel py-2.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-white font-game text-xs">🏀 농구 점수 초기화</button>
+          </div>
+          <button id="btn-gm-reset-all" type="button" class="btn-voxel w-full py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-game text-sm">🧹 방 전체 초기화</button>
+        </div>
       </div>
       <button type="button" onclick="closeModal('modal-gm')" class="btn-voxel w-full py-2 rounded-xl bg-slate-200 text-slate-700 font-game text-sm">닫기</button>
     </div>
@@ -1014,7 +1029,8 @@
   <script>
     // Safe dynamic Firebase loader: NEVER blocks 3D rendering, title screen, or local multiplayer if CDN/CORS fails!
     let initializeApp = null, getAuth = null, signInAnonymously = null, signInWithCustomToken = null;
-    let getFirestore = null, doc = null, setDoc = null, addDoc = null, onSnapshot = null, collection = null;
+    let getFirestore = null, doc = null, setDoc = null, addDoc = null, getDocs = null, onSnapshot = null, collection = null;
+    const TEACHER_PASSWORD = 'kw2027';
 
     // =========================================================================
     // 1. ROOM CODE (?room=), CONSTANTS & GLOBAL STATE
@@ -1710,10 +1726,50 @@
       document.querySelectorAll('.title-room-text').forEach(el => el.textContent = state.roomId);
     }
 
+    function hasActiveTeacherInCache(targetRoomId) {
+      if (targetRoomId !== state.roomId) return false;
+      const now = Date.now();
+      const isActiveTeacher = (pid, data) =>
+        pid !== mySessionId && data && !data.offline && (now - (data.updatedAt || 0) <= 45000) && data.role === 'teacher';
+      for (const [pid, info] of Object.entries(state.remotePlayers || {})) {
+        if (isActiveTeacher(pid, info && info.data)) return true;
+      }
+      for (const [pid, data] of Object.entries(localPeers || {})) {
+        if (isActiveTeacher(pid, data)) return true;
+      }
+      return false;
+    }
+
+    async function hasActiveTeacherInRoom(targetRoomId) {
+      if (hasActiveTeacherInCache(targetRoomId)) return true;
+      if (isOnline && db && getDocs && collection) {
+        try {
+          const snap = await getDocs(collection(db, 'artifacts', appId, 'public', 'data', `players_${targetRoomId}`));
+          const now = Date.now();
+          let found = false;
+          snap.forEach(docSnap => {
+            const pid = docSnap.id;
+            const data = docSnap.data();
+            if (pid !== mySessionId && data && !data.offline && (now - (data.updatedAt || 0) <= 45000) && data.role === 'teacher') {
+              found = true;
+            }
+          });
+          return found;
+        } catch (err) {
+          console.warn('Teacher room check failed, using cache:', err);
+        }
+      }
+      return hasActiveTeacherInCache(targetRoomId);
+    }
+
     function applyRoomNumber(rawValue, silent = false) {
       const clean = (rawValue || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 12);
       if (!clean) {
         if (!silent) showToast('방 번호(숫자 또는 영문)를 입력해 주세요!');
+        return false;
+      }
+      if (state.role === 'teacher' && hasActiveTeacherInCache(clean)) {
+        if (!silent) showToast('👩‍🏫 이 방에는 이미 선생님이 계십니다. 학생으로 입장하거나 다른 방 번호를 선택해 주세요.');
         return false;
       }
       if (clean === state.roomId) {
@@ -1863,6 +1919,8 @@
           handleGMAction(msg.payload, false);
         } else if (msg.type === 'tag_state') {
           applySyncedTagState(msg.payload);
+        } else if (msg.type === 'room_reset') {
+          applyRoomReset((msg.payload && msg.payload.scope) || 'all', false);
         }
       };
       localChannel.postMessage({ type: 'hello', sender: mySessionId });
@@ -1889,6 +1947,7 @@
           setDoc = fsMod.setDoc;
           addDoc = fsMod.addDoc;
           onSnapshot = fsMod.onSnapshot;
+          getDocs = fsMod.getDocs;
           collection = fsMod.collection;
         }
         const cfg = typeof rawFirebaseConfig === 'string' ? JSON.parse(rawFirebaseConfig) : rawFirebaseConfig;
@@ -1996,6 +2055,10 @@
             rp.activeEmote = { kind: d.emote.emote, timer: Math.min(em.dur, 4), elapsed: 0 };
             showBubble(rp.labelEl, em.text);
           }
+        }
+        if (d.reset && d.reset.ts && d.reset.ts !== window._lastResetTs && d.reset.sender !== mySessionId) {
+          window._lastResetTs = d.reset.ts;
+          applyRoomReset(d.reset.scope || 'all', false);
         }
         if (d.soccer && d.soccer.sender !== mySessionId) {
           if (typeof d.soccer.blue === 'number') state.soccerScore.blue = d.soccer.blue;
@@ -7466,7 +7529,7 @@
       }
       if (isOnline && db) {
         const ref = doc(db, 'artifacts', appId, 'public', 'data', `roomState_${state.roomId}`, 'live');
-        const keyMap = { gym_state: 'gym', ball_kick: 'kick', ox_state: 'ox', gm_action: 'gm', tag_state: 'tag', ball_steal: 'steal', emote: 'emote', outdoor_soccer: 'soccer' };
+        const keyMap = { gym_state: 'gym', ball_kick: 'kick', ox_state: 'ox', gm_action: 'gm', tag_state: 'tag', ball_steal: 'steal', emote: 'emote', outdoor_soccer: 'soccer', room_reset: 'reset' };
         const field = keyMap[type];
         if (field) {
           const cleanEvent = sanitizeFirestoreData({ ...payload, sender: mySessionId, ts: Date.now() });
@@ -7510,6 +7573,40 @@
         clearInterval(oxInterval);
         document.getElementById('ox-banner').classList.add('hidden');
       }
+    }
+
+    function applyRoomReset(scope = 'all', broadcast = true) {
+      if (scope === 'soccer' || scope === 'all') {
+        state.soccerScore.blue = 0;
+        state.soccerScore.red = 0;
+        if (typeof resetOutdoorBall === 'function') resetOutdoorBall();
+      }
+      if (scope === 'basket' || scope === 'all') {
+        state.basketballScore.blue = 0;
+        state.basketballScore.red = 0;
+        if (typeof cancelShotGauge === 'function') cancelShotGauge(false);
+        gymBallHeld = false;
+        gymBallHolderId = null;
+        if (typeof gymBall !== 'undefined' && gymBall) {
+          gymBall.position.set(0, 0.55, 1.5);
+          if (typeof gymBallVel !== 'undefined' && gymBallVel) gymBallVel.set(0, 0, 0);
+        }
+      }
+      if (scope === 'all') {
+        state.oxActive = false;
+        if (typeof oxInterval !== 'undefined') clearInterval(oxInterval);
+        const oxBanner = document.getElementById('ox-banner');
+        if (oxBanner) oxBanner.classList.add('hidden');
+        if (state.tagActive && typeof stopTagMode === 'function') stopTagMode(false);
+        if (typeof clearAndRespawnTrash === 'function') clearAndRespawnTrash();
+      }
+      if (typeof updateScoreboardUI === 'function') updateScoreboardUI();
+      if (broadcast) {
+        broadcastRoomEvent('room_reset', { scope, ts: Date.now() });
+      }
+      if (scope === 'soccer') showToast('⚽ 축구 점수를 0:0으로 초기화했습니다!');
+      else if (scope === 'basket') showToast('🏀 농구 점수를 0:0으로 초기화했습니다!');
+      else showToast('🧹 선생님이 방 점수와 게임을 초기화했습니다!');
     }
 
     function handleGMAction(p, broadcast = true) {
@@ -8314,12 +8411,15 @@
     const btnRoleTeacher = document.getElementById('role-teacher');
     function selectRole(role) {
       state.role = role;
+      const pwWrap = document.getElementById('teacher-pw-wrap');
       if (role === 'student') {
         btnRoleStudent.className = 'role-btn btn-voxel py-2 rounded-xl border-2 border-sky-500 bg-sky-50 text-sky-800 font-game text-sm';
         btnRoleTeacher.className = 'role-btn btn-voxel py-2 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-game text-sm';
+        if (pwWrap) pwWrap.classList.add('hidden');
       } else {
         btnRoleTeacher.className = 'role-btn btn-voxel py-2 rounded-xl border-2 border-amber-500 bg-amber-50 text-amber-900 font-game text-sm';
         btnRoleStudent.className = 'role-btn btn-voxel py-2 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-game text-sm';
+        if (pwWrap) pwWrap.classList.remove('hidden');
       }
     }
     btnRoleStudent.addEventListener('click', () => selectRole('student'));
@@ -8514,6 +8614,9 @@
     document.getElementById('btn-gm-bell').addEventListener('click', () => { closeModal('modal-gm'); handleGMAction({ action: 'bell' }, true); });
     document.getElementById('btn-gm-tag').addEventListener('click', () => { closeModal('modal-gm'); handleGMAction({ action: 'tag_toggle' }, true); });
     document.getElementById('btn-gm-fever').addEventListener('click', () => { closeModal('modal-gm'); triggerFeverEvent('double_star', 30, true); });
+    document.getElementById('btn-gm-reset-soccer').addEventListener('click', () => { closeModal('modal-gm'); applyRoomReset('soccer', true); });
+    document.getElementById('btn-gm-reset-basket').addEventListener('click', () => { closeModal('modal-gm'); applyRoomReset('basket', true); });
+    document.getElementById('btn-gm-reset-all').addEventListener('click', () => { closeModal('modal-gm'); applyRoomReset('all', true); });
     document.getElementById('btn-gym-shoot').addEventListener('click', shootGymBasketball);
     document.getElementById('btn-gym-steal').addEventListener('click', tryStealGymBall);
     document.getElementById('btn-toggle-emotes').addEventListener('click', (e) => {
@@ -8665,10 +8768,26 @@
     }
 
     // Start Game Button
-    document.getElementById('btn-start-game').addEventListener('click', () => {
+    document.getElementById('btn-start-game').addEventListener('click', async () => {
       const typedRoom = document.getElementById('title-room-input').value;
-      if (!applyRoomNumber(typedRoom, true)) {
+      const cleanRoom = (typedRoom || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 12);
+      if (!cleanRoom) {
         showToast('방 번호(예: 101, 3-2)를 입력해 주세요!');
+        return;
+      }
+      if (state.role === 'teacher') {
+        const pwVal = (document.getElementById('input-teacher-pw')?.value || '').trim();
+        if (pwVal !== TEACHER_PASSWORD) {
+          showToast('🔒 선생님 비밀번호가 올바르지 않습니다.');
+          return;
+        }
+        const alreadyTeacher = await hasActiveTeacherInRoom(cleanRoom);
+        if (alreadyTeacher) {
+          showToast('👩‍🏫 이 방에는 이미 선생님이 계십니다. 학생으로 입장하거나 다른 방 번호를 선택해 주세요.');
+          return;
+        }
+      }
+      if (!applyRoomNumber(cleanRoom, true)) {
         return;
       }
       const nick = document.getElementById('input-nickname').value.trim();
