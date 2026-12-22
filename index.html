@@ -746,7 +746,7 @@
                 <span id="hud-zone-name" class="font-game text-xs sm:text-base text-slate-800 leading-tight">야외 운동장</span>
                 <span id="hud-room-tag" class="text-[10px] font-bold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-md">방 101</span>
                 <span id="hud-net-status" class="text-[10px] font-bold bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-md">연결 중</span>
-                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v31</span>
+                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v32</span>
               </div>
               <div class="text-[10px] sm:text-[11px] font-bold text-slate-500">
                 현재 구역 <span id="hud-zone-count" class="text-sky-600">1</span>명 / 방 전체 <span id="hud-total-count" class="text-emerald-600">1</span>명
@@ -2946,66 +2946,99 @@
     }
 
     let lastSyncTime = 0;
+    window._syncWriteSeq = 0;
+    window._syncWriteTimer = null;
     function syncMyState(force = false, extra = {}) {
       if (!state.started) return;
-      const now = Date.now();
-      if (!force && now - lastSyncTime < 120) return;
-      lastSyncTime = now;
+      try {
+        const now = Date.now();
+        if (!force && now - lastSyncTime < 150) return;
+        lastSyncTime = now;
 
-      const payload = {
-        nickname: state.nickname,
-        role: state.role,
-        gender: state.gender,
-        color: state.color,
-        costume: state.costume,
-        title: state.selectedTitle,
-        petEquipped: state.petEquipped,
-        heroMode: state.role === 'teacher' ? !!teacherPowers.heroMode : false,
-        heroFlying: state.role === 'teacher' ? !!teacherPowers.flying : false,
-        heroSize: state.role === 'teacher' ? (teacherPowers.sizeMode || 'normal') : 'normal',
-        zone: state.zone,
-        x: Number(playerPos.x.toFixed(2)),
-        y: Number(playerPos.y.toFixed(2)),
-        z: Number(playerPos.z.toFixed(2)),
-        rotY: Number(playerMesh.rotation.y.toFixed(2)),
-        updatedAt: now,
-        offline: false,
-        ...extra
-      };
+        const safeNum = (v) => (typeof v === 'number' && Number.isFinite(v)) ? Number(v.toFixed(2)) : 0;
+        const payload = {
+          nickname: String(state.nickname || '경운초 친구'),
+          role: state.role === 'teacher' ? 'teacher' : 'student',
+          gender: state.gender || 'boy',
+          color: state.color || '#3B82F6',
+          costume: state.costume || 'none',
+          title: state.selectedTitle || 'rookie',
+          petEquipped: !!state.petEquipped,
+          heroMode: state.role === 'teacher' ? !!teacherPowers.heroMode : false,
+          heroFlying: state.role === 'teacher' ? !!teacherPowers.flying : false,
+          heroSize: state.role === 'teacher' ? (teacherPowers.sizeMode || 'normal') : 'normal',
+          zone: String(state.zone || 'outdoor'),
+          x: safeNum(playerPos && playerPos.x),
+          y: safeNum(playerPos && playerPos.y),
+          z: safeNum(playerPos && playerPos.z),
+          rotY: safeNum(playerMesh && playerMesh.rotation && playerMesh.rotation.y),
+          updatedAt: now,
+          offline: false,
+          ...extra
+        };
 
-      const cleanPayload = sanitizeFirestoreData(payload);
-      if (isOnline && db) {
-        const ref = doc(db, 'artifacts', appId, 'public', 'data', `players_${state.roomId}`, mySessionId);
-        setDoc(ref, cleanPayload, { merge: true })
-          .then(() => {
-            if (window._syncDiag && window._syncDiag.writeStatus !== 'OK') {
-              window._syncDiag.writeStatus = 'OK';
-              updateSyncDiagUI();
-            } else if (window._syncDiag) {
-              window._syncDiag.writeStatus = 'OK';
-            }
-          })
-          .catch((err) => {
-            const code = (err && (err.code || err.message)) ? String(err.code || err.message) : 'write-error';
-            if (window._syncDiag) window._syncDiag.writeStatus = code.slice(0, 32);
+        const cleanPayload = sanitizeFirestoreData(payload);
+        if (isOnline && db && setDoc && doc) {
+          const seq = ++window._syncWriteSeq;
+          if (window._syncDiag) {
+            window._syncDiag.writeStatus = '전송중';
             updateSyncDiagUI();
-            console.warn('[PlayersSync] syncMyState setDoc failed:', code, err);
-          });
-      } else if (localChannel) {
-        if (window._syncDiag) {
-          window._syncDiag.writeStatus = '로컬';
-          window._syncDiag.readStatus = '로컬';
+          }
+          if (window._syncWriteTimer) { clearTimeout(window._syncWriteTimer); window._syncWriteTimer = null; }
+          window._syncWriteTimer = setTimeout(() => {
+            if (window._syncWriteSeq === seq && window._syncDiag && window._syncDiag.writeStatus === '전송중') {
+              window._syncDiag.writeStatus = '지연(큐대기)';
+              updateSyncDiagUI();
+            }
+          }, 6000);
+          const ref = doc(db, 'artifacts', appId, 'public', 'data', `players_${state.roomId}`, mySessionId);
+          setDoc(ref, cleanPayload, { merge: true })
+            .then(() => {
+              if (window._syncWriteSeq === seq && window._syncWriteTimer) {
+                clearTimeout(window._syncWriteTimer);
+                window._syncWriteTimer = null;
+              }
+              if (window._syncDiag) {
+                window._syncDiag.writeStatus = 'OK';
+                updateSyncDiagUI();
+              }
+            })
+            .catch((err) => {
+              if (window._syncWriteSeq === seq && window._syncWriteTimer) {
+                clearTimeout(window._syncWriteTimer);
+                window._syncWriteTimer = null;
+              }
+              const code = (err && (err.code || err.message)) ? String(err.code || err.message) : 'write-error';
+              if (window._syncDiag) {
+                window._syncDiag.writeStatus = code.slice(0, 32);
+                updateSyncDiagUI();
+              }
+              console.warn('[PlayersSync] syncMyState setDoc failed:', code, err);
+            });
+        } else if (localChannel) {
+          if (window._syncDiag) {
+            window._syncDiag.writeStatus = '로컬';
+            window._syncDiag.readStatus = '로컬';
+            updateSyncDiagUI();
+          }
+          localChannel.postMessage({ type: 'state', sender: mySessionId, payload: cleanPayload });
+          refreshLocalRoster();
         }
-        localChannel.postMessage({ type: 'state', sender: mySessionId, payload });
-        refreshLocalRoster();
+      } catch (err) {
+        const msg = (err && (err.code || err.message)) ? String(err.code || err.message) : 'sync-err';
+        if (window._syncDiag) {
+          window._syncDiag.writeStatus = 'ERR:' + msg.slice(0, 24);
+          updateSyncDiagUI();
+        }
+        console.warn('[PlayersSync] syncMyState sync error:', err);
       }
     }
 
-    // Heartbeat every 4s so idle players stay visible to everyone in the same room
+    // Heartbeat every 3s so idle players stay visible to everyone in the same room
     setInterval(() => {
       if (state.started) syncMyState(true);
       else if (!isOnline) refreshLocalRoster();
-    }, 4000);
+    }, 3000);
 
     window.addEventListener('beforeunload', () => {
       if (!state.started) return;
@@ -10325,8 +10358,8 @@
       updateTeacherPowerBar();
       document.getElementById('hud-stars').textContent = state.stars;
       updateMuteUI();
-      ensureAudioCtx();
-      unlockAndStartBgm();
+      try { ensureAudioCtx(); } catch (e) {}
+      try { unlockAndStartBgm(); } catch (e) {}
 
       document.getElementById('title-screen').classList.add('hidden');
       document.body.classList.add('in-game');
