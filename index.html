@@ -746,7 +746,7 @@
                 <span id="hud-zone-name" class="font-game text-xs sm:text-base text-slate-800 leading-tight">야외 운동장</span>
                 <span id="hud-room-tag" class="text-[10px] font-bold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-md">방 101</span>
                 <span id="hud-net-status" class="text-[10px] font-bold bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-md">연결 중</span>
-                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v27.2</span>
+                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v33</span>
               </div>
               <div class="text-[10px] sm:text-[11px] font-bold text-slate-500">
                 현재 구역 <span id="hud-zone-count" class="text-sky-600">1</span>명 / 방 전체 <span id="hud-total-count" class="text-emerald-600">1</span>명
@@ -3016,7 +3016,7 @@
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x93D2F0);
 
-    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.5, 240);
+    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.5, 320);
     camera.position.set(34, 24, 30);
 
     // Harmonized Daylight & Soft Ground Bounce (Clear depth, zero harsh glare)
@@ -3030,8 +3030,8 @@
     dirLight.shadow.mapSize.width = 1024;
     dirLight.shadow.mapSize.height = 1024;
     dirLight.shadow.camera.near = 5;
-    dirLight.shadow.camera.far = 180;
-    const dShadow = 65;
+    dirLight.shadow.camera.far = 250;
+    const dShadow = 98;
     dirLight.shadow.camera.left = -dShadow;
     dirLight.shadow.camera.right = dShadow;
     dirLight.shadow.camera.top = dShadow;
@@ -4558,14 +4558,14 @@
     const TRASH_VARIANTS = ['can', 'paper', 'bottle', 'milk'];
     const _trashNames = { can: '빈 캔', paper: '구겨진 종이', bottle: '페트병', milk: '우유팩' };
     const TRASH_SPOTS = [
-      [-12, -8], [10, -6], [-8, 10], [8, 10], [0, 2],
-      [20, -10], [-20, -12], [28, 8], [-18, 18], [4, 24],
-      [-26, 2], [18, 22], [35, 2], [56, 2], [24, 12], [-6, 18]
+      [-18, -13], [15, -10], [-12, 14], [12, 14], [0, 2],
+      [30, -16], [-30, -19], [41.25, 11], [-27, 26], [6, 32.625],
+      [-39.25, 2], [27, 30.625], [48.25, 2], [69.25, 2], [36, 17], [-9, 26]
     ];
     const DOG_WAYPOINTS = [
-      [30.5, 6.2], [24.0, 10.5], [18.0, 15.5], [10.0, 21.0],
-      [0.0, 22.0], [-10.0, 17.5], [15.5, 4.0], [25.5, -1.5],
-      [35.0, 2.5], [32.0, 13.5]
+      [43.75, 6.2], [36.0, 14.75], [27.0, 22.25], [15.0, 29.625],
+      [0.0, 30.625], [-15.0, 25.25], [23.25, 5.0], [38.25, -3.25],
+      [48.25, 2.5], [45.25, 13.5]
     ];
     const CAT_WAYPOINTS = [
       [11.8, 6.2], [9.5, 2.5], [6.5, 4.8], [11.2, 10.2],
@@ -4577,56 +4577,56 @@
 
       // Wide Checkered Grass Campus Ground
       const grassMat = new THREE.MeshLambertMaterial({ map: makeGrassTexture(44, 44) });
-      const ground = new THREE.Mesh(new THREE.BoxGeometry(170, 0.4, 150), grassMat);
+      const ground = new THREE.Mesh(new THREE.BoxGeometry(220, 0.4, 190), grassMat);
       ground.position.set(0, -0.2, 0);
       ground.receiveShadow = true;
       g.add(ground);
 
       // Red Brick Paving Plazas (North Plaza, Gate Entry, West Path, South Walkway)
       const paveMain = new THREE.Mesh(
-        new THREE.BoxGeometry(88, 0.12, 16),
+        new THREE.BoxGeometry(114.5, 0.12, 16),
         new THREE.MeshLambertMaterial({ map: makePavingTexture(28, 5) })
       );
-      paveMain.position.set(4, 0.04, -22);
+      paveMain.position.set(4, 0.04, -30.625);
       paveMain.receiveShadow = true;
       g.add(paveMain);
 
       const paveEast = new THREE.Mesh(
-        new THREE.BoxGeometry(15.5, 0.12, 54),
+        new THREE.BoxGeometry(15.5, 0.12, 71.25),
         new THREE.MeshLambertMaterial({ map: makePavingTexture(5, 18) })
       );
-      paveEast.position.set(33.75, 0.04, 2);
+      paveEast.position.set(47.0, 0.04, 2);
       paveEast.receiveShadow = true;
       g.add(paveEast);
 
       const paveWest = new THREE.Mesh(
-        new THREE.BoxGeometry(14, 0.12, 58),
+        new THREE.BoxGeometry(14, 0.12, 75.25),
         new THREE.MeshLambertMaterial({ map: makePavingTexture(4, 18) })
       );
-      paveWest.position.set(-29, 0.04, 8);
+      paveWest.position.set(-42.25, 0.04, 8);
       paveWest.receiveShadow = true;
       g.add(paveWest);
 
       const paveSouth = new THREE.Mesh(
-        new THREE.BoxGeometry(74, 0.12, 10),
+        new THREE.BoxGeometry(100.5, 0.12, 10),
         new THREE.MeshLambertMaterial({ map: makePavingTexture(24, 3) })
       );
-      paveSouth.position.set(2, 0.04, 25);
+      paveSouth.position.set(2, 0.04, 33.625);
       paveSouth.receiveShadow = true;
       g.add(paveSouth);
 
       // South Natural Lawn Strip (Matching Aerial Photo below South Track)
       const southLawn = new THREE.Mesh(
-        new THREE.BoxGeometry(42, 0.08, 6.4),
+        new THREE.BoxGeometry(63, 0.08, 6.4),
         new THREE.MeshLambertMaterial({ map: makeGrassTexture(12, 2) })
       );
-      southLawn.position.set(-4, 0.11, 22.8);
+      southLawn.position.set(-4, 0.11, 31.425);
       southLawn.receiveShadow = true;
       g.add(southLawn);
 
       // 1.5x Expanded Authentic Kyungwoon Oval Track + North/South Straightaways + Rounded Masato Sand Field
       const fieldMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(53, 0.16, 34.5),
+        new THREE.BoxGeometry(79.5, 0.16, 51.75),
         new THREE.MeshLambertMaterial({ map: makeKyungwoonFieldTexture() })
       );
       fieldMesh.position.set(0, 0.08, 2);
@@ -4634,8 +4634,8 @@
       g.add(fieldMesh);
 
       // Passable Outdoor Soccer Goals (No Collision Box!)
-      createSoccerGoal(-18.2, 2, 0, 0x3B82F6, g);
-      createSoccerGoal(18.2, 2, Math.PI, 0xEF4444, g);
+      createSoccerGoal(-27.3, 2, 0, 0x3B82F6, g);
+      createSoccerGoal(27.3, 2, Math.PI, 0xEF4444, g);
       // Outdoor Soccer Ball (Black & White pattern)
       const oBallCanvas = document.createElement('canvas');
       oBallCanvas.width = 128; oBallCanvas.height = 64;
@@ -4664,82 +4664,82 @@
         new THREE.BoxGeometry(68, 12.6, 11),
         [mainSideMat, mainSideMat, mainRoofMat, mainSideMat, mainFacadeMat, mainSideMat]
       );
-      mainBlock.position.set(0, 6.3, -35.5);
+      mainBlock.position.set(0, 6.3, -44.125);
       mainBlock.castShadow = true;
       mainBlock.receiveShadow = true;
       g.add(mainBlock);
       // West & East Rear Wings (ㄷ-shaped layout from Aerial Photo)
-      makeBox(11, 12.6, 12, 0xEFE7D8, -34, 6.3, -40, g);
-      makeBox(11, 12.6, 12, 0xEFE7D8, 34, 6.3, -40, g);
+      makeBox(11, 12.6, 12, 0xEFE7D8, -47.25, 6.3, -48.625, g);
+      makeBox(11, 12.6, 12, 0xEFE7D8, 47.25, 6.3, -48.625, g);
       // 3D Protruding Yellow Main Entrance Canopy
-      makeBox(8.6, 0.55, 2.8, 0xFACC15, 0, 3.65, -28.8, g);
-      makeBox(0.5, 3.65, 0.5, 0xEAB308, -3.7, 1.82, -27.7, g);
-      makeBox(0.5, 3.65, 0.5, 0xEAB308, 3.7, 1.82, -27.7, g);
+      makeBox(8.6, 0.55, 2.8, 0xFACC15, 0, 3.65, -37.425, g);
+      makeBox(0.5, 3.65, 0.5, 0xEAB308, -3.7, 1.82, -36.325, g);
+      makeBox(0.5, 3.65, 0.5, 0xEAB308, 3.7, 1.82, -36.325, g);
       // Roof Parapet, Rooftop Staircase Penthouses (from Aerial Photo), Sign & Emblem
-      makeBox(69, 0.75, 11.6, 0xCBD5E1, 0, 12.95, -35.5, g);
-      makeBox(7.2, 2.4, 5.2, 0xE2E8F0, -18, 14.1, -37.2, g);
-      makeBox(7.2, 2.4, 5.2, 0xE2E8F0, 18, 14.1, -37.2, g);
-      makeBox(9.5, 2.8, 5.6, 0xCBD5E1, 0, 14.3, -37.8, g);
+      makeBox(69, 0.75, 11.6, 0xCBD5E1, 0, 12.95, -44.125, g);
+      makeBox(7.2, 2.4, 5.2, 0xE2E8F0, -18, 14.1, -45.825, g);
+      makeBox(7.2, 2.4, 5.2, 0xE2E8F0, 18, 14.1, -45.825, g);
+      makeBox(9.5, 2.8, 5.6, 0xCBD5E1, 0, 14.3, -46.425, g);
       const mainSignTex = makeSignTexture('대구경운초등학교 | 꿈과 사랑과 창의가 있는 학교', '#1E3A8A', '#FFFFFF', 768, 96, 34);
       const mainSign = new THREE.Mesh(new THREE.BoxGeometry(24, 2.2, 0.35), new THREE.MeshBasicMaterial({ map: mainSignTex }));
-      mainSign.position.set(0, 14.5, -30.2);
+      mainSign.position.set(0, 14.5, -38.825);
       g.add(mainSign);
       const emblemTex = makeEmblemTexture();
       const roofEmblem = new THREE.Mesh(
         new THREE.CircleGeometry(1.35, 24),
         new THREE.MeshBasicMaterial({ map: emblemTex, transparent: true })
       );
-      roofEmblem.position.set(-13.8, 14.5, -30.0);
+      roofEmblem.position.set(-13.8, 14.5, -38.625);
       g.add(roofEmblem);
       addBoxCollider('outdoor', 0, -35.5, 68, 11.5);
       addBoxCollider('outdoor', -34, -40, 11, 12);
       addBoxCollider('outdoor', 34, -40, 11, 12);
 
       // North Concrete Bleacher Stands (운동장 관람 계단) & Assembly Podium (조회대)
-      makeBox(44, 0.45, 2.2, 0xCBD5E1, 0, 0.22, -16.8, g);
-      makeBox(44, 0.45, 1.3, 0xE2E8F0, 0, 0.65, -17.3, g);
-      makeBox(7.2, 1.0, 3.8, 0xE2E8F0, 0, 0.5, -17.5, g);
-      makeBox(7.4, 0.2, 4.0, 0x94A3B8, 0, 1.05, -17.5, g);
+      makeBox(44, 0.45, 2.2, 0xCBD5E1, 0, 0.22, -25.425, g);
+      makeBox(44, 0.45, 1.3, 0xE2E8F0, 0, 0.65, -25.925, g);
+      makeBox(7.2, 1.0, 3.8, 0xE2E8F0, 0, 0.5, -26.125, g);
+      makeBox(7.4, 0.2, 4.0, 0x94A3B8, 0, 1.05, -26.125, g);
       // Left & Right Podium Steps
       [-4.1, 4.1].forEach(sx => {
-        makeBox(1.0, 0.35, 2.0, 0xCBD5E1, sx, 0.18, -17.5, g);
-        makeBox(0.6, 0.7, 2.0, 0xCBD5E1, sx > 0 ? sx - 0.25 : sx + 0.25, 0.35, -17.5, g);
+        makeBox(1.0, 0.35, 2.0, 0xCBD5E1, sx, 0.18, -26.125, g);
+        makeBox(0.6, 0.7, 2.0, 0xCBD5E1, sx > 0 ? sx - 0.25 : sx + 0.25, 0.35, -26.125, g);
       });
       // Podium Lectern & Front Emblem
-      makeBox(1.1, 1.15, 0.75, 0x78350F, 0, 1.65, -16.1, g);
+      makeBox(1.1, 1.15, 0.75, 0x78350F, 0, 1.65, -24.725, g);
       const podEmblem = new THREE.Mesh(
         new THREE.CircleGeometry(0.45, 20),
         new THREE.MeshBasicMaterial({ map: emblemTex, transparent: true })
       );
-      podEmblem.position.set(0, 1.68, -15.7);
+      podEmblem.position.set(0, 1.68, -24.325);
       g.add(podEmblem);
-      makeBox(0.08, 0.4, 0.08, 0x1E293B, 0, 2.35, -16.0, g, false, false);
+      makeBox(0.08, 0.4, 0.08, 0x1E293B, 0, 2.35, -24.625, g, false, false);
       // Curved Blue Arch Roof over Assembly Podium (Matching Aerial & Front Photo)
-      makeBox(7.8, 0.35, 4.4, 0x2563EB, 0, 4.05, -17.5, g);
-      makeBox(6.8, 0.4, 3.4, 0x3B82F6, 0, 4.4, -17.5, g);
+      makeBox(7.8, 0.35, 4.4, 0x2563EB, 0, 4.05, -26.125, g);
+      makeBox(6.8, 0.4, 3.4, 0x3B82F6, 0, 4.4, -26.125, g);
       [[-3.2, -19.2], [3.2, -19.2], [-3.2, -15.8], [3.2, -15.8]].forEach(([px, pz]) => {
         makeBox(0.32, 3.6, 0.32, 0x94A3B8, px, 2.3, pz, g);
       });
       // Left & Right Curved White Shade Canopies (Matching Photo)
       [-8.8, 8.8].forEach(cx => {
-        makeBox(7.2, 0.22, 3.4, 0xF8FAFC, cx, 3.4, -17.5, g);
-        makeBox(6.6, 0.32, 2.4, 0xFFFFFF, cx, 3.65, -17.5, g);
-        makeBox(0.22, 3.4, 0.22, 0x94A3B8, cx - 3.2, 1.7, -17.5, g);
-        makeBox(0.22, 3.4, 0.22, 0x94A3B8, cx + 3.2, 1.7, -17.5, g);
+        makeBox(7.2, 0.22, 3.4, 0xF8FAFC, cx, 3.4, -26.125, g);
+        makeBox(6.6, 0.32, 2.4, 0xFFFFFF, cx, 3.65, -26.125, g);
+        makeBox(0.22, 3.4, 0.22, 0x94A3B8, cx - 3.2, 1.7, -26.125, g);
+        makeBox(0.22, 3.4, 0.22, 0x94A3B8, cx + 3.2, 1.7, -26.125, g);
       });
       addBoxCollider('outdoor', 0, -17.5, 7.6, 3.8);
 
       // Single Authentic Taegeukgi Flagpole beside Assembly Podium
-      makeBox(0.9, 0.45, 0.9, 0x94A3B8, -14.2, 0.22, -17.5, g);
-      makeBox(0.14, 9.2, 0.14, 0xE2E8F0, -14.2, 4.8, -17.5, g);
-      makeBox(0.28, 0.28, 0.28, 0xFACC15, -14.2, 9.5, -17.5, g, false, false);
+      makeBox(0.9, 0.45, 0.9, 0x94A3B8, -14.2, 0.22, -26.125, g);
+      makeBox(0.14, 9.2, 0.14, 0xE2E8F0, -14.2, 4.8, -26.125, g);
+      makeBox(0.28, 0.28, 0.28, 0xFACC15, -14.2, 9.5, -26.125, g, false, false);
       const flagPivot = new THREE.Group();
-      flagPivot.position.set(-14.2, 8.3, -17.5);
+      flagPivot.position.set(-14.2, 8.3, -26.125);
       const taegeukFlag = new THREE.Mesh(
         new THREE.BoxGeometry(2.4, 1.6, 0.06),
         new THREE.MeshLambertMaterial({ map: makeTaegeukgiTexture() })
       );
-      taegeukFlag.position.set(1.22, 0, 0);
+      taegeukFlag.position.set(1.22, 0, 0.0);
       flagPivot.add(taegeukFlag);
       g.add(flagPivot);
       wavingFlags.push({ mesh: flagPivot, phase: 0 });
@@ -4754,20 +4754,20 @@
         new THREE.BoxGeometry(14, 10.6, 25),
         [gymFrontMat, gymSideMat, gymRoofMat, gymBaseMat, gymSideMat, gymSideMat]
       );
-      gymBuilding.position.set(-40, 5.3, -4);
+      gymBuilding.position.set(-53.25, 5.3, -4);
       gymBuilding.castShadow = true;
       gymBuilding.receiveShadow = true;
       g.add(gymBuilding);
       // Roof Parapet Border & Subtle Rooftop Vents (Matching Aerial Photo)
-      makeBox(14.5, 0.55, 0.6, 0x94A3B8, -40, 10.85, -16.5, g);
-      makeBox(14.5, 0.55, 0.6, 0x94A3B8, -40, 10.85, 8.5, g);
-      makeBox(0.6, 0.55, 25.6, 0x94A3B8, -47, 10.85, -4, g);
-      makeBox(0.6, 0.55, 25.6, 0x94A3B8, -33, 10.85, -4, g);
+      makeBox(14.5, 0.55, 0.6, 0x94A3B8, -53.25, 10.85, -16.5, g);
+      makeBox(14.5, 0.55, 0.6, 0x94A3B8, -53.25, 10.85, 8.5, g);
+      makeBox(0.6, 0.55, 25.6, 0x94A3B8, -60.25, 10.85, -4, g);
+      makeBox(0.6, 0.55, 25.6, 0x94A3B8, -46.25, 10.85, -4, g);
       // 2F Skybridge connecting Main Building & Gym (with Support Pillars)
-      makeBox(4.2, 3.0, 14, 0xE2E8F0, -35.5, 6.2, -23, g);
-      makeBox(4.4, 1.4, 12, 0x7BA4BE, -35.5, 6.4, -23, g, false, false);
-      makeBox(0.65, 4.8, 0.65, 0x94A3B8, -36.8, 2.4, -23, g);
-      makeBox(0.65, 4.8, 0.65, 0x94A3B8, -34.2, 2.4, -23, g);
+      makeBox(4.2, 3.0, 14, 0xE2E8F0, -48.75, 6.2, -23, g);
+      makeBox(4.4, 1.4, 12, 0x7BA4BE, -48.75, 6.4, -23, g, false, false);
+      makeBox(0.65, 4.8, 0.65, 0x94A3B8, -50.05, 2.4, -23, g);
+      makeBox(0.65, 4.8, 0.65, 0x94A3B8, -47.45, 2.4, -23, g);
       addBoxCollider('outdoor', -40, -4, 14.5, 25.5);
 
       // ---------------- SOUTH-WEST: LIBRARY BUILDING (MODERN STONE & GLASS FACADE) ----------------
@@ -4778,65 +4778,65 @@
         new THREE.BoxGeometry(14, 8.4, 16),
         [libFrontMat, libSideMat, libRoofMat, gymBaseMat, libSideMat, libSideMat]
       );
-      libBuilding.position.set(-40, 4.2, 21);
+      libBuilding.position.set(-53.25, 4.2, 29.625);
       libBuilding.castShadow = true;
       libBuilding.receiveShadow = true;
       g.add(libBuilding);
       // Rooftop Parapet, Skylight & Mechanical Penthouse (Matching Aerial Photo)
-      makeBox(14.5, 0.5, 0.55, 0x78716C, -40, 8.65, 13, g);
-      makeBox(14.5, 0.5, 0.55, 0x78716C, -40, 8.65, 29, g);
-      makeBox(0.55, 0.5, 16.5, 0x78716C, -47, 8.65, 21, g);
-      makeBox(0.55, 0.5, 16.5, 0x78716C, -33, 8.65, 21, g);
-      makeBox(3.8, 1.2, 3.2, 0xCBD5E1, -42.5, 9.0, 17.5, g);
-      makeBox(3.2, 0.45, 4.2, 0x93C5FD, -38, 8.6, 23.5, g, false, false);
+      makeBox(14.5, 0.5, 0.55, 0x78716C, -53.25, 8.65, 21.625, g);
+      makeBox(14.5, 0.5, 0.55, 0x78716C, -53.25, 8.65, 37.625, g);
+      makeBox(0.55, 0.5, 16.5, 0x78716C, -60.25, 8.65, 29.625, g);
+      makeBox(0.55, 0.5, 16.5, 0x78716C, -46.25, 8.65, 29.625, g);
+      makeBox(3.8, 1.2, 3.2, 0xCBD5E1, -55.75, 9.0, 26.125, g);
+      makeBox(3.2, 0.45, 4.2, 0x93C5FD, -51.25, 8.6, 32.125, g, false, false);
       addBoxCollider('outdoor', -40, 21, 14.5, 16.5);
 
       // ---------------- EAST: REALISTIC ELEMENTARY MAIN GATE, GUARDHOUSE & FULL ROAD ----------------
       // School-Side Sidewalk outside East Fence (x = 41.5 .. 44.2, continuous along road)
       const sidewalkMat = new THREE.MeshLambertMaterial({ map: makeSidewalkTexture(2, 42) });
       const westSidewalk = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.14, 150), sidewalkMat);
-      westSidewalk.position.set(42.85, 0.06, 0);
+      westSidewalk.position.set(56.1, 0.06, 0);
       westSidewalk.receiveShadow = true;
       g.add(westSidewalk);
-      makeBox(0.24, 0.18, 150, 0x94A3B8, 44.1, 0.08, 0, g, false, true);
+      makeBox(0.24, 0.18, 190, 0x94A3B8, 57.35, 0.08, 0, g, false, true);
       // Gate Entry Paving Apron bridging Main Gate seamlessly to the Crosswalk
       const gateApron = new THREE.Mesh(
         new THREE.BoxGeometry(3.2, 0.15, 12.6),
         new THREE.MeshLambertMaterial({ map: makePavingTexture(2, 5) })
       );
-      gateApron.position.set(42.6, 0.07, 2);
+      gateApron.position.set(55.85, 0.07, 2);
       gateApron.receiveShadow = true;
       g.add(gateApron);
 
       // Continuous 2-Lane Asphalt Road (평리로54길: x = 44.2 .. 54.8, full north-south length)
       const eastRoadMat = new THREE.MeshLambertMaterial({ map: makeAsphaltRoadTexture(3, 36) });
-      const eastRoad = new THREE.Mesh(new THREE.BoxGeometry(10.6, 0.1, 150), eastRoadMat);
-      eastRoad.position.set(49.5, 0.03, 0);
+      const eastRoad = new THREE.Mesh(new THREE.BoxGeometry(10.6, 0.1, 190), eastRoadMat);
+      eastRoad.position.set(62.75, 0.03, 0);
       eastRoad.receiveShadow = true;
       g.add(eastRoad);
 
       // White Solid Road Edge Lines on Both Sides
-      makeBox(0.22, 0.12, 150, 0xF8FAFC, 44.65, 0.05, 0, g, false, true);
-      makeBox(0.22, 0.12, 150, 0xF8FAFC, 54.35, 0.05, 0, g, false, true);
+      makeBox(0.22, 0.12, 190, 0xF8FAFC, 57.9, 0.05, 0, g, false, true);
+      makeBox(0.22, 0.12, 190, 0xF8FAFC, 67.6, 0.05, 0, g, false, true);
 
       // Double Yellow Center Line (Breaks cleanly at Crosswalk & South Intersection)
       [[-74, -2.8], [6.8, 34.8], [44.2, 74]].forEach(([zStart, zEnd]) => {
         const segLen = zEnd - zStart;
         const midZ = (zStart + zEnd) / 2;
-        makeBox(0.18, 0.12, segLen, 0xFACC15, 49.36, 0.05, midZ, g, false, true);
-        makeBox(0.18, 0.12, segLen, 0xFACC15, 49.64, 0.05, midZ, g, false, true);
+        makeBox(0.18, 0.12, segLen, 0xFACC15, 62.61, 0.05, midZ, g, false, true);
+        makeBox(0.18, 0.12, segLen, 0xFACC15, 62.89, 0.05, midZ, g, false, true);
       });
 
       // School Zone (어린이보호구역 30) Red Anti-Skid Road Markings North & South of Crosswalk
       const szMat = new THREE.MeshLambertMaterial({ map: makeSchoolZoneRoadTexture() });
       const szNorth = new THREE.Mesh(new THREE.PlaneGeometry(4.1, 5.2), szMat);
       szNorth.rotation.x = -Math.PI / 2;
-      szNorth.position.set(47.0, 0.095, -7.8);
+      szNorth.position.set(60.25, 0.095, -7.8);
       g.add(szNorth);
       const szSouth = new THREE.Mesh(new THREE.PlaneGeometry(4.1, 5.2), szMat);
       szSouth.rotation.x = -Math.PI / 2;
       szSouth.rotation.z = Math.PI;
-      szSouth.position.set(52.0, 0.095, 11.8);
+      szSouth.position.set(65.25, 0.095, 11.8);
       g.add(szSouth);
 
       // Properly Oriented Zebra Crosswalk (횡단보도: Stripes parallel to traffic / arrayed across road width X)
@@ -4845,8 +4845,8 @@
         makeBox(0.68, 0.12, 4.8, 0xFFFFFF, cx, 0.055, 2.0, g, false, true);
       }
       // White Stop Lines (정지선) for Southbound (West Lane) & Northbound (East Lane)
-      makeBox(4.4, 0.12, 0.48, 0xFFFFFF, 46.95, 0.055, -2.2, g, false, true);
-      makeBox(4.4, 0.12, 0.48, 0xFFFFFF, 52.05, 0.055, 6.2, g, false, true);
+      makeBox(4.4, 0.12, 0.48, 0xFFFFFF, 60.2, 0.055, -2.2, g, false, true);
+      makeBox(4.4, 0.12, 0.48, 0xFFFFFF, 65.3, 0.055, 6.2, g, false, true);
 
       // Pedestrian Crosswalk Signals (보행자 신호등) on Both Sides of Crosswalk
       [[43.6, -2.6, Math.PI / 2], [55.3, 6.6, -Math.PI / 2]].forEach(([sx, sz, rot]) => {
@@ -4865,37 +4865,37 @@
         new THREE.BoxGeometry(92, 0.14, 2.4),
         new THREE.MeshLambertMaterial({ map: makeSidewalkTexture(28, 1) })
       );
-      southSidewalk.position.set(-4.5, 0.06, 34.2);
+      southSidewalk.position.set(-4.5, 0.06, 42.825);
       southSidewalk.receiveShadow = true;
       g.add(southSidewalk);
       const southRoad = new THREE.Mesh(
         new THREE.BoxGeometry(170, 0.09, 8.2),
         new THREE.MeshLambertMaterial({ map: makeAsphaltRoadTexture(38, 2) })
       );
-      southRoad.position.set(0, 0.025, 39.5);
+      southRoad.position.set(0, 0.025, 48.125);
       southRoad.receiveShadow = true;
       g.add(southRoad);
       // Dashed Center Line on South Road
       for (let rx = -76; rx <= 76; rx += 6) {
         if (rx > 42 && rx < 57) continue;
-        makeBox(3.0, 0.11, 0.22, 0xFACC15, rx, 0.045, 39.5, g, false, true);
+        makeBox(3.0, 0.11, 0.22, 0xFACC15, rx, 0.045, 48.125, g, false, true);
       }
 
       // Brick & Granite Gate Pillars + Overhead School Signboard
-      makeBox(1.8, 5.2, 1.8, 0xB45309, 41.5, 2.6, -4.5, g);
-      makeBox(1.8, 5.2, 1.8, 0xB45309, 41.5, 2.6, 8.5, g);
-      makeBox(2.1, 0.5, 2.1, 0xE2E8F0, 41.5, 5.3, -4.5, g);
-      makeBox(2.1, 0.5, 2.1, 0xE2E8F0, 41.5, 5.3, 8.5, g);
-      makeBox(0.8, 0.8, 0.8, 0xFEF08A, 41.5, 5.9, -4.5, g, false, false);
-      makeBox(0.8, 0.8, 0.8, 0xFEF08A, 41.5, 5.9, 8.5, g, false, false);
+      makeBox(1.8, 5.2, 1.8, 0xB45309, 54.75, 2.6, -4.5, g);
+      makeBox(1.8, 5.2, 1.8, 0xB45309, 54.75, 2.6, 8.5, g);
+      makeBox(2.1, 0.5, 2.1, 0xE2E8F0, 54.75, 5.3, -4.5, g);
+      makeBox(2.1, 0.5, 2.1, 0xE2E8F0, 54.75, 5.3, 8.5, g);
+      makeBox(0.8, 0.8, 0.8, 0xFEF08A, 54.75, 5.9, -4.5, g, false, false);
+      makeBox(0.8, 0.8, 0.8, 0xFEF08A, 54.75, 5.9, 8.5, g, false, false);
       const gateArchTex = makeSignTexture('대구경운초등학교 정문', '#1E3A8A', '#FDE047', 512, 96, 40);
       const gateArch = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.4, 14.2), new THREE.MeshBasicMaterial({ map: gateArchTex }));
-      gateArch.position.set(41.5, 5.6, 2);
+      gateArch.position.set(54.75, 5.6, 2);
       g.add(gateArch);
       // Open Iron School Gate Leaves (Welcomingly swung inward)
       [-4.2, 8.2].forEach((gz, idx) => {
         const leaf = new THREE.Group();
-        leaf.position.set(41.2, 0, gz);
+        leaf.position.set(54.45, 0, gz);
         leaf.rotation.y = idx === 0 ? -1.35 : 1.35;
         makeBox(0.14, 0.16, 3.6, 0x1E293B, 0, 0.45, idx === 0 ? 1.8 : -1.8, leaf);
         makeBox(0.14, 0.16, 3.6, 0x1E293B, 0, 2.35, idx === 0 ? 1.8 : -1.8, leaf);
@@ -4905,38 +4905,38 @@
         }
         g.add(leaf);
       });
-      addBoxCollider('outdoor', 41.5, -4.5, 2.0, 2.0);
-      addBoxCollider('outdoor', 41.5, 8.5, 2.0, 2.0);
+      addBoxCollider('outdoor', 54.75, -4.5, 2.0, 2.0);
+      addBoxCollider('outdoor', 54.75, 8.5, 2.0, 2.0);
 
       // Guardhouse (배움터지킴이실) next to Gate with Signboard
-      makeBox(4.2, 3.2, 4.6, 0xF8FAFC, 38.5, 1.6, 13.5, g);
-      makeBox(4.8, 0.55, 5.2, 0x2563EB, 38.5, 3.4, 13.5, g);
-      makeBox(0.2, 1.4, 2.6, 0x93C5FD, 36.35, 1.9, 13.5, g, false, false);
+      makeBox(4.2, 3.2, 4.6, 0xF8FAFC, 51.75, 1.6, 13.5, g);
+      makeBox(4.8, 0.55, 5.2, 0x2563EB, 51.75, 3.4, 13.5, g);
+      makeBox(0.2, 1.4, 2.6, 0x93C5FD, 49.6, 1.9, 13.5, g, false, false);
       const guardSignTex = makeSignTexture('배움터지킴이실', '#1E40AF', '#FFFFFF', 256, 64, 28);
       const guardSign = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.55, 2.8), new THREE.MeshBasicMaterial({ map: guardSignTex }));
-      guardSign.position.set(36.32, 3.05, 13.5);
+      guardSign.position.set(49.57, 3.05, 13.5);
       g.add(guardSign);
-      addBoxCollider('outdoor', 38.5, 13.5, 4.4, 4.8);
+      addBoxCollider('outdoor', 51.75, 13.5, 4.4, 4.8);
 
       // ---------------- ACROSS THE STREET FROM MAIN GATE: 1-STORY COMMERCIAL ROW ----------------
       // Opposite Sidewalk (x = 54.8 .. 59.0) & Curb along East Side of Road
       const eastSidewalk = new THREE.Mesh(
-        new THREE.BoxGeometry(4.2, 0.14, 110),
+        new THREE.BoxGeometry(4.2, 0.14, 145),
         new THREE.MeshLambertMaterial({ map: makeSidewalkTexture(2, 32) })
       );
-      eastSidewalk.position.set(56.9, 0.06, -19.6);
+      eastSidewalk.position.set(70.15, 0.06, -19.6);
       eastSidewalk.receiveShadow = true;
       g.add(eastSidewalk);
-      makeBox(0.24, 0.18, 110, 0x94A3B8, 54.92, 0.08, -19.6, g, false, true);
+      makeBox(0.24, 0.18, 145, 0x94A3B8, 68.17, 0.08, -19.6, g, false, true);
 
       // Yellow-White School Zone Safety Fence along Opposite Curb (Wide open for Crosswalk z = -1.8..5.8)
       [[-24, -2.2], [6.2, 30]].forEach(([zA, zB]) => {
         const len = zB - zA;
         const midZ = (zA + zB) / 2;
-        makeBox(0.14, 0.14, len, 0xFACC15, 55.15, 0.88, midZ, g);
-        makeBox(0.12, 0.1, len, 0xFFFFFF, 55.15, 0.52, midZ, g);
+        makeBox(0.14, 0.14, len, 0xFACC15, 68.4, 0.88, midZ, g);
+        makeBox(0.12, 0.1, len, 0xFFFFFF, 68.4, 0.52, midZ, g);
         for (let pz = zA; pz <= zB; pz += 3.2) {
-          makeBox(0.16, 0.95, 0.16, 0xF59E0B, 55.15, 0.48, pz, g);
+          makeBox(0.16, 0.95, 0.16, 0xF59E0B, 68.4, 0.48, pz, g);
         }
       });
 
@@ -4948,26 +4948,26 @@
         new THREE.BoxGeometry(9.0, 4.2, 10.4),
         [mathWallMat, mathFrontMat, mathRoofMat, mathWallMat, mathWallMat, mathWallMat]
       );
-      mathBldg.position.set(63.5, 2.1, -10.0);
+      mathBldg.position.set(76.75, 2.1, -10.0);
       mathBldg.castShadow = true;
       mathBldg.receiveShadow = true;
       g.add(mathBldg);
-      makeBox(9.3, 0.35, 10.7, 0x94A3B8, 63.5, 4.38, -10.0, g);
-      makeBox(1.1, 0.8, 0.65, 0xCBD5E1, 65.5, 4.9, -12.5, g); // Rooftop AC unit
+      makeBox(9.3, 0.35, 10.7, 0x94A3B8, 76.75, 4.38, -10.0, g);
+      makeBox(1.1, 0.8, 0.65, 0xCBD5E1, 78.75, 4.9, -12.5, g); // Rooftop AC unit
       // 3D Blue Fascia Signboard & Compact Projecting Sign
       const mathSign3D = new THREE.Mesh(
         new THREE.BoxGeometry(0.35, 1.1, 9.8),
         new THREE.MeshBasicMaterial({ map: makeSignTexture('📐 경운 수학클래스', '#1D4ED8', '#FFFFFF', 512, 96, 40) })
       );
-      mathSign3D.position.set(58.85, 3.65, -10.0);
+      mathSign3D.position.set(72.1, 3.65, -10.0);
       g.add(mathSign3D);
       const mathBlade = new THREE.Mesh(
         new THREE.BoxGeometry(1.1, 1.8, 0.24),
         new THREE.MeshBasicMaterial({ map: makeSignTexture('수학클래스', '#1D4ED8', '#FEF08A', 160, 220, 28) })
       );
-      mathBlade.position.set(58.35, 3.3, -5.2);
+      mathBlade.position.set(71.6, 3.3, -5.2);
       g.add(mathBlade);
-      addBoxCollider('outdoor', 63.5, -10.0, 9.2, 10.6);
+      addBoxCollider('outdoor', 76.75, -10.0, 9.2, 10.6);
 
       // 2) 줄리어드 음악학원 (1층, 노란간판) - Center Shop across Gate (x=63.5, z=1.8)
       const musicFrontMat = new THREE.MeshLambertMaterial({ map: makeMusicAcademyFacadeTexture() });
@@ -4977,26 +4977,26 @@
         new THREE.BoxGeometry(9.0, 4.2, 10.4),
         [musicWallMat, musicFrontMat, musicRoofMat, musicWallMat, musicWallMat, musicWallMat]
       );
-      musicBldg.position.set(63.5, 2.1, 1.8);
+      musicBldg.position.set(76.75, 2.1, 1.8);
       musicBldg.castShadow = true;
       musicBldg.receiveShadow = true;
       g.add(musicBldg);
-      makeBox(9.3, 0.35, 10.7, 0xB45309, 63.5, 4.38, 1.8, g);
-      makeBox(1.1, 0.8, 0.65, 0xCBD5E1, 65.5, 4.9, 4.2, g); // Rooftop AC unit
+      makeBox(9.3, 0.35, 10.7, 0xB45309, 76.75, 4.38, 1.8, g);
+      makeBox(1.1, 0.8, 0.65, 0xCBD5E1, 78.75, 4.9, 4.2, g); // Rooftop AC unit
       // 3D Yellow Fascia Signboard & Compact Projecting Sign
       const musicSign3D = new THREE.Mesh(
         new THREE.BoxGeometry(0.35, 1.1, 9.8),
         new THREE.MeshBasicMaterial({ map: makeSignTexture('🎹 줄리어드 음악학원', '#FACC15', '#1E293B', 512, 96, 38) })
       );
-      musicSign3D.position.set(58.85, 3.65, 1.8);
+      musicSign3D.position.set(72.1, 3.65, 1.8);
       g.add(musicSign3D);
       const musicBlade = new THREE.Mesh(
         new THREE.BoxGeometry(1.1, 1.8, 0.24),
         new THREE.MeshBasicMaterial({ map: makeSignTexture('음악학원', '#FACC15', '#1E293B', 160, 220, 30) })
       );
-      musicBlade.position.set(58.35, 3.3, 6.6);
+      musicBlade.position.set(71.6, 3.3, 6.6);
       g.add(musicBlade);
-      addBoxCollider('outdoor', 63.5, 1.8, 9.2, 10.6);
+      addBoxCollider('outdoor', 76.75, 1.8, 9.2, 10.6);
 
       // 3) 팬시분식 건물 (1층) - South Shop across Gate (x=63.5, z=13.6)
       const bunsikFrontMat = new THREE.MeshLambertMaterial({ map: makeFancyBunsikFacadeTexture() });
@@ -5006,54 +5006,54 @@
         new THREE.BoxGeometry(9.0, 4.0, 10.4),
         [bunsikWallMat, bunsikFrontMat, bunsikRoofMat, bunsikWallMat, bunsikWallMat, bunsikWallMat]
       );
-      bunsikBldg.position.set(63.5, 2.0, 13.6);
+      bunsikBldg.position.set(76.75, 2.0, 13.6);
       bunsikBldg.castShadow = true;
       bunsikBldg.receiveShadow = true;
       g.add(bunsikBldg);
-      makeBox(9.3, 0.35, 10.7, 0xEA580C, 63.5, 4.18, 13.6, g);
+      makeBox(9.3, 0.35, 10.7, 0xEA580C, 76.75, 4.18, 13.6, g);
       // 3D Signboard, Striped Storefront Awning & Projecting Sign
       const bunsikSign3D = new THREE.Mesh(
         new THREE.BoxGeometry(0.35, 1.05, 9.8),
         new THREE.MeshBasicMaterial({ map: makeSignTexture('🍢 팬시분식 · 문구 ✏️', '#EA580C', '#FEF08A', 512, 96, 40) })
       );
-      bunsikSign3D.position.set(58.85, 3.5, 13.6);
+      bunsikSign3D.position.set(72.1, 3.5, 13.6);
       g.add(bunsikSign3D);
       const bunsikBlade = new THREE.Mesh(
         new THREE.BoxGeometry(1.1, 1.7, 0.24),
         new THREE.MeshBasicMaterial({ map: makeSignTexture('팬시분식', '#EA580C', '#FEF08A', 160, 220, 30) })
       );
-      bunsikBlade.position.set(58.35, 3.15, 18.3);
+      bunsikBlade.position.set(71.6, 3.15, 18.3);
       g.add(bunsikBlade);
       // Striped Awning (차양막) over 1F Fancy Bunsik
       for (let s = 0; s < 10; s++) {
-        const aw = makeBox(1.4, 0.14, 0.96, s % 2 === 0 ? 0xEF4444 : 0xFFFFFF, 58.35, 2.68, 9.28 + s * 0.96, g);
+        const aw = makeBox(1.4, 0.14, 0.96, s % 2 === 0 ? 0xEF4444 : 0xFFFFFF, 71.6, 2.68, 9.28 + s * 0.96, g);
         aw.rotation.z = 0.24;
       }
       // Sidewalk Gacha / Capsule Toy Machines (뽑기 기계) & Menu Stand outside Fancy Bunsik
       [10.3, 11.1].forEach((gz, i) => {
-        makeBox(0.72, 0.8, 0.72, i === 0 ? 0xFACC15 : 0x38BDF8, 58.3, 0.52, gz, g);
-        makeBox(0.68, 0.6, 0.68, 0xFFFFFF, 58.3, 1.2, gz, g);
-        makeBox(0.76, 0.16, 0.76, 0xEF4444, 58.3, 1.58, gz, g);
+        makeBox(0.72, 0.8, 0.72, i === 0 ? 0xFACC15 : 0x38BDF8, 71.55, 0.52, gz, g);
+        makeBox(0.68, 0.6, 0.68, 0xFFFFFF, 71.55, 1.2, gz, g);
+        makeBox(0.76, 0.16, 0.76, 0xEF4444, 71.55, 1.58, gz, g);
       });
       const menuStand = new THREE.Mesh(
         new THREE.BoxGeometry(0.18, 1.2, 0.85),
         new THREE.MeshBasicMaterial({ map: makeSignTexture('컵볶이 1000원', '#FEF08A', '#B91C1C', 160, 220, 24) })
       );
-      menuStand.position.set(58.0, 0.72, 16.8);
+      menuStand.position.set(71.25, 0.72, 16.8);
       g.add(menuStand);
-      addBoxCollider('outdoor', 63.5, 13.6, 9.4, 10.6);
+      addBoxCollider('outdoor', 76.75, 13.6, 9.4, 10.6);
 
       // Interactive: Fancy Bunsik Gacha & Snack Buffs
       zoneInteractables.outdoor.push({
         type: 'gacha',
         label: '[E] 🎰 랜덤 캡슐 뽑기 (⭐2)',
-        pos: new THREE.Vector3(57.5, 0, 10.7),
+        pos: new THREE.Vector3(70.75, 0, 10.7),
         radius: 2.8
       });
       zoneInteractables.outdoor.push({
         type: 'snack',
         label: '[E] 🍢 컵볶이/슬러시 간식 버프',
-        pos: new THREE.Vector3(57.4, 0, 16.8),
+        pos: new THREE.Vector3(70.65, 0, 16.8),
         radius: 2.8
       });
 
@@ -5061,13 +5061,13 @@
       zoneInteractables.outdoor.push({
         type: 'math',
         label: '[E] 📐 15초 스피드 연산 챌린지',
-        pos: new THREE.Vector3(57.4, 0, -10.0),
+        pos: new THREE.Vector3(70.65, 0, -10.0),
         radius: 3.1
       });
 
       // Interactive: Juilliard Music Academy 3D Piano Keys (8 keys: 도레미파솔라시도)
       const pianoBase = new THREE.Group();
-      pianoBase.position.set(57.0, 0.14, 1.8);
+      pianoBase.position.set(70.25, 0.14, 1.8);
       makeBox(1.85, 0.14, 7.6, 0x1E293B, 0, 0.04, 0, pianoBase, false, true);
       g.add(pianoBase);
       pianoKeyMeshes = [];
@@ -5075,7 +5075,7 @@
         const kz = -3.15 + k * 0.9;
         const keyMat = new THREE.MeshLambertMaterial({ color: 0xFFFFFF });
         const keyMesh = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.22, 0.78), keyMat);
-        keyMesh.position.set(57.0, 0.26, 1.8 + kz);
+        keyMesh.position.set(70.25, 0.26, 1.8 + kz);
         keyMesh.castShadow = true;
         keyMesh.receiveShadow = true;
         keyMesh.userData = { pianoNoteIdx: k, baseY: 0.26, pressTimer: 0 };
@@ -5092,74 +5092,74 @@
       zoneInteractables.outdoor.push({
         type: 'piano_game',
         label: '[E] 🎵 학교종이 땡땡땡 연주 도전',
-        pos: new THREE.Vector3(57.0, 0, 6.2),
+        pos: new THREE.Vector3(70.25, 0, 6.2),
         radius: 2.8
       });
 
-      // Realistic Brick-Base + Metal-Rail Campus Perimeter Fences & Clean Colliders
-      // East Fence North & South of Gate (x = 41.5)
-      [[-31.5, -5.4], [9.4, 33.0]].forEach(([zA, zB]) => {
+            // Realistic Brick-Base + Metal-Rail Campus Perimeter Fences & Clean Colliders (1.5x Outdoor)
+      // East Fence North & South of Gate (x = 54.75)
+      [[-40.125, -5.4], [9.4, 41.625]].forEach(([zA, zB]) => {
         const len = zB - zA;
         const midZ = (zA + zB) / 2;
-        makeBox(0.55, 0.75, len, 0xB45309, 41.5, 0.38, midZ, g);
-        makeBox(0.65, 0.14, len, 0xCBD5E1, 41.5, 0.8, midZ, g);
-        makeBox(0.16, 0.12, len, 0x334155, 41.5, 2.05, midZ, g);
-        makeBox(0.16, 0.12, len, 0x334155, 41.5, 1.35, midZ, g);
+        makeBox(0.55, 0.75, len, 0xB45309, 54.75, 0.38, midZ, g);
+        makeBox(0.65, 0.14, len, 0xCBD5E1, 54.75, 0.8, midZ, g);
+        makeBox(0.16, 0.12, len, 0x334155, 54.75, 2.05, midZ, g);
+        makeBox(0.16, 0.12, len, 0x334155, 54.75, 1.35, midZ, g);
         for (let pz = zA; pz <= zB; pz += 3.0) {
-          makeBox(0.22, 1.4, 0.22, 0x475569, 41.5, 1.45, pz, g);
+          makeBox(0.22, 1.4, 0.22, 0x475569, 54.75, 1.45, pz, g);
         }
       });
-      // South Fence (z = 33.0, connecting West corner to East fence)
-      makeBox(89, 0.75, 0.55, 0xB45309, -3.0, 0.38, 33.0, g);
-      makeBox(89, 0.14, 0.65, 0xCBD5E1, -3.0, 0.8, 33.0, g);
-      makeBox(89, 0.12, 0.16, 0x334155, -3.0, 2.05, 33.0, g);
-      makeBox(89, 0.12, 0.16, 0x334155, -3.0, 1.35, 33.0, g);
-      for (let px = -46; px <= 41; px += 3.5) {
-        makeBox(0.22, 1.4, 0.22, 0x475569, px, 1.45, 33.0, g);
+      // South Fence (z = 41.625, connecting West corner to East fence)
+      makeBox(115.5, 0.75, 0.55, 0xB45309, -3.0, 0.38, 41.625, g);
+      makeBox(115.5, 0.14, 0.65, 0xCBD5E1, -3.0, 0.8, 41.625, g);
+      makeBox(115.5, 0.12, 0.16, 0x334155, -3.0, 2.05, 41.625, g);
+      makeBox(115.5, 0.12, 0.16, 0x334155, -3.0, 1.35, 41.625, g);
+      for (let px = -59.25; px <= 54.25; px += 3.5) {
+        makeBox(0.22, 1.4, 0.22, 0x475569, px, 1.45, 41.625, g);
       }
 
-      addCollider('outdoor', 41.1, 41.9, -34, -5.4);
-      addCollider('outdoor', 41.1, 41.9, 9.4, 33.5);
-      addCollider('outdoor', -47.5, 41.9, 32.6, 33.5);
-      addCollider('outdoor', -49, -46.5, -44, 35);
+      addCollider('outdoor', 54.35, 55.15, -42.625, -5.4);
+      addCollider('outdoor', 54.35, 55.15, 9.4, 42.125);
+      addCollider('outdoor', -60.75, 55.15, 41.225, 42.125);
+      addCollider('outdoor', -62.25, -59.75, -52.625, 43.625);
       // Street & Sidewalk Exploration Bounds (Allows crossing crosswalk & walking past all 3 shops)
-      addCollider('outdoor', 41.5, 69, -44, -16.5);
-      addCollider('outdoor', 41.5, 69, 20.5, 35);
-      addCollider('outdoor', 68.2, 70.5, -44, 35);
+      addCollider('outdoor', 54.75, 82.25, -52.625, -16.5);
+      addCollider('outdoor', 54.75, 82.25, 20.5, 43.625);
+      addCollider('outdoor', 81.45, 83.75, -52.625, 43.625);
 
-      // ---------------- CAMPUS TREES, BENCHES, DRINKING FOUNTAIN & PLAYGROUND ----------------
+// ---------------- CAMPUS TREES, BENCHES, DRINKING FOUNTAIN & PLAYGROUND ----------------
       // Row of trees along Main Building Plaza & South Lawn (matching aerial photo)
-      [-26, -18, -11, 11, 18, 26].forEach(tx => createVoxelTree(tx, -21.2, g, 0.95));
-      [-20, -8, 4, 13].forEach(tx => createVoxelTree(tx, 22.8, g, 1.05));
-      [-14, -4, 6, 16].forEach(tx => createVoxelTree(tx, 29.8, g, 1.0));
-      [-24, -12, 12, 24].forEach(tz => createVoxelTree(38.8, tz, g, 0.92));
+      [-36, -24, -14, 14, 24, 36].forEach(tx => createVoxelTree(tx, -29.825, g, 0.95));
+      [-30, -12, 6, 19.5].forEach(tx => createVoxelTree(tx, 31.425, g, 1.05));
+      [-21, -6, 9, 24].forEach(tx => createVoxelTree(tx, 38.425, g, 1.0));
+      [-32, -16, 16, 32].forEach(tz => createVoxelTree(52.05, tz, g, 0.92));
 
       // Campus Benches & Drinking Fountain
       [-9, 9].forEach(bx => {
-        makeBox(3.0, 0.45, 1.0, 0xB45309, bx, 0.35, 26.8, g);
-        makeBox(3.0, 0.65, 0.18, 0x92400E, bx, 0.85, 27.2, g);
+        makeBox(3.0, 0.45, 1.0, 0xB45309, bx, 0.35, 35.425, g);
+        makeBox(3.0, 0.65, 0.18, 0x92400E, bx, 0.85, 35.825, g);
         addBoxCollider('outdoor', bx, 26.8, 3.0, 1.0);
       });
-      makeBox(1.8, 0.95, 0.85, 0x94A3B8, -12.5, 0.55, -26.5, g);
-      makeBox(0.15, 0.35, 0.15, 0xE2E8F0, -12.8, 1.15, -26.5, g);
-      makeBox(0.15, 0.35, 0.15, 0xE2E8F0, -12.2, 1.15, -26.5, g);
+      makeBox(1.8, 0.95, 0.85, 0x94A3B8, -12.5, 0.55, -35.125, g);
+      makeBox(0.15, 0.35, 0.15, 0xE2E8F0, -12.8, 1.15, -35.125, g);
+      makeBox(0.15, 0.35, 0.15, 0xE2E8F0, -12.2, 1.15, -35.125, g);
       addBoxCollider('outdoor', -12.5, -26.5, 1.8, 0.9);
 
       // Kyungwoon Playground Zone (South-East Corner: x=16..35, z=20..31)
-      makeBox(19.5, 0.12, 11.2, 0xD97706, 25.5, 0.1, 25.5, g, false, true);
-      makeBox(18.5, 0.14, 10.2, 0xF59E0B, 25.5, 0.11, 25.5, g, false, true);
+      makeBox(19.5, 0.12, 11.2, 0xD97706, 38.75, 0.1, 34.125, g, false, true);
+      makeBox(18.5, 0.14, 10.2, 0xF59E0B, 38.75, 0.11, 34.125, g, false, true);
       const pgSign = new THREE.Mesh(
         new THREE.BoxGeometry(3.8, 0.75, 0.2),
         new THREE.MeshBasicMaterial({ map: makeSignTexture('🎠 경운 어린이 놀이터', '#0284C7', '#FFFFFF', 384, 76, 30) })
       );
-      pgSign.position.set(17.5, 2.3, 20.3);
+      pgSign.position.set(30.75, 2.3, 28.925);
       g.add(pgSign);
-      makeBox(0.18, 2.3, 0.18, 0x475569, 15.8, 1.15, 20.3, g);
-      makeBox(0.18, 2.3, 0.18, 0x475569, 19.2, 1.15, 20.3, g);
+      makeBox(0.18, 2.3, 0.18, 0x475569, 29.05, 1.15, 28.925, g);
+      makeBox(0.18, 2.3, 0.18, 0x475569, 32.45, 1.15, 28.925, g);
 
       // 1) Interactive Swing Set (그네) at x=19.6, z=24.5
       const swingGroup = new THREE.Group();
-      swingGroup.position.set(19.6, 0.16, 24.5);
+      swingGroup.position.set(32.85, 0.16, 33.125);
       makeBox(0.2, 3.5, 0.2, 0xEF4444, -1.9, 1.75, 0, swingGroup);
       makeBox(0.2, 3.5, 0.2, 0xEF4444, 1.9, 1.75, 0, swingGroup);
       makeBox(4.1, 0.2, 0.2, 0xFACC15, 0, 3.45, 0, swingGroup);
@@ -5182,17 +5182,17 @@
         type: 'ride',
         rideType: 'swing',
         label: '[E] 🎠 그네 타기',
-        pos: new THREE.Vector3(18.6, 0, 25.3),
+        pos: new THREE.Vector3(31.85, 0, 33.925),
         exitPos: new THREE.Vector3(18.6, 0, 26.2),
         radius: 2.3
       });
 
       // 2) Interactive Seesaw (시소) at x=25.5, z=27.8
       const seesawBase = new THREE.Group();
-      seesawBase.position.set(25.5, 0.16, 27.8);
+      seesawBase.position.set(38.75, 0.16, 36.425);
       makeBox(0.5, 0.78, 0.7, 0x475569, 0, 0.39, 0, seesawBase);
       const seesawPivot = new THREE.Group();
-      seesawPivot.position.set(0, 0.78, 0);
+      seesawPivot.position.set(13.25, 0.78, 8.625);
       makeBox(4.8, 0.16, 0.55, 0xFACC15, 0, 0, 0, seesawPivot);
       makeBox(0.65, 0.16, 0.65, 0xEF4444, -2.0, 0.14, 0, seesawPivot);
       makeBox(0.65, 0.16, 0.65, 0x3B82F6, 2.0, 0.14, 0, seesawPivot);
@@ -5206,14 +5206,14 @@
         type: 'ride',
         rideType: 'seesaw',
         label: '[E] 🎢 시소 타기',
-        pos: new THREE.Vector3(23.5, 0, 27.8),
+        pos: new THREE.Vector3(36.75, 0, 36.425),
         exitPos: new THREE.Vector3(23.5, 0, 29.0),
         radius: 2.3
       });
 
       // 3) 3-Tier Horizontal Bars (3단 철봉) at x=25.5, z=22.8
       const barsGroup = new THREE.Group();
-      barsGroup.position.set(25.5, 0.16, 22.8);
+      barsGroup.position.set(38.75, 0.16, 31.425);
       // 4 Posts (Low 1.7m, Mid 2.3m, High 2.75m)
       makeBox(0.18, 1.8, 0.18, 0x2563EB, -2.4, 0.9, 0, barsGroup);
       makeBox(0.18, 2.35, 0.18, 0xF59E0B, -0.8, 1.18, 0, barsGroup);
@@ -5230,14 +5230,14 @@
         type: 'ride',
         rideType: 'bars',
         label: '[E] 🤸 철봉 매달리기',
-        pos: new THREE.Vector3(25.5, 0, 23.7),
+        pos: new THREE.Vector3(38.75, 0, 32.325),
         exitPos: new THREE.Vector3(25.5, 0, 24.4),
         radius: 2.3
       });
 
       // 4) Upgraded Elementary Slide (지붕 있는 미끄럼틀) at x=32.0, z=25.5
       const slideGroup = new THREE.Group();
-      slideGroup.position.set(32.0, 0.16, 23.5);
+      slideGroup.position.set(45.25, 0.16, 32.125);
       // Tower Posts & Elevated Platform
       [[-0.95, -0.95], [0.95, -0.95], [-0.95, 0.95], [0.95, 0.95]].forEach(([px, pz]) => {
         makeBox(0.22, 4.3, 0.22, 0xF59E0B, px, 2.15, pz, slideGroup);
@@ -5265,7 +5265,7 @@
         type: 'ride',
         rideType: 'slide',
         label: '[E] 🛝 미끄럼틀 타기',
-        pos: new THREE.Vector3(32.0, 0, 21.8),
+        pos: new THREE.Vector3(45.25, 0, 30.425),
         exitPos: new THREE.Vector3(32.0, 0, 29.0),
         radius: 2.5
       });
@@ -5301,12 +5301,12 @@
 
       // ---------------- 6 OUTDOOR TREASURE CHESTS (QUIZZES) ----------------
       const chests = [
-        [0, -13.2, 't1', '🎁 보물상자 1 (조회대 앞)'],
-        [33, -10.5, 't2', '🎁 보물상자 2 (정문 화단)'],
-        [-15, 25.5, 't3', '🎁 보물상자 3 (남쪽 나무 아래)'],
-        [-22, -26.2, 't4', '🎁 보물상자 4 (본관 서쪽 광장)'],
-        [0, 25.8, 't5', '🎁 보물상자 5 (남쪽 산책로 벤치)'],
-        [33.5, 14.5, 't6', '🎁 보물상자 6 (배움터지킴이실 옆)']
+        [0, -21.825, 't1', '🎁 보물상자 1 (조회대 앞)'],
+        [46.25, -10.5, 't2', '🎁 보물상자 2 (정문 화단)'],
+        [-22.5, 34.125, 't3', '🎁 보물상자 3 (남쪽 나무 아래)'],
+        [-35.25, -34.825, 't4', '🎁 보물상자 4 (본관 서쪽 광장)'],
+        [0, 34.425, 't5', '🎁 보물상자 5 (남쪽 산책로 벤치)'],
+        [46.75, 14.5, 't6', '🎁 보물상자 6 (배움터지킴이실 옆)']
       ];
       chests.forEach(([x, z, id, label]) => {
         zoneInteractables.outdoor.push(createTreasureChest(x, z, id, label, g));
@@ -5314,13 +5314,13 @@
 
       // ---------------- TRACK TIME ATTACK: 7 GLOWING CHECKPOINT RINGS + PODIUM SCOREBOARD ----------------
       const cpCoords = [
-        [23.2, -4.5],
-        [23.2, 8.5],
-        [12.0, 15.6],
-        [-2.0, 15.6],
-        [-17.5, 13.5],
-        [-23.2, 1.5],
-        [-14.0, -12.6]
+        [34.8, -7.75],
+        [34.8, 11.75],
+        [18.0, 22.4],
+        [-3.0, 22.4],
+        [-26.25, 19.25],
+        [-34.8, 1.25],
+        [-21.0, -19.9]
       ];
       trackCheckpointRings = cpCoords.map(([cx, cz], idx) => {
         const ring = new THREE.Mesh(
@@ -5335,14 +5335,14 @@
       // Start Line Sign & Interactable near finish line on North Straightaway
       const startArchTex = makeSignTexture('🏁 트랙 출발선 [E]', '#0284C7', '#FEF08A', 280, 64, 28);
       const startSign = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.9, 3.6), new THREE.MeshBasicMaterial({ map: startArchTex }));
-      startSign.position.set(12.2, 3.2, -12.6);
+      startSign.position.set(18.3, 3.2, -19.9);
       g.add(startSign);
-      makeBox(0.2, 3.2, 0.2, 0x0EA5E9, 12.2, 1.6, -14.3, g);
-      makeBox(0.2, 3.2, 0.2, 0x0EA5E9, 12.2, 1.6, -10.9, g);
+      makeBox(0.2, 3.2, 0.2, 0x0EA5E9, 18.3, 1.6, -21.6, g);
+      makeBox(0.2, 3.2, 0.2, 0x0EA5E9, 18.3, 1.6, -18.2, g);
       zoneInteractables.outdoor.push({
         type: 'track_start',
         label: '[E] 🏁 우레탄 트랙 타임어택 시작',
-        pos: new THREE.Vector3(12.2, 0, -12.6),
+        pos: new THREE.Vector3(18.3, 0, -19.9),
         radius: 3.0
       });
 
@@ -5355,10 +5355,10 @@
         new THREE.BoxGeometry(7.2, 1.85, 0.3),
         new THREE.MeshBasicMaterial({ map: trackScoreTex })
       );
-      sbBoard.position.set(0, 5.75, -17.5);
+      sbBoard.position.set(0, 5.75, -26.125);
       g.add(sbBoard);
-      makeBox(0.22, 1.2, 0.22, 0x475569, -2.5, 4.9, -17.5, g);
-      makeBox(0.22, 1.2, 0.22, 0x475569, 2.5, 4.9, -17.5, g);
+      makeBox(0.22, 1.2, 0.22, 0x475569, -2.5, 4.9, -26.125, g);
+      makeBox(0.22, 1.2, 0.22, 0x475569, 2.5, 4.9, -26.125, g);
       updateTrackScoreboard();
 
       // ---------------- LIGHTWEIGHT 3D DETAILS (InstancedMesh & Shared Materials) ----------------
@@ -5438,17 +5438,17 @@
       );
       roofClockFace.position.set(0, 16.4, -30.05);
       g.add(roofClockFace);
-      makeBox(0.08, 0.48, 0.06, 0x0F172A, 0, 16.58, -30.0, g, false, false);
-      makeBox(0.36, 0.08, 0.06, 0xEF4444, 0.16, 16.4, -30.0, g, false, false);
+      makeBox(0.08, 0.48, 0.06, 0x0F172A, 0, 16.58, -38.625, g, false, false);
+      makeBox(0.36, 0.08, 0.06, 0xEF4444, 0.16, 16.4, -38.625, g, false, false);
 
       // ---------------- VOXEL PUPPY '경운이' (OUTDOOR NEAR GATE/SPAWN) ----------------
       const dogMesh = createVoxelDog();
-      dogMesh.position.set(30.5, 0, 6.2);
+      dogMesh.position.set(43.75, 0, 6.2);
       g.add(dogMesh);
       dogObj = {
         id: 'dog', name: '경운이', icon: '🐶', zone: 'outdoor',
-        mesh: dogMesh, home: new THREE.Vector3(30.5, 0, 6.2),
-        pos: new THREE.Vector3(30.5, 0, 6.2),
+        mesh: dogMesh, home: new THREE.Vector3(43.75, 0, 6.2),
+        pos: new THREE.Vector3(43.75, 0, 6.2),
         follow: false, playTimer: 0, chaseTarget: null, phase: 0,
         roamTarget: null, roamWait: 0, hopPhase: 0, waypoints: DOG_WAYPOINTS,
         behavior: 'zoomie', behaviorTimer: 8.5, dustTimer: 0
@@ -5466,7 +5466,7 @@
 
       // Outdoor Event A: Lucky Wish Fountain (행운의 음수대 소원 빌기)
       const wishGroup = new THREE.Group();
-      wishGroup.position.set(-4.5, 0, -16.8);
+      wishGroup.position.set(-4.5, 0, -25.425);
       makeBox(1.5, 0.7, 1.5, 0xCBD5E1, 0, 0.35, 0, wishGroup, false, true);
       makeBox(1.1, 0.22, 1.1, 0x38BDF8, 0, 0.72, 0, wishGroup, false, false);
       makeBox(0.28, 0.65, 0.28, 0x94A3B8, 0, 1.0, 0, wishGroup, false, false);
@@ -5482,7 +5482,7 @@
       zoneInteractables.outdoor.push({
         type: 'mini_event', eventKind: 'wish',
         label: '[E] ⛲ 행운의 음수대 소원 빌기',
-        pos: new THREE.Vector3(-4.5, 0, -16.8),
+        pos: new THREE.Vector3(-4.5, 0, -25.425),
         radius: 2.8
       });
 
@@ -5492,19 +5492,19 @@
         new THREE.MeshBasicMaterial({ color: 0xFACC15, side: THREE.DoubleSide, transparent: true, opacity: 0.72 })
       );
       trafficRing.rotation.x = -Math.PI / 2;
-      trafficRing.position.set(34.0, 0.14, -12.0);
+      trafficRing.position.set(47.25, 0.14, -12.0);
       g.add(trafficRing);
       zoneInteractables.outdoor.push({
         type: 'mini_event', eventKind: 'traffic',
         label: '[E] 🚦 정문 횡단보도 교통안전 퀴즈',
-        pos: new THREE.Vector3(34.0, 0, -12.0),
+        pos: new THREE.Vector3(47.25, 0, -12.0),
         radius: 2.8
       });
 
       // ---------------- 3 INDOOR ENTRY PORTALS ----------------
-      const pClass = createPortal(0, -26.5, 0x3B82F6, '🏫 본관 교실·특별실', 'room_select');
-      const pGym = createPortal(-30.5, -4, 0xEF4444, '⚽ 체육관 들어가기', 'gym');
-      const pLib = createPortal(-30.5, 21, 0xF59E0B, '📚 도서관 들어가기', 'library');
+      const pClass = createPortal(0, -35.125, 0x3B82F6, '🏫 본관 교실·특별실', 'room_select');
+      const pGym = createPortal(-43.75, -4, 0xEF4444, '⚽ 체육관 들어가기', 'gym');
+      const pLib = createPortal(-43.75, 29.625, 0xF59E0B, '📚 도서관 들어가기', 'library');
       g.add(pClass.group, pGym.group, pLib.group);
       zoneInteractables.outdoor.push(pClass, pGym, pLib);
     }
@@ -6816,7 +6816,7 @@
       });
       const bgColors = { outdoor: 0x93D2F0, classroom: 0xFBF4D8, gym: 0xDCE5EE, library: 0xF9ECC9, science: 0x243B4A, english: 0xE5D3B3, music: 0xFDF2D0 };
       scene.background = new THREE.Color(bgColors[zone] || 0x93D2F0);
-      scene.fog = zone === 'outdoor' ? new THREE.Fog(0x93D2F0, 72, 160) : null;
+      scene.fog = zone === 'outdoor' ? new THREE.Fog(0x93D2F0, 108, 240) : null;
 
       const meta = {
         outdoor: { icon: '🏫', name: '야외 운동장' },
@@ -10696,8 +10696,10 @@
           const nz = (moveZ / len) * speed;
 
           if (isTeacherFlying) {
-            playerPos.x = Math.max(-42, Math.min(42, playerPos.x + nx));
-            playerPos.z = Math.max(-42, Math.min(42, playerPos.z + nz));
+            const flyMaxX = state.zone === 'outdoor' ? 80 : 42;
+            const flyMaxZ = state.zone === 'outdoor' ? 66 : 42;
+            playerPos.x = Math.max(-flyMaxX, Math.min(flyMaxX, playerPos.x + nx));
+            playerPos.z = Math.max(-flyMaxZ, Math.min(flyMaxZ, playerPos.z + nz));
           } else {
             // Sub-stepped Sliding AABB Collision so fast teacher dash/flash never tunnels walls
             const steps = Math.max(1, Math.ceil(Math.hypot(nx, nz) / 0.35));
@@ -11395,20 +11397,20 @@
           outdoorSoccerBall.rotation.z -= outdoorBallVel.x * 0.65;
           outdoorSoccerBall.rotation.x += outdoorBallVel.z * 0.65;
           outdoorBallVel.multiplyScalar(0.96);
-          // Soft field boundaries
-          if (outdoorSoccerBall.position.z < -8.5 || outdoorSoccerBall.position.z > 12.5) {
+          // Soft field boundaries (1.5x expanded outdoor field)
+          if (outdoorSoccerBall.position.z < -13.75 || outdoorSoccerBall.position.z > 17.75) {
             outdoorBallVel.z *= -0.8;
-            outdoorSoccerBall.position.z = Math.max(-8.5, Math.min(12.5, outdoorSoccerBall.position.z));
+            outdoorSoccerBall.position.z = Math.max(-13.75, Math.min(17.75, outdoorSoccerBall.position.z));
           }
-          if (outdoorSoccerBall.position.x < -19.8 || outdoorSoccerBall.position.x > 19.8) {
+          if (outdoorSoccerBall.position.x < -29.7 || outdoorSoccerBall.position.x > 29.7) {
             outdoorBallVel.x *= -0.8;
-            outdoorSoccerBall.position.x = Math.max(-19.8, Math.min(19.8, outdoorSoccerBall.position.x));
+            outdoorSoccerBall.position.x = Math.max(-29.7, Math.min(29.7, outdoorSoccerBall.position.x));
           }
-          // Goal Detection (goals at x = -18.2, 18.2, z = 2.0)
+          // Goal Detection (1.5x outdoor goals at x = -27.3, 27.3, z = 2.0)
           if (outdoorGoalCooldown > 0) {
             outdoorGoalCooldown--;
           } else if (Math.abs(outdoorSoccerBall.position.z - 2.0) < 2.6) {
-            if (outdoorSoccerBall.position.x < -18.2) {
+            if (outdoorSoccerBall.position.x < -27.3) {
               state.soccerScore.red++;
               updateScoreboardUI();
               state.goalsScored++;
@@ -11422,7 +11424,7 @@
                 broadcastRoomEvent('outdoor_soccer', { x: outdoorSoccerBall.position.x, z: outdoorSoccerBall.position.z, blue: state.soccerScore.blue, red: state.soccerScore.red });
               }
               setTimeout(resetOutdoorBall, 900);
-            } else if (outdoorSoccerBall.position.x > 18.2) {
+            } else if (outdoorSoccerBall.position.x > 27.3) {
               state.soccerScore.blue++;
               updateScoreboardUI();
               state.goalsScored++;
