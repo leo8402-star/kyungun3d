@@ -304,23 +304,46 @@
     #mobile-flight-controls button { min-width: 62px; min-height: 46px; }
   
     /* =====================================================================
-       V23: Touch Device & Tablet Landscape Optimization
-       - Uses html.is-touch-device (pointer: coarse / ontouchstart / maxTouchPoints > 0)
-         so tablet landscape (>= 640px) keeps joystick & touch buttons visible
-         and hides the overlapping desktop bottom-left chat box.
-       - Non-touch desktop mouse PCs remain 100% untouched.
+       V24: Hardened Touch / Tablet Landscape / Teacher Quick Bar CSS
+       - Explicit html.is-touch-device + #hud-container:not(.hidden) / body.in-game scope
+       - Overrides Tailwind hidden / sm:hidden / sm:flex reliably with !important
+       - Supports manual touch toggle (localStorage: kw_touch_mode)
+       - Ensures #teacher-power-bar displays cleanly without overlap
        ===================================================================== */
-    html.is-touch-device #joystick-zone {
+    html.is-touch-device #hud-container:not(.hidden) #joystick-zone,
+    html.is-touch-device body.in-game #joystick-zone {
       display: block !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      pointer-events: auto !important;
+      z-index: 35 !important;
       touch-action: none !important;
       -webkit-user-select: none;
       user-select: none;
     }
-    html.is-touch-device #mobile-right-actions {
+    html.is-touch-device #hud-container:not(.hidden) #mobile-right-actions,
+    html.is-touch-device body.in-game #mobile-right-actions {
       display: flex !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      pointer-events: auto !important;
+      z-index: 35 !important;
       touch-action: none;
       -webkit-user-select: none;
       user-select: none;
+    }
+    html.is-touch-device #hud-container:not(.hidden) #mobile-emote-wrap,
+    html.is-touch-device body.in-game #mobile-emote-wrap {
+      display: flex !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      pointer-events: auto !important;
+      z-index: 35 !important;
+    }
+    html.is-touch-device #desktop-chat-panel {
+      display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
     }
     html.is-touch-device #mobile-right-actions button,
     html.is-touch-device #mobile-emote-wrap button,
@@ -328,12 +351,6 @@
     html.is-touch-device #teacher-power-bar button,
     html.is-touch-device #hud-top-right-btns button {
       touch-action: manipulation;
-    }
-    html.is-touch-device #mobile-emote-wrap {
-      display: flex !important;
-    }
-    html.is-touch-device #desktop-chat-panel {
-      display: none !important;
     }
     html.is-touch-device .modal-backdrop > div {
       max-height: 88dvh !important;
@@ -347,6 +364,38 @@
       font-size: 16px !important;
     }
 
+    /* Manual PC mode override on wide screens */
+    html.force-pc-mode #joystick-zone,
+    html.force-pc-mode #mobile-right-actions,
+    html.force-pc-mode #mobile-emote-wrap {
+      display: none !important;
+    }
+    @media (min-width: 640px) {
+      html.force-pc-mode #hud-container:not(.hidden) #desktop-chat-panel,
+      html.force-pc-mode body.in-game #desktop-chat-panel {
+        display: flex !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+      }
+    }
+
+    /* Teacher Quick Bar: guaranteed display when role === 'teacher' and in-game */
+    body.in-game.is-teacher #teacher-power-bar:not(.hidden),
+    #hud-container:not(.hidden) #teacher-power-bar[data-teacher-visible="1"] {
+      display: flex !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      pointer-events: auto !important;
+      z-index: 36 !important;
+      flex-wrap: nowrap !important;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    #teacher-power-bar::-webkit-scrollbar {
+      display: none;
+    }
+
     /* Tablet Landscape & Wide Touch Screens (>= 640px + touch) */
     @media (min-width: 640px) {
       html.is-touch-device #hud-top-stack {
@@ -357,7 +406,7 @@
       }
       html.is-touch-device #hud-top-right-btns {
         gap: 5px !important;
-        max-width: 62vw;
+        max-width: 64vw;
       }
       html.is-touch-device #hud-top-right-btns button {
         min-height: 36px !important;
@@ -413,8 +462,11 @@
         bottom: calc(170px + env(safe-area-inset-bottom)) !important;
       }
       html.is-touch-device #teacher-power-bar {
+        left: 50% !important;
+        transform: translateX(-50%) !important;
         bottom: max(20px, calc(env(safe-area-inset-bottom) + 14px)) !important;
         max-width: calc(100vw - 340px) !important;
+        overflow-x: auto !important;
       }
       html.is-touch-device #interact-prompt,
       html.is-touch-device #hud-shot-gauge {
@@ -445,28 +497,114 @@
         max-width: calc(100vw - 290px) !important;
       }
     }
+    #btn-toggle-touch-mode.is-touch-on {
+      background: #e0f2fe;
+      border-color: #38bdf8;
+      color: #0369a1;
+    }
 
   </style>
   <script>
     (function () {
+      var TOUCH_KEY = 'kw_touch_mode';
+      var stickyTouchSeen = false;
+
+      function getSavedTouchMode() {
+        try {
+          var v = localStorage.getItem(TOUCH_KEY);
+          return (v === 'on' || v === 'off') ? v : 'auto';
+        } catch (_) {
+          return 'auto';
+        }
+      }
+
+      function detectTouchDevice() {
+        try {
+          var isCoarse = !!(window.matchMedia && (
+            window.matchMedia('(pointer: coarse)').matches ||
+            window.matchMedia('(any-pointer: coarse)').matches
+          ));
+          var hasTouch = ('ontouchstart' in window) || ((navigator.maxTouchPoints || 0) > 0);
+          var isMobileUA = /Android|iPad|iPhone|iPod|Tablet/i.test(navigator.userAgent || '');
+          return isCoarse || hasTouch || isMobileUA || stickyTouchSeen;
+        } catch (_) {
+          return stickyTouchSeen;
+        }
+      }
+
+      function updateTouchModeButton() {
+        var btn = document.getElementById('btn-toggle-touch-mode');
+        if (!btn) return;
+        var active = document.documentElement.classList.contains('is-touch-device');
+        btn.textContent = active ? '🕹️' : '💻';
+        btn.title = active ? '터치 조작 ON (클릭 시 PC 모드로 전환)' : 'PC 모드 (클릭 시 터치 조이스틱 켜기)';
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btn.classList.toggle('is-touch-on', active);
+      }
+
       function updateTouchDeviceClass() {
         try {
-          var isCoarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
-          var hasTouch = ('ontouchstart' in window) || ((navigator.maxTouchPoints || 0) > 0);
-          var isTouch = isCoarse || hasTouch;
+          var saved = getSavedTouchMode();
+          var isTouch = saved === 'on' ? true : (saved === 'off' ? false : detectTouchDevice());
           document.documentElement.classList.toggle('is-touch-device', isTouch);
+          document.documentElement.classList.toggle('force-pc-mode', saved === 'off');
+          updateTouchModeButton();
         } catch (_) {}
       }
+
+      function setTouchMode(mode) {
+        try {
+          if (mode === 'on' || mode === 'off') {
+            localStorage.setItem(TOUCH_KEY, mode);
+          } else {
+            localStorage.removeItem(TOUCH_KEY);
+          }
+        } catch (_) {}
+        updateTouchDeviceClass();
+        return document.documentElement.classList.contains('is-touch-device');
+      }
+
+      function markTouchSeen() {
+        if (stickyTouchSeen) return;
+        stickyTouchSeen = true;
+        if (getSavedTouchMode() !== 'off') {
+          document.documentElement.classList.add('is-touch-device');
+          document.documentElement.classList.remove('force-pc-mode');
+          updateTouchModeButton();
+        }
+      }
+
       updateTouchDeviceClass();
+      window.addEventListener('touchstart', markTouchSeen, { passive: true, capture: true });
+      window.addEventListener('pointerdown', function (e) {
+        if (e && e.pointerType === 'touch') markTouchSeen();
+      }, { passive: true, capture: true });
       window.addEventListener('resize', updateTouchDeviceClass, { passive: true });
       window.addEventListener('orientationchange', function () {
         setTimeout(updateTouchDeviceClass, 60);
       }, { passive: true });
       if (window.matchMedia) {
-        var mq = window.matchMedia('(pointer: coarse)');
-        if (mq && mq.addEventListener) mq.addEventListener('change', updateTouchDeviceClass);
+        ['(pointer: coarse)', '(any-pointer: coarse)'].forEach(function (q) {
+          var mq = window.matchMedia(q);
+          if (mq && mq.addEventListener) mq.addEventListener('change', updateTouchDeviceClass);
+        });
       }
+      document.addEventListener('DOMContentLoaded', function () {
+        updateTouchDeviceClass();
+        var btn = document.getElementById('btn-toggle-touch-mode');
+        if (btn) {
+          btn.addEventListener('click', function () {
+            var nextOn = !document.documentElement.classList.contains('is-touch-device');
+            setTouchMode(nextOn ? 'on' : 'off');
+            if (typeof window.showToast === 'function') {
+              window.showToast(nextOn ? '🕹️ 터치 조작 ON (조이스틱 표시)' : '💻 PC 모드 (키보드·채팅창 표시)');
+            }
+          });
+        }
+      });
       window.__updateTouchDeviceClass = updateTouchDeviceClass;
+      window.__setTouchMode = setTouchMode;
+      window.__getTouchMode = getSavedTouchMode;
     })();
   </script>
 </head>
@@ -608,6 +746,7 @@
                 <span id="hud-zone-name" class="font-game text-xs sm:text-base text-slate-800 leading-tight">야외 운동장</span>
                 <span id="hud-room-tag" class="text-[10px] font-bold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-md">방 101</span>
                 <span id="hud-net-status" class="text-[10px] font-bold bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-md">연결 중</span>
+                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v25</span>
               </div>
               <div class="text-[10px] sm:text-[11px] font-bold text-slate-500">
                 현재 구역 <span id="hud-zone-count" class="text-sky-600">1</span>명 / 방 전체 <span id="hud-total-count" class="text-emerald-600">1</span>명
@@ -648,6 +787,9 @@
           </button>
           <button id="btn-toggle-tag" type="button" class="btn-voxel bg-red-50 hover:bg-red-100 text-red-700 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-2xl font-bold text-xs sm:text-sm border-2 border-red-300 shrink-0">
             🏃 술래잡기
+          </button>
+          <button id="btn-toggle-touch-mode" type="button" aria-label="터치 조작 토글" title="터치 조작 ON/OFF" class="btn-voxel bg-white/90 hover:bg-white text-slate-700 px-2 py-1.5 sm:py-2 rounded-2xl font-bold text-xs sm:text-sm border-2 border-slate-300 shrink-0">
+            🕹️
           </button>
           <button id="btn-toggle-quality" type="button" title="그래픽 품질 전환" class="btn-voxel bg-white/90 hover:bg-white text-slate-700 px-2 py-1.5 sm:py-2 rounded-2xl font-bold text-[11px] sm:text-xs border-2 border-slate-300 shrink-0">
             ✨ 표준
@@ -810,7 +952,8 @@
         <button type="button" data-emote="bow" title="인사 (3)" class="btn-voxel flex-1 py-1 rounded-lg bg-white/90 hover:bg-amber-100 text-[11px] font-bold text-slate-800 leading-none">3🙇</button>
         <button type="button" data-emote="spin" title="빙글빙글 (4)" class="btn-voxel flex-1 py-1 rounded-lg bg-white/90 hover:bg-amber-100 text-[11px] font-bold text-slate-800 leading-none">4🌀</button>
         <button type="button" data-emote="dance" title="댄스 (5)" class="btn-voxel flex-1 py-1 rounded-lg bg-white/90 hover:bg-amber-100 text-[11px] font-bold text-slate-800 leading-none">5💃</button>
-        <button type="button" data-emote="sit" title="철푸덕/앉기 (6)" class="btn-voxel flex-1 py-1 rounded-lg bg-white/90 hover:bg-amber-100 text-[11px] font-bold text-slate-800 leading-none">6🪑</button>
+        <button type="button" data-emote="sit" title="철푸덕/앉기 (6)" class="btn-voxel flex-1 py-1 rounded-lg bg-white/90 hover:bg-amber-100 text-[11px] font-bold text-slate-800 leading-none whitespace-nowrap">6🪑</button>
+        <button type="button" data-emote="takethel" title="L을 가져가 (7)" class="btn-voxel flex-1 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-[11px] font-bold text-slate-800 leading-none whitespace-nowrap">7🇱</button>
       </div>
       <div id="chat-log" class="bg-slate-900/60 backdrop-blur-sm text-white text-xs rounded-2xl p-2.5 h-32 overflow-y-auto space-y-1 mb-1.5 border border-white/20">
         <div class="text-amber-300 font-bold">[안내] 대구경운초등학교에 오신 것을 환영합니다!</div>
@@ -846,13 +989,14 @@
     <!-- Mobile Always-Visible 1-Row Emote Bar (1~6) -->
     <div id="mobile-emote-wrap" class="sm:hidden fixed left-3 bottom-[126px] z-30 flex items-center gap-1 pointer-events-auto" style="bottom: calc(126px + env(safe-area-inset-bottom)); max-width: calc(100vw - 24px);">
       <button type="button" id="btn-mobile-emotes" title="동작 접기/펼치기" class="btn-voxel bg-amber-300/95 hover:bg-amber-200 px-1.5 h-8 rounded-xl text-[11px] font-game text-amber-950 border border-amber-400 shadow shrink-0">🎭</button>
-      <div id="mobile-emote-bar" class="flex items-center gap-1 bg-slate-900/75 backdrop-blur px-1.5 py-1 rounded-xl border border-white/20 shadow-lg">
+      <div id="mobile-emote-bar" class="flex items-center gap-1 bg-slate-900/75 backdrop-blur px-1.5 py-1 rounded-xl border border-white/20 shadow-lg overflow-x-auto max-w-[calc(100vw-68px)]" style="-webkit-overflow-scrolling: touch; scrollbar-width: none;">
         <button type="button" data-emote="wave" title="손인사 (1)" class="btn-voxel px-1.5 h-7 rounded-lg bg-white/90 text-[11px] font-bold text-slate-800 whitespace-nowrap shrink-0">1👋</button>
         <button type="button" data-emote="cheer" title="만세! (2)" class="btn-voxel px-1.5 h-7 rounded-lg bg-white/90 text-[11px] font-bold text-slate-800 whitespace-nowrap shrink-0">2🙌</button>
         <button type="button" data-emote="bow" title="인사 (3)" class="btn-voxel px-1.5 h-7 rounded-lg bg-white/90 text-[11px] font-bold text-slate-800 whitespace-nowrap shrink-0">3🙇</button>
         <button type="button" data-emote="spin" title="빙글 (4)" class="btn-voxel px-1.5 h-7 rounded-lg bg-white/90 text-[11px] font-bold text-slate-800 whitespace-nowrap shrink-0">4🌀</button>
         <button type="button" data-emote="dance" title="댄스 (5)" class="btn-voxel px-1.5 h-7 rounded-lg bg-white/90 text-[11px] font-bold text-slate-800 whitespace-nowrap shrink-0">5💃</button>
-        <button type="button" data-emote="sit" title="앉기 (6)" class="btn-voxel px-1.5 h-7 rounded-lg bg-white/90 text-[11px] font-bold text-slate-800 whitespace-nowrap shrink-0">6🪑</button>
+        <button type="button" data-emote="sit" title="앉기 (6)" class="btn-voxel px-1 h-7 rounded-lg bg-white/90 text-[11px] font-bold text-slate-800 whitespace-nowrap shrink-0">6🪑</button>
+        <button type="button" data-emote="takethel" title="L을 가져가 (7)" class="btn-voxel px-1 h-7 rounded-lg bg-amber-100 text-[11px] font-bold text-slate-800 whitespace-nowrap shrink-0">7🇱</button>
       </div>
     </div>
 
@@ -2456,6 +2600,17 @@
           playTone(1046, 0.24, 0.32, 'triangle', 0.14);
         }
       } catch (e) {}
+    }
+
+    function updateTeacherPowerBar() {
+      const isTeacher = !!(state.started && state.role === 'teacher');
+      document.body.classList.toggle('is-teacher', isTeacher);
+      const tbar = document.getElementById('teacher-power-bar');
+      if (tbar) {
+        tbar.classList.toggle('hidden', !isTeacher);
+        tbar.dataset.teacherVisible = isTeacher ? '1' : '0';
+      }
+      updateTeacherPowerButtons();
     }
 
     function updateTeacherPowerButtons() {
@@ -4139,8 +4294,28 @@
           bg.rotation.z = d * 0.18;
           if (lArm) { lArm.rotation.x = -1.2 + d * 0.85; lArm.rotation.z = 0.25; }
           if (rArm) { rArm.rotation.x = -1.2 - d * 0.85; rArm.rotation.z = -0.25; }
-          if (lLeg) lLeg.rotation.x = d * 0.42;
-          if (rLeg) rLeg.rotation.x = -d * 0.42;
+          if (lLeg) { lLeg.rotation.x = d * 0.42; lLeg.rotation.z = 0; }
+          if (rLeg) { rLeg.rotation.x = -d * 0.42; rLeg.rotation.z = 0; }
+          return;
+        }
+        if (emoteKind === 'takethel') {
+          const t = emoteElapsed * 9.5;
+          const s = Math.sin(t);
+          const hop = Math.abs(Math.sin(t));
+          bg.position.y = hop * 0.34;
+          bg.rotation.z = s * 0.20;
+          bg.rotation.y = s * 0.22;
+          bg.rotation.x = -0.06;
+          // Right arm raised beside forehead forming an L-shape feel
+          if (rArm) { rArm.rotation.x = -2.65 + Math.sin(t * 2) * 0.06; rArm.rotation.z = -0.34; }
+          // Left arm out at hip/side naturally
+          if (lArm) { lArm.rotation.x = -0.24; lArm.rotation.z = 0.72; }
+          // Playful alternating high kick-steps
+          const lKick = Math.max(0, s);
+          const rKick = Math.max(0, -s);
+          if (lLeg) { lLeg.rotation.x = -lKick * 1.15 + rKick * 0.22; lLeg.rotation.z = lKick * 0.20; }
+          if (rLeg) { rLeg.rotation.x = -rKick * 1.15 + lKick * 0.22; rLeg.rotation.z = -rKick * 0.20; }
+          if (head) head.rotation.z = -s * 0.14;
           return;
         }
       }
@@ -5391,7 +5566,7 @@
       gymBallAirborne = false;
       gymBallWillScore = false;
       gymBallMissBounced = false;
-      gymBallPickupCd = 0.45;
+      gymBallPickupCd = 0.15;
       redBotPickupCd = 0.85;
       redBotStealCd = 2.0;
       cancelShotGauge(false);
@@ -6886,9 +7061,55 @@
       if (showMsg) showToast('슛 게이지를 취소했어요.');
     }
 
+    function getGymBallPickupRadius() {
+      if (state.role === 'teacher') {
+        if (typeof teacherPowers !== 'undefined' && teacherPowers.sizeMode === 'giant') return 3.5;
+        if (typeof teacherPowers !== 'undefined' && teacherPowers.flying) return 3.1;
+        return 2.85;
+      }
+      return 2.35;
+    }
+
+    function releaseStaleGymBallHolder() {
+      if (!gymBallHolderId || gymBallHolderId === mySessionId || gymBallHolderId === 'redbot') return false;
+      const rp = state.remotePlayers && state.remotePlayers[gymBallHolderId];
+      const now = Date.now();
+      const alive = rp && rp.data && !rp.data.offline && rp.data.zone === 'gym' && (now - (rp.data.updatedAt || 0) <= 45000);
+      if (!alive) {
+        gymBallHolderId = null;
+        gymBallHeld = false;
+        gymBallAirborne = false;
+        gymBallPickupCd = 0;
+        return true;
+      }
+      return false;
+    }
+
+    function pickupGymBallNow(toastMsg) {
+      if (!gymBall) return false;
+      if (gymResetTimeout) { clearTimeout(gymResetTimeout); gymResetTimeout = null; }
+      gymBallHeld = true;
+      gymBallHolderId = mySessionId;
+      gymBallAirborne = false;
+      gymBallVel.set(0, 0, 0);
+      gymBallPickupCd = 0.15;
+      redBotStealCd = Math.max(redBotStealCd, 3.5);
+      playSFX('kick');
+      if (toastMsg) showToast(toastMsg);
+      return true;
+    }
+
     function tryStealGymBall() {
       if (state.zone !== 'gym' || !gymBall) return false;
-      if (!gymBallHolderId || gymBallHolderId === mySessionId) return false;
+      releaseStaleGymBallHolder();
+      if (!gymBallHolderId) {
+        const dLoose = Math.hypot(gymBall.position.x - playerPos.x, gymBall.position.z - playerPos.z);
+        if (dLoose <= getGymBallPickupRadius() + 1.2) {
+          return pickupGymBallNow('🏀 공을 잡았어요! [F] 또는 [슛!]으로 타이밍 슛!');
+        }
+        return false;
+      }
+      if (gymBallHolderId === mySessionId) return false;
       if (gymStealCd > 0) {
         showToast('⏳ 잠시 후 다시 스틸할 수 있어요!');
         return false;
@@ -6962,6 +7183,7 @@
 
     function shootGymBasketball() {
       if (state.zone !== 'gym' || !gymBall) return;
+      releaseStaleGymBallHolder();
       // If someone else holds the ball, try stealing!
       if (gymBallHolderId && gymBallHolderId !== mySessionId) {
         tryStealGymBall();
@@ -6973,13 +7195,13 @@
         return;
       }
       const distToBall = Math.hypot(gymBall.position.x - playerPos.x, gymBall.position.z - playerPos.z);
-      if (!gymBallHeld && distToBall > 3.2) {
+      const grabRadius = Math.max(3.6, getGymBallPickupRadius() + 0.8);
+      if (!gymBallHeld && distToBall > grabRadius) {
         showToast('🏀 농구공 가까이 가서 공을 잡은 뒤 슛하세요!');
         return;
       }
       if (!gymBallHeld) {
-        gymBallHeld = true;
-        gymBallHolderId = mySessionId;
+        pickupGymBallNow(null);
       }
       // Open moving timing shot gauge!
       shotGaugeOpen = true;
@@ -7592,22 +7814,58 @@
       bow:   { text: '안녕하세요! 🙇', dur: 1.7, sfx: 'boost' },
       spin:  { text: '빙글빙글~ 🌀', dur: 1.2, sfx: 'boost' },
       dance: { text: '신난다 댄스! 💃', dur: 2.6, sfx: 'goal' },
-      sit:   { text: '잠깐 쉬는 중 🪑', dur: 999, sfx: 'boost' }
+      sit:   { text: '잠깐 쉬는 중 🪑', dur: 999, sfx: 'boost' },
+      takethel: { text: 'L을 가져가! 🇱', dur: 3.4, sfx: null }
     };
+
+    function playTakeTheLSfx() {
+      try {
+        ensureAudioCtx();
+        if (!audioCtx || state.muted) return;
+        const notes = [392, 466.16, 523.25, 466.16, 392, 587.33];
+        const times = [0, 0.09, 0.18, 0.27, 0.36, 0.45];
+        notes.forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime + times[i]);
+          gain.gain.setValueAtTime(0.055, audioCtx.currentTime + times[i]);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + times[i] + 0.085);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(audioCtx.currentTime + times[i]);
+          osc.stop(audioCtx.currentTime + times[i] + 0.09);
+        });
+      } catch (e) {}
+    }
 
     function clearMyEmote() {
       if (!myEmote) return;
       myEmote = null;
-      const bg = playerMesh && playerMesh.userData ? playerMesh.userData.bodyGroup : null;
+      const ud = playerMesh && playerMesh.userData ? playerMesh.userData : null;
+      const bg = ud ? ud.bodyGroup : null;
       if (bg) { bg.rotation.set(0, 0, 0); bg.position.y = 0; }
+      if (ud) {
+        if (ud.leftLegPivot) ud.leftLegPivot.rotation.z = 0;
+        if (ud.rightLegPivot) ud.rightLegPivot.rotation.z = 0;
+        if (ud.headGroup) ud.headGroup.rotation.z = 0;
+      }
     }
 
     function playEmote(kind, broadcast = true) {
       const m = EMOTE_META[kind];
       if (!m || activeRide) return;
+      if (kind === 'takethel' && myEmote && myEmote.kind === 'takethel') {
+        clearMyEmote();
+        return;
+      }
       myEmote = { kind, timer: m.dur, duration: m.dur, elapsed: 0, baseRotY: playerMesh.rotation.y };
       showBubble(myLabelEl, m.text);
       if (m.sfx) playSFX(m.sfx);
+      if (kind === 'takethel') {
+        playTakeTheLSfx();
+        spawnConfetti(playerPos, 10);
+      }
       if (kind === 'dance') spawnConfetti(playerPos, 14);
       if (kind === 'spin') spawnDust(playerPos);
       if (broadcast && typeof broadcastRoomEvent === 'function') {
@@ -8481,7 +8739,14 @@
         state.basketballScore.red = p.red;
       }
       updateScoreboardUI();
-      if (!isRoomHost() && typeof p.x === 'number' && typeof p.z === 'number') {
+      if (p.holderId === null && p.reset) {
+        gymBallHolderId = null;
+        gymBallHeld = false;
+        gymBallAirborne = false;
+        gymBallPickupCd = 0;
+        if (typeof gymBallVel !== 'undefined' && gymBallVel) gymBallVel.set(0, 0, 0);
+      }
+      if (!isRoomHost() && gymBallHolderId !== mySessionId && typeof p.x === 'number' && typeof p.z === 'number') {
         gymBall.position.x += (p.x - gymBall.position.x) * 0.45;
         gymBall.position.z += (p.z - gymBall.position.z) * 0.45;
       }
@@ -9335,7 +9600,7 @@
         showToast('⚽ 축구공이 중앙으로 돌아갔습니다!');
       } else {
         resetGymBall();
-        broadcastRoomEvent('gym_state', { x: 0, z: 1.5, blue: state.basketballScore.blue, red: state.basketballScore.red });
+        broadcastRoomEvent('gym_state', { x: 0, z: 1.5, holderId: null, reset: true, blue: state.basketballScore.blue, red: state.basketballScore.red });
         showToast('🏀 농구공이 중앙으로 돌아갔습니다!');
       }
     });
@@ -9772,16 +10037,17 @@
       scene.add(playerMesh);
       updateLabelName(myLabelEl, state.nickname, state.role, state.selectedTitle);
       document.getElementById('btn-open-gm').classList.toggle('hidden', state.role !== 'teacher');
-      const tbar = document.getElementById('teacher-power-bar');
-      if (tbar) tbar.classList.toggle('hidden', state.role !== 'teacher');
-      updateTeacherPowerButtons();
+      updateTeacherPowerBar();
       document.getElementById('hud-stars').textContent = state.stars;
       updateMuteUI();
       ensureAudioCtx();
       unlockAndStartBgm();
 
       document.getElementById('title-screen').classList.add('hidden');
+      document.body.classList.add('in-game');
       document.getElementById('hud-container').classList.remove('hidden');
+      updateTeacherPowerBar();
+      if (typeof window.__updateTouchDeviceClass === 'function') window.__updateTouchDeviceClass();
       syncMyState(true);
       showToast(`환영합니다, ${state.role === 'teacher' ? '[선생님] ' : ''}${state.nickname}님! (${state.roomId}번 방)`);
     });
@@ -9954,11 +10220,18 @@
       }
       if (e.code === 'KeyE') {
         e.preventDefault();
-        if (state.zone === 'gym' && gymBallHolderId && gymBallHolderId !== mySessionId && tryStealGymBall()) return;
+        if (state.zone === 'gym' && gymBall) {
+          releaseStaleGymBallHolder();
+          if (gymBallHolderId && gymBallHolderId !== mySessionId && tryStealGymBall()) return;
+          if (!gymBallHolderId) {
+            const dLoose = Math.hypot(gymBall.position.x - playerPos.x, gymBall.position.z - playerPos.z);
+            if (dLoose <= getGymBallPickupRadius() + 1.0 && pickupGymBallNow('🏀 공을 잡았어요! [F] 또는 [슛!]으로 타이밍 슛!')) return;
+          }
+        }
         triggerInteraction();
       }
       if (e.code === 'KeyF' && state.zone === 'gym') { e.preventDefault(); shootGymBasketball(); }
-      const _emoteKeys = { Digit1: 'wave', Digit2: 'cheer', Digit3: 'bow', Digit4: 'spin', Digit5: 'dance', Digit6: 'sit' };
+      const _emoteKeys = { Digit1: 'wave', Digit2: 'cheer', Digit3: 'bow', Digit4: 'spin', Digit5: 'dance', Digit6: 'sit', Digit7: 'takethel' };
       if (_emoteKeys[e.code]) { playEmote(_emoteKeys[e.code], true); }
 
       // V20: Teacher-Only Keyboard Shortcuts (blocked for students & modifier combos)
@@ -10316,6 +10589,8 @@
       // Gym Basketball Physics, Stable Dribbling & Goal Scoring
       if (state.zone === 'gym' && gymBall && !isFrozenForWorld) {
         // Keep single source of truth between gymBallHolderId and gymBallHeld
+        // (OX quiz intentionally does NOT block basketball pickup/dribble/shoot)
+        releaseStaleGymBallHolder();
         if (gymBallHolderId === mySessionId) {
           gymBallHeld = true;
           gymBallAirborne = false;
@@ -10394,15 +10669,11 @@
           gymNetMeshes.forEach(nm => nm.scale.set(ns, 1, ns));
         }
         const distToBall = Math.hypot(gymBall.position.x - playerPos.x, gymBall.position.z - playerPos.z);
-        const canCatchRebound = (!gymBallAirborne || gymBall.position.y < 1.9);
-        if (gymBallHolderId === null && canCatchRebound && gymBallPickupCd <= 0 && distToBall < 1.85) {
-          if (gymResetTimeout) { clearTimeout(gymResetTimeout); gymResetTimeout = null; }
-          gymBallHeld = true;
-          gymBallHolderId = mySessionId;
-          gymBallAirborne = false;
-          gymBallVel.set(0, 0, 0);
-          redBotStealCd = Math.max(redBotStealCd, 3.5);
-          showToast('🏀 공을 잡았어요! [F] 또는 [슛!]으로 타이밍 슛!');
+        const isTeacherFly = (state.role === 'teacher' && typeof teacherPowers !== 'undefined' && teacherPowers.flying);
+        const canCatchRebound = (!gymBallAirborne || gymBall.position.y < 2.6 || isTeacherFly);
+        const pickupRadius = getGymBallPickupRadius();
+        if (gymBallHolderId === null && canCatchRebound && gymBallPickupCd <= 0 && distToBall < pickupRadius) {
+          pickupGymBallNow('🏀 공을 잡았어요! [F] 또는 [슛!]으로 타이밍 슛!');
         }
 
         if (gymBallHolderId === mySessionId) {
@@ -10564,10 +10835,12 @@
               else if (rp.activeEmote.kind === 'spin') { rp.mesh.rotation.y += dt * 7.2; }
               else if (rp.activeEmote.kind === 'dance') { rbg.position.y = Math.abs(Math.sin(rp.activeEmote.elapsed * 11)) * 0.42; rbg.rotation.z = Math.sin(rp.activeEmote.elapsed * 11) * 0.22; }
               else if (rp.activeEmote.kind === 'sit') { rbg.position.y = -0.32; rbg.rotation.x = -0.18; }
+              else if (rp.activeEmote.kind === 'takethel') { const rt = rp.activeEmote.elapsed * 9.5; const rs = Math.sin(rt); rbg.position.y = Math.abs(rs) * 0.34; rbg.rotation.z = rs * 0.20; rbg.rotation.y = rs * 0.22; rbg.rotation.x = -0.06; }
             }
             if (rp.activeEmote.timer <= 0) {
               rp.activeEmote = null;
               if (rbg) { rbg.rotation.set(0, 0, 0); rbg.position.y = 0; }
+              if (rp.mesh.userData) { if (rp.mesh.userData.leftLegPivot) rp.mesh.userData.leftLegPivot.rotation.z = 0; if (rp.mesh.userData.rightLegPivot) rp.mesh.userData.rightLegPivot.rotation.z = 0; if (rp.mesh.userData.headGroup) rp.mesh.userData.headGroup.rotation.z = 0; }
             }
           }
         }
@@ -10884,6 +11157,13 @@
             } else if (myEmote.kind === 'sit') {
               bg.position.y = -0.32;
               bg.rotation.x = -0.18;
+            } else if (myEmote.kind === 'takethel') {
+              const lt = myEmote.elapsed * 9.5;
+              const ls = Math.sin(lt);
+              bg.position.y = Math.abs(ls) * 0.34;
+              bg.rotation.z = ls * 0.20;
+              bg.rotation.y = ls * 0.22;
+              bg.rotation.x = -0.06;
             }
           }
           if (myEmote.timer <= 0) clearMyEmote();
