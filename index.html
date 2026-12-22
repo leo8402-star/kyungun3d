@@ -746,7 +746,7 @@
                 <span id="hud-zone-name" class="font-game text-xs sm:text-base text-slate-800 leading-tight">야외 운동장</span>
                 <span id="hud-room-tag" class="text-[10px] font-bold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-md">방 101</span>
                 <span id="hud-net-status" class="text-[10px] font-bold bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-md">연결 중</span>
-                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v30</span>
+                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v31</span>
               </div>
               <div class="text-[10px] sm:text-[11px] font-bold text-slate-500">
                 현재 구역 <span id="hud-zone-count" class="text-sky-600">1</span>명 / 방 전체 <span id="hud-total-count" class="text-emerald-600">1</span>명
@@ -1099,6 +1099,9 @@
       </div>
 
       <button type="button" onclick="closeModal('modal-room')" class="btn-voxel w-full py-2.5 rounded-xl bg-emerald-500 text-white font-game text-base">닫기</button>
+      <div id="room-sync-diag" class="mt-2.5 px-2 py-1 rounded-lg bg-slate-100 border border-slate-200 text-[10px] font-mono text-slate-500 break-all">
+        방:101 | 내ID:- | 수신문서:0개 | 활성:0명 | 쓰기:대기 | 읽기:대기
+      </div>
     </div>
   </div>
 
@@ -2262,8 +2265,24 @@
       }
     }
 
+    window._syncDiag = window._syncDiag || {
+      snapCount: 0,
+      activeCount: 0,
+      writeStatus: '대기',
+      readStatus: '대기'
+    };
+    function updateSyncDiagUI() {
+      const el = document.getElementById('room-sync-diag');
+      if (!el) return;
+      const d = window._syncDiag || {};
+      const shortId = (typeof mySessionId === 'string' ? mySessionId.slice(0, 8) : '-');
+      el.textContent = `방:${state.roomId} | 내ID:${shortId} | 수신문서:${d.snapCount || 0}개 | 활성:${d.activeCount || 0}명 | 쓰기:${d.writeStatus || '대기'} | 읽기:${d.readStatus || '대기'}`;
+    }
+
     function renderRosterUI(roster, zoneCount) {
       const totalCount = Math.min(30, roster.length || (state.started ? 1 : 0));
+      if (window._syncDiag) window._syncDiag.activeCount = totalCount;
+      updateSyncDiagUI();
       document.getElementById('title-live-count').textContent = `${totalCount} / 30명`;
       document.getElementById('modal-live-count').textContent = `${totalCount} / 30명 접속 중`;
       document.getElementById('hud-total-count').textContent = totalCount;
@@ -2455,12 +2474,16 @@
 
     function setupRoomListeners() {
       if (!db || !currentUser) return;
-      if (unsubPlayers) unsubPlayers();
-      if (unsubChat) unsubChat();
-      if (unsubGuestbook) unsubGuestbook();
+      try { if (unsubPlayers) unsubPlayers(); } catch (e) {}
+      try { if (unsubChat) unsubChat(); } catch (e) {}
+      try { if (unsubGuestbook) unsubGuestbook(); } catch (e) {}
 
       const playersCol = collection(db, 'artifacts', appId, 'public', 'data', `players_${state.roomId}`);
       unsubPlayers = onSnapshot(playersCol, (snap) => {
+        if (window._syncDiag) {
+          window._syncDiag.snapCount = snap.size || 0;
+          window._syncDiag.readStatus = 'OK';
+        }
         const now = Date.now();
         const activeIds = new Set();
         const roster = [];
@@ -2492,7 +2515,12 @@
         });
 
         renderRosterUI(roster, zoneCount);
-      }, (err) => console.warn('Firestore players listener error:', err));
+      }, (err) => {
+        const code = (err && (err.code || err.message)) ? String(err.code || err.message) : 'read-error';
+        if (window._syncDiag) window._syncDiag.readStatus = code.slice(0, 32);
+        updateSyncDiagUI();
+        console.warn('[PlayersSync] Firestore players listener error:', code, err);
+      });
 
       const chatCol = collection(db, 'artifacts', appId, 'public', 'data', `chat_${state.roomId}`);
       unsubChat = onSnapshot(chatCol, (snap) => {
@@ -2948,8 +2976,26 @@
       const cleanPayload = sanitizeFirestoreData(payload);
       if (isOnline && db) {
         const ref = doc(db, 'artifacts', appId, 'public', 'data', `players_${state.roomId}`, mySessionId);
-        setDoc(ref, cleanPayload, { merge: true }).catch((err) => console.warn('syncMyState setDoc failed:', err));
+        setDoc(ref, cleanPayload, { merge: true })
+          .then(() => {
+            if (window._syncDiag && window._syncDiag.writeStatus !== 'OK') {
+              window._syncDiag.writeStatus = 'OK';
+              updateSyncDiagUI();
+            } else if (window._syncDiag) {
+              window._syncDiag.writeStatus = 'OK';
+            }
+          })
+          .catch((err) => {
+            const code = (err && (err.code || err.message)) ? String(err.code || err.message) : 'write-error';
+            if (window._syncDiag) window._syncDiag.writeStatus = code.slice(0, 32);
+            updateSyncDiagUI();
+            console.warn('[PlayersSync] syncMyState setDoc failed:', code, err);
+          });
       } else if (localChannel) {
+        if (window._syncDiag) {
+          window._syncDiag.writeStatus = '로컬';
+          window._syncDiag.readStatus = '로컬';
+        }
         localChannel.postMessage({ type: 'state', sender: mySessionId, payload });
         refreshLocalRoster();
       }
@@ -9818,7 +9864,7 @@
     });
     document.getElementById('btn-title-roster-open').addEventListener('click', () => openModal('modal-room'));
     document.getElementById('btn-title-info').addEventListener('click', () => openModal('modal-info'));
-    document.getElementById('btn-open-room').addEventListener('click', () => openModal('modal-room'));
+    document.getElementById('btn-open-room').addEventListener('click', () => { updateSyncDiagUI(); openModal('modal-room'); });
     document.getElementById('btn-open-info').addEventListener('click', () => openModal('modal-info'));
     document.getElementById('btn-change-room').addEventListener('click', () => {
       applyRoomNumber(document.getElementById('input-room-code').value, false);
@@ -10265,8 +10311,14 @@
       playerMesh = createVoxelCharacter(state.color, state.costume, state.gender, state.role);
       if (myLabelEl) myLabelEl.dataset.role = state.role;
       playerPos.copy(GATE_SPAWN_POS);
+      playerVelY = 0;
+      isGrounded = true;
       playerMesh.position.copy(playerPos);
       playerMesh.rotation.y = GATE_SPAWN_ROT_Y;
+      if (typeof camera !== 'undefined' && typeof CAM_CONFIG !== 'undefined') {
+        camera.position.copy(playerPos).add(CAM_CONFIG.outdoor.offset);
+        camera.lookAt(playerPos.x + CAM_CONFIG.outdoor.look.x, playerPos.y + CAM_CONFIG.outdoor.look.y, playerPos.z + CAM_CONFIG.outdoor.look.z);
+      }
       scene.add(playerMesh);
       updateLabelName(myLabelEl, state.nickname, state.role, state.selectedTitle);
       document.getElementById('btn-open-gm').classList.toggle('hidden', state.role !== 'teacher');
