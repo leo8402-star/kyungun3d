@@ -746,7 +746,7 @@
                 <span id="hud-zone-name" class="font-game text-xs sm:text-base text-slate-800 leading-tight">야외 운동장</span>
                 <span id="hud-room-tag" class="text-[10px] font-bold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-md">방 101</span>
                 <span id="hud-net-status" class="text-[10px] font-bold bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-md">연결 중</span>
-                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v41</span>
+                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v42</span>
               </div>
               <div class="text-[10px] sm:text-[11px] font-bold text-slate-500">
                 현재 구역 <span id="hud-zone-count" class="text-sky-600">1</span>명 / 방 전체 <span id="hud-total-count" class="text-emerald-600">1</span>명
@@ -1400,18 +1400,18 @@
         🎉 보물 퀴즈 <span id="quiz-reward-milestone">20</span>개 달성 보상!
       </div>
       <h2 class="font-game text-2xl text-slate-800 mb-1">특별 능력을 하나 고르세요!</h2>
-      <p class="text-xs text-slate-500 mb-4">선택한 능력은 <strong>30초</strong> 동안 지속되며 끝나면 안전하게 원래 상태로 돌아와요.</p>
+      <p class="text-xs text-slate-500 mb-4">선택한 능력은 <strong>2분(120초)</strong> 동안 지속되며 끝나면 안전하게 원래 상태로 돌아와요.</p>
       <div class="grid grid-cols-1 gap-2.5 mb-2">
         <button id="btn-reward-giant" type="button" class="btn-voxel w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-white font-game text-base border-2 border-amber-200 flex items-center justify-between shadow-lg">
-          <span>🦖 거인화 (30초)</span>
+          <span>🦖 거인화 (2분)</span>
           <span class="text-xs bg-white/25 px-2 py-0.5 rounded-full">1.85배 변신</span>
         </button>
         <button id="btn-reward-mini" type="button" class="btn-voxel w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-game text-base border-2 border-emerald-200 flex items-center justify-between shadow-lg">
-          <span>🐜 소인화 (30초)</span>
+          <span>🐜 소인화 (2분)</span>
           <span class="text-xs bg-white/25 px-2 py-0.5 rounded-full">0.55배 변신</span>
         </button>
         <button id="btn-reward-fly" type="button" class="btn-voxel w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-white font-game text-base border-2 border-sky-200 flex items-center justify-between shadow-lg">
-          <span>🕊️ 하늘 날기 (30초)</span>
+          <span>🕊️ 하늘 날기 (2분)</span>
           <span class="text-xs bg-white/25 px-2 py-0.5 rounded-full">자유 비행</span>
         </button>
       </div>
@@ -2911,11 +2911,11 @@
     let dancePartyUntil = 0;
     let danceAudioTimer = null;
 
-    // V39: Independent 30-second Quiz Milestone Reward Power (Giant / Mini / Fly)
+    // V42: Independent 2-minute (120-second) Quiz Milestone Reward Power (Giant / Mini / Fly)
     const rewardPower = {
       type: null, // 'giant' | 'mini' | 'fly' | null
       until: 0,
-      durationSec: 30
+      durationSec: 120
     };
 
     function getEffectiveSizeMode() {
@@ -2931,7 +2931,7 @@
     }
 
     function activateRewardPower(type) {
-      const durMs = 30000;
+      const durMs = (rewardPower.durationSec || 120) * 1000;
       rewardPower.type = type;
       rewardPower.until = Date.now() + durMs;
       if (type === 'fly') {
@@ -2941,9 +2941,9 @@
         playerPos.y = Math.max(0, playerPos.y);
       }
       const labelMap = {
-        giant: '🦖 거인화 발동! 30초 동안 1.85배 변신!',
-        mini: '🐜 소인화 발동! 30초 동안 0.55배 변신!',
-        fly: '🕊️ 하늘 날기 발동! 30초 동안 자유 비행! (PC: Space/C/Q)'
+        giant: '🦖 거인화 발동! 2분(120초) 동안 1.85배 변신!',
+        mini: '🐜 소인화 발동! 2분(120초) 동안 0.55배 변신!',
+        fly: '🕊️ 하늘 날기 발동! 2분(120초) 동안 자유 비행! (PC: Space/C/Q)'
       };
       showToast(labelMap[type] || '특별 능력 발동!');
       playSFX('goal');
@@ -3298,7 +3298,8 @@
       const heroMode = state.role === 'teacher' ? !!teacherPowers.heroMode : false;
       const heroFlying = isEffectiveFlying();
       const heroSize = getEffectiveSizeMode();
-      const sig = `${state.roomId}|${state.zone}|${rx}|${ry}|${rz}|${rRot}|${state.nickname}|${state.role}|${state.color}|${state.costume}|${state.selectedTitle}|${state.petEquipped}|${heroMode}|${heroFlying}|${heroSize}`;
+      const rewardPowerUntil = (rewardPower.type && Date.now() < rewardPower.until) ? rewardPower.until : 0;
+      const sig = `${state.roomId}|${state.zone}|${rx}|${ry}|${rz}|${rRot}|${state.nickname}|${state.role}|${state.color}|${state.costume}|${state.selectedTitle}|${state.petEquipped}|${heroMode}|${heroFlying}|${heroSize}|${rewardPowerUntil}`;
 
       // Skip redundant writes when nothing changed (saves RTDB bandwidth)
       if (!force && !hasExtra && sig === lastSyncSig && now - lastSyncTime < 18000) return;
@@ -3316,6 +3317,7 @@
         heroMode,
         heroFlying,
         heroSize,
+        rewardPowerUntil,
         zone: state.zone,
         x: rx,
         y: ry,
