@@ -746,7 +746,7 @@
                 <span id="hud-zone-name" class="font-game text-xs sm:text-base text-slate-800 leading-tight">야외 운동장</span>
                 <span id="hud-room-tag" class="text-[10px] font-bold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-md">방 101</span>
                 <span id="hud-net-status" class="text-[10px] font-bold bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-md">연결 중</span>
-                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v45</span>
+                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v46</span>
               </div>
               <div class="text-[10px] sm:text-[11px] font-bold text-slate-500">
                 현재 구역 <span id="hud-zone-count" class="text-sky-600">1</span>명 / 방 전체 <span id="hud-total-count" class="text-emerald-600">1</span>명
@@ -1396,6 +1396,16 @@
     </div>
   </div>
 
+  <!-- V46: Kicked / Ghost Cleanup Rejoin Overlay -->
+  <div id="modal-kicked" class="modal-backdrop">
+    <div class="voxel-card p-6 w-[92vw] max-w-sm text-center">
+      <div class="text-4xl mb-2">🧹</div>
+      <h2 class="font-game text-xl text-slate-800 mb-2">접속이 정리되었습니다</h2>
+      <p class="text-sm text-slate-600 mb-5 leading-relaxed">선생님이 접속자를 정리했습니다.<br>다시 참여하려면 <strong>[다시 입장하기]</strong>를 눌러 주세요.</p>
+      <button id="btn-rejoin-room" type="button" class="btn-voxel w-full py-3 rounded-2xl bg-sky-500 hover:bg-sky-400 text-white font-game text-base">다시 입장하기</button>
+    </div>
+  </div>
+
   <!-- Quiz Modal -->
 
   <!-- V39: Quiz 20 Milestone 3-Choice Power Reward Modal -->
@@ -1977,12 +1987,13 @@
     let unsubGuestbook = null;
     let localChannel = null;
     // Unique per-tab/per-session ID so 2 tabs in the same browser don't overwrite each other
-    const mySessionId = 'p_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+    let mySessionId = 'p_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
     const localPeers = {};
 
     const state = {
       roomId: getOrCreateRoomId(),
       started: false,
+      kicked: false,
       role: 'student', // 'student' | 'teacher'
       gender: 'boy',   // 'boy' | 'girl'
       zone: 'outdoor', // 'outdoor' | 'classroom' | 'gym' | 'library'
@@ -2395,6 +2406,50 @@
     // V45: Unified Ghost-Player Heartbeat, Future-Clock Guard & Orphan 3D Mesh Sweeper
     const GHOST_TTL_MS = 45000;
     const GHOST_FUTURE_TOLERANCE_MS = 300000; // reject timestamps > 5min in the future
+    const KICK_TTL_MS = 600000; // 10-minute blacklist TTL for kicked / legacy ghost tabs
+    window._kickedIds = window._kickedIds || {};
+    window._kickedBlockedCount = window._kickedBlockedCount || 0;
+    function getActiveKickedIds(nowMs = Date.now()) {
+      const clean = {};
+      const map = window._kickedIds || {};
+      Object.keys(map).forEach((uid) => {
+        const exp = Number(map[uid]) || 0;
+        if (exp > nowMs) clean[uid] = exp;
+      });
+      window._kickedIds = clean;
+      return clean;
+    }
+    function isSessionKicked(uid, nowMs = Date.now()) {
+      if (!uid || !window._kickedIds) return false;
+      const exp = Number(window._kickedIds[uid]) || 0;
+      if (exp > nowMs) return true;
+      if (exp > 0) delete window._kickedIds[uid];
+      return false;
+    }
+    function handleKickedByTeacher() {
+      if (state.role === 'teacher') return;
+      state.kicked = true;
+      const oldId = mySessionId;
+      if (typeof clearAllRemotePlayersLocal === 'function') clearAllRemotePlayersLocal();
+      if (isOnline && db && dbRef && dbRemove && state.roomId && oldId) {
+        dbRemove(dbRef(db, `rooms/${state.roomId}/players/${oldId}`)).catch(() => {});
+      } else if (localChannel && oldId) {
+        localChannel.postMessage({ type: 'leave', sender: oldId });
+      }
+      if (typeof openModal === 'function') openModal('modal-kicked');
+      if (typeof showToast === 'function') showToast('🧹 선생님이 접속자를 정리했습니다.');
+      if (typeof updateRoomSyncDiag === 'function') updateRoomSyncDiag();
+    }
+    function rejoinAfterKick() {
+      mySessionId = 'p_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+      state.kicked = false;
+      if (typeof window !== 'undefined') window._resetPurgeInProgress = false;
+      if (typeof closeModal === 'function') closeModal('modal-kicked');
+      if (typeof registerPlayerOnDisconnect === 'function') registerPlayerOnDisconnect(state.roomId);
+      if (typeof syncMyState === 'function') syncMyState(true);
+      if (typeof showToast === 'function') showToast('🚪 새 세션으로 다시 입장했습니다!');
+      if (typeof updateRoomSyncDiag === 'function') updateRoomSyncDiag();
+    }
     function getPlayerHeartbeatMs(data) {
       if (!data || typeof data !== 'object') return 0;
       const raw = data.updatedAt ?? data.lastSeen ?? data.ts ?? 0;
@@ -2527,16 +2582,26 @@
       }
       const ts = Math.max(Date.now(), (window._lastResetTs || 0) + 1);
       window._lastResetTs = ts;
-      const localCount = Object.keys(state.remotePlayers || {}).length;
+      const _localIdsBeforeKick = Object.keys(state.remotePlayers || {});
+      const localCount = _localIdsBeforeKick.length;
+      _localIdsBeforeKick.forEach((pid) => {
+        if (pid && pid !== mySessionId) window._kickedIds[pid] = ts + KICK_TTL_MS;
+      });
       clearAllRemotePlayersLocal();
       let kickedCount = localCount;
       if (isOnline && db && dbRef && dbRemove && state.roomId) {
         window._resetPurgeInProgress = true;
         const playersPath = `rooms/${state.roomId}/players`;
+        const kickedMap = getActiveKickedIds(ts);
+        Object.keys(state.remotePlayers || {}).forEach((pid) => {
+          if (pid && pid !== mySessionId) kickedMap[pid] = ts + KICK_TTL_MS;
+        });
+        window._kickedIds = kickedMap;
         const doBroadcast = () => {
           if (typeof dbUpdate === 'function') {
             dbUpdate(dbRef(db, `rooms/${state.roomId}/live`), {
-              reset: sanitizeRtdbData({ scope: 'kick_ghosts', ts, sender: mySessionId })
+              reset: sanitizeRtdbData({ scope: 'kick_all_except_teacher', ts, sender: mySessionId }),
+              kickedIds: sanitizeRtdbData(window._kickedIds)
             }).catch(() => {});
           }
         };
@@ -2547,6 +2612,7 @@
             if (val && typeof val === 'object') {
               Object.keys(val).forEach((pid) => {
                 if (pid === mySessionId) return;
+                window._kickedIds[pid] = ts + KICK_TTL_MS;
                 removals.push(dbRemove(dbRef(db, `${playersPath}/${pid}`)).catch(() => {}));
               });
             }
@@ -2567,7 +2633,13 @@
           });
         }
       } else if (localChannel) {
-        localChannel.postMessage({ type: 'room_reset', sender: mySessionId, payload: { scope: 'kick_ghosts', ts } });
+        const kickedMap = getActiveKickedIds(ts);
+        Object.keys(state.remotePlayers || {}).forEach((pid) => {
+          if (pid && pid !== mySessionId) kickedMap[pid] = ts + KICK_TTL_MS;
+        });
+        window._kickedIds = kickedMap;
+        localChannel.postMessage({ type: 'kicked_ids', sender: mySessionId, payload: { kickedIds: window._kickedIds } });
+        localChannel.postMessage({ type: 'room_reset', sender: mySessionId, payload: { scope: 'kick_all_except_teacher', ts } });
       }
       if (typeof releaseStaleGymBallHolder === 'function') releaseStaleGymBallHolder();
       updateRoomSyncDiag();
@@ -2580,7 +2652,9 @@
       if (!el) return;
       const shortId = (typeof mySessionId === 'string' && mySessionId) ? mySessionId.slice(0, 8) : '-';
       const meshCnt = countRemoteMeshesInScene();
-      el.textContent = `방:${state.roomId} | 내ID:${shortId} | 활성:${rtdbLastActiveCount}명(원격3D:${meshCnt}) | 쓰기:${rtdbWriteStatus} | 읽기:${rtdbReadStatus}`;
+      const blk = Number(window._kickedBlockedCount) || 0;
+      const blkTxt = blk > 0 ? `(차단됨:${blk})` : '';
+      el.textContent = `방:${state.roomId} | 내ID:${shortId} | 활성:${rtdbLastActiveCount}명(원격3D:${meshCnt})${blkTxt} | 쓰기:${rtdbWriteStatus} | 읽기:${rtdbReadStatus}`;
     }
 
     function updateNetBadge(mode, tip = '') {
@@ -2647,7 +2721,19 @@
       localChannel.onmessage = (ev) => {
         const msg = ev.data;
         if (!msg || msg.sender === mySessionId) return;
+        if (msg.type === 'kicked_ids' && msg.payload && msg.payload.kickedIds) {
+          window._kickedIds = msg.payload.kickedIds;
+          return;
+        }
         if (msg.type === 'state') {
+          if (isSessionKicked(msg.sender, Date.now())) {
+            window._kickedBlockedCount = (window._kickedBlockedCount || 0) + 1;
+            delete localPeers[msg.sender];
+            removeRemotePlayer(msg.sender);
+            refreshLocalRoster();
+            updateRoomSyncDiag();
+            return;
+          }
           if (!isPlayerEntryFresh(msg.payload, Date.now())) {
             delete localPeers[msg.sender];
             removeRemotePlayer(msg.sender);
@@ -2868,6 +2954,13 @@
           Object.keys(val).forEach(pid => {
             const data = val[pid];
             if (!data || typeof data !== 'object' || data.offline) return;
+            if (pid !== mySessionId && isSessionKicked(pid, nowMs)) {
+              window._kickedBlockedCount = (window._kickedBlockedCount || 0) + 1;
+              if (state.role === 'teacher' && dbRemove && dbRef && db) {
+                dbRemove(dbRef(db, `rooms/${state.roomId}/players/${pid}`)).catch(() => {});
+              }
+              return;
+            }
             if (pid !== mySessionId && !isPlayerEntryFresh(data, nowMs)) {
               if (state.role === 'teacher' && dbRemove && dbRef && db) {
                 dbRemove(dbRef(db, `rooms/${state.roomId}/players/${pid}`)).catch(() => {});
@@ -2973,7 +3066,17 @@
             applyRoomReset(d.reset.scope || 'all', false, rTs);
           }
         }
-        // Persistent state (scores, ball positions, weather, chatDisabled) always applies
+        // Persistent state (kickedIds blacklist, scores, ball positions, weather, chatDisabled) always applies
+        if (d.kickedIds && typeof d.kickedIds === 'object') {
+          const nextMap = {};
+          Object.keys(d.kickedIds).forEach((uid) => {
+            const exp = Number(d.kickedIds[uid]) || 0;
+            if (exp > nowTs) nextMap[uid] = exp;
+          });
+          window._kickedIds = nextMap;
+        } else if (d.kickedIds === null) {
+          window._kickedIds = {};
+        }
         if (typeof d.chatDisabled === 'boolean' && d.chatDisabled !== state.chatDisabled) {
           applyChatDisabled(d.chatDisabled, false);
           if (!isInitSnap && state.role !== 'teacher') {
@@ -3555,7 +3658,7 @@
     let lastSyncSig = '';
     const r2 = (v) => Math.round((Number(v) || 0) * 100) / 100;
     function syncMyState(force = false, extra = {}) {
-      if (!state.started) return;
+      if (!state.started || state.kicked) return;
       if (window._resetPurgeInProgress && !force) return;
       const now = Date.now();
       const hasExtra = extra && Object.keys(extra).length > 0;
@@ -9835,6 +9938,7 @@
           patch.weather = { mode: 'clear', ts, sender: mySessionId };
           patch.ox = { action: 'stop', ts, sender: mySessionId };
           patch.chatDisabled = false;
+          patch.kickedIds = null;
         }
         if (isFactory && dbRemove) {
           // Block concurrent non-forced sync writes while purging players node
@@ -9912,13 +10016,14 @@
         : Math.max(Number(resetTs) || Date.now(), window._lastResetTs || 0);
       window._lastResetTs = Math.max(window._lastResetTs || 0, ts);
 
-      const isKickGhosts = scope === 'kick_ghosts';
+      const isKickGhosts = scope === 'kick_ghosts' || scope === 'kick_all_except_teacher';
       const isAll = scope === 'all' || scope === 'factory_all';
       const isFactory = scope === 'factory_all';
       if (isKickGhosts) {
-        if (typeof clearAllRemotePlayersLocal === 'function') clearAllRemotePlayersLocal();
-        if (!broadcast && typeof syncMyState === 'function' && state.started) {
-          setTimeout(() => syncMyState(true), 1800);
+        if (!broadcast && state.role !== 'teacher') {
+          if (typeof handleKickedByTeacher === 'function') handleKickedByTeacher();
+        } else {
+          if (typeof clearAllRemotePlayersLocal === 'function') clearAllRemotePlayersLocal();
         }
         if (typeof updateRoomSyncDiag === 'function') updateRoomSyncDiag();
         return;
@@ -9963,6 +10068,8 @@
         if (typeof clearAndRespawnTrash === 'function') clearAndRespawnTrash();
       }
       if (isFactory) {
+        window._kickedIds = {};
+        window._kickedBlockedCount = 0;
         applyChatDisabled(false, false);
         performFactoryResetLocal(broadcast);
       }
@@ -11210,6 +11317,7 @@
       if (state.role !== 'teacher') return;
       purgeGhostPlayers(true);
     });
+    document.getElementById('btn-rejoin-room').addEventListener('click', () => rejoinAfterKick());
     document.getElementById('btn-gm-kick-others').addEventListener('click', () => {
       if (state.role !== 'teacher') return;
       kickAllExceptSelf(false);
