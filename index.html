@@ -746,7 +746,7 @@
                 <span id="hud-zone-name" class="font-game text-xs sm:text-base text-slate-800 leading-tight">야외 운동장</span>
                 <span id="hud-room-tag" class="text-[10px] font-bold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-md">방 101</span>
                 <span id="hud-net-status" class="text-[10px] font-bold bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-md">연결 중</span>
-                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v44</span>
+                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v45</span>
               </div>
               <div class="text-[10px] sm:text-[11px] font-bold text-slate-500">
                 현재 구역 <span id="hud-zone-count" class="text-sky-600">1</span>명 / 방 전체 <span id="hud-total-count" class="text-emerald-600">1</span>명
@@ -1387,7 +1387,8 @@
             <button id="btn-gm-reset-soccer" type="button" class="btn-voxel py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-game text-xs">⚽ 축구 점수 초기화</button>
             <button id="btn-gm-reset-basket" type="button" class="btn-voxel py-2.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-white font-game text-xs">🏀 농구 점수 초기화</button>
           </div>
-          <button id="btn-gm-purge-ghosts" type="button" class="btn-voxel w-full py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-game text-xs mb-1.5">👻 유령 접속자 즉시 정리</button>
+          <button id="btn-gm-purge-ghosts" type="button" class="btn-voxel w-full py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-game text-xs mb-1.5">👻 유령 접속자 즉시 정리 (45초↑ 만료)</button>
+          <button id="btn-gm-kick-others" type="button" class="btn-voxel w-full py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-game text-xs mb-1.5">🧹 선생님 제외 전원 제거 (강제 유령 청소)</button>
           <button id="btn-gm-reset-all" type="button" class="btn-voxel w-full py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-game text-sm">🧹 방 전체 초기화</button>
         </div>
       </div>
@@ -2391,8 +2392,9 @@
     // =========================================================================
     // 2. FIREBASE INITIALIZATION + LOCAL TAB BROADCAST FALLBACK
     // =========================================================================
-    // V43: Unified Ghost-Player Heartbeat & Cleanup Helpers (single source of truth)
+    // V45: Unified Ghost-Player Heartbeat, Future-Clock Guard & Orphan 3D Mesh Sweeper
     const GHOST_TTL_MS = 45000;
+    const GHOST_FUTURE_TOLERANCE_MS = 300000; // reject timestamps > 5min in the future
     function getPlayerHeartbeatMs(data) {
       if (!data || typeof data !== 'object') return 0;
       const raw = data.updatedAt ?? data.lastSeen ?? data.ts ?? 0;
@@ -2404,10 +2406,52 @@
       if (!data || typeof data !== 'object' || data.offline) return false;
       const hb = getPlayerHeartbeatMs(data);
       if (!hb) return false;
-      return (nowMs - hb) <= GHOST_TTL_MS;
+      const diff = nowMs - hb;
+      return diff >= -GHOST_FUTURE_TOLERANCE_MS && diff <= GHOST_TTL_MS;
+    }
+    function countRemoteMeshesInScene() {
+      if (typeof scene === 'undefined' || !scene || !Array.isArray(scene.children)) return 0;
+      let c = 0;
+      for (let i = 0; i < scene.children.length; i++) {
+        const ch = scene.children[i];
+        if (ch && ch.userData && ch.userData.isRemotePlayer) c++;
+      }
+      return c;
+    }
+    function sweepOrphanPlayerMeshes() {
+      let swept = 0;
+      if (typeof scene !== 'undefined' && scene && Array.isArray(scene.children)) {
+        const toRemove = [];
+        for (let i = 0; i < scene.children.length; i++) {
+          const ch = scene.children[i];
+          if (!ch || !ch.userData || !ch.userData.isRemotePlayer) continue;
+          const pid = ch.userData.playerId;
+          const rp = pid && state.remotePlayers ? state.remotePlayers[pid] : null;
+          if (!rp || rp.mesh !== ch) toRemove.push(ch);
+        }
+        toRemove.forEach((mesh) => {
+          scene.remove(mesh);
+          swept++;
+        });
+      }
+      if (typeof document !== 'undefined' && document.querySelectorAll) {
+        const labels = document.querySelectorAll('[data-remote-uid]');
+        labels.forEach((el) => {
+          const uid = el.getAttribute('data-remote-uid');
+          if (!uid || !state.remotePlayers || !state.remotePlayers[uid]) {
+            if (el.parentNode) el.parentNode.removeChild(el);
+            swept++;
+          }
+        });
+      }
+      return swept;
     }
     function clearAllRemotePlayersLocal() {
       Object.keys(state.remotePlayers || {}).forEach((pid) => removeRemotePlayer(pid));
+      if (typeof localPeers === 'object' && localPeers) {
+        Object.keys(localPeers).forEach((pid) => { delete localPeers[pid]; });
+      }
+      sweepOrphanPlayerMeshes();
       const zoneCount = state.started ? 1 : 0;
       const selfRoster = state.started
         ? [{ uid: mySessionId, nickname: state.nickname, role: state.role, zone: state.zone }]
@@ -2425,16 +2469,30 @@
         if (!rp || !isPlayerEntryFresh(rp.data, nowMs)) {
           ghostIds.push(pid);
           removeRemotePlayer(pid);
+          if (typeof localPeers === 'object' && localPeers) delete localPeers[pid];
           removedCount++;
         }
       });
+      if (typeof localPeers === 'object' && localPeers) {
+        Object.keys(localPeers).forEach((pid) => {
+          if (!isPlayerEntryFresh(localPeers[pid], nowMs)) {
+            delete localPeers[pid];
+            if (!ghostIds.includes(pid)) { ghostIds.push(pid); removedCount++; }
+          }
+        });
+      }
+      const sweptOrphans = sweepOrphanPlayerMeshes();
+      removedCount += sweptOrphans;
       if (isOnline && db && dbRef && dbRemove && state.roomId && (state.role === 'teacher' || manualToast)) {
         ghostIds.forEach((gid) => {
           dbRemove(dbRef(db, `rooms/${state.roomId}/players/${gid}`)).catch(() => {});
         });
         if (manualToast && typeof dbGet === 'function') {
           dbGet(dbRef(db, `rooms/${state.roomId}/players`)).then((snap) => {
-            if (!snap || !snap.exists()) return;
+            if (!snap || !snap.exists()) {
+              showToast(removedCount > 0 ? `👻 유령 접속자 ${removedCount}명을 정리했습니다!` : '👻 45초 만료 유령이 없습니다. 계속 남으면 [선생님 제외 전원 제거]를 누르세요!');
+              return;
+            }
             const val = snap.val();
             if (!val || typeof val !== 'object') return;
             let rtdbRemoved = 0;
@@ -2446,9 +2504,9 @@
               }
             });
             const total = removedCount + rtdbRemoved;
-            showToast(total > 0 ? `👻 유령 접속자 ${total}명을 즉시 정리했습니다!` : '👻 현재 정리할 유령 접속자가 없습니다.');
+            showToast(total > 0 ? `👻 유령 접속자 ${total}명을 즉시 정리했습니다!` : '👻 45초 만료 유령이 없습니다. 계속 남으면 [선생님 제외 전원 제거]를 누르세요!');
           }).catch(() => {
-            showToast(removedCount > 0 ? `👻 유령 접속자 ${removedCount}명을 정리했습니다!` : '👻 현재 정리할 유령 접속자가 없습니다.');
+            showToast(removedCount > 0 ? `👻 유령 접속자 ${removedCount}명을 정리했습니다!` : '👻 45초 만료 유령이 없습니다. 계속 남으면 [선생님 제외 전원 제거]를 누르세요!');
           });
           if (typeof releaseStaleGymBallHolder === 'function') releaseStaleGymBallHolder();
           updateRoomSyncDiag();
@@ -2457,17 +2515,72 @@
       }
       if (typeof releaseStaleGymBallHolder === 'function') releaseStaleGymBallHolder();
       if (manualToast) {
-        showToast(removedCount > 0 ? `👻 유령 접속자 ${removedCount}명을 정리했습니다!` : '👻 현재 정리할 유령 접속자가 없습니다.');
+        showToast(removedCount > 0 ? `👻 유령 접속자 ${removedCount}명을 정리했습니다!` : '👻 45초 만료 유령이 없습니다. 계속 남으면 [선생님 제외 전원 제거]를 누르세요!');
       }
       updateRoomSyncDiag();
       return removedCount;
+    }
+    function kickAllExceptSelf(skipConfirm = false) {
+      if (state.role !== 'teacher') return 0;
+      if (!skipConfirm && typeof confirm === 'function' && !confirm('나(선생님)를 제외한 모든 접속자/유령을 즉시 제거할까요?\n(실제 접속 중인 기기는 잠시 뒤 자동으로 본인만 다시 연결됩니다.)')) {
+        return 0;
+      }
+      const ts = Math.max(Date.now(), (window._lastResetTs || 0) + 1);
+      window._lastResetTs = ts;
+      const localCount = Object.keys(state.remotePlayers || {}).length;
+      clearAllRemotePlayersLocal();
+      let kickedCount = localCount;
+      if (isOnline && db && dbRef && dbRemove && state.roomId) {
+        window._resetPurgeInProgress = true;
+        const playersPath = `rooms/${state.roomId}/players`;
+        const doBroadcast = () => {
+          if (typeof dbUpdate === 'function') {
+            dbUpdate(dbRef(db, `rooms/${state.roomId}/live`), {
+              reset: sanitizeRtdbData({ scope: 'kick_ghosts', ts, sender: mySessionId })
+            }).catch(() => {});
+          }
+        };
+        if (typeof dbGet === 'function') {
+          dbGet(dbRef(db, playersPath)).then((snap) => {
+            const val = (snap && snap.exists()) ? snap.val() : null;
+            const removals = [];
+            if (val && typeof val === 'object') {
+              Object.keys(val).forEach((pid) => {
+                if (pid === mySessionId) return;
+                removals.push(dbRemove(dbRef(db, `${playersPath}/${pid}`)).catch(() => {}));
+              });
+            }
+            if (removals.length > kickedCount) kickedCount = removals.length;
+            return Promise.all(removals);
+          }).catch(() => {}).finally(() => {
+            window._resetPurgeInProgress = false;
+            if (typeof registerPlayerOnDisconnect === 'function') registerPlayerOnDisconnect(state.roomId);
+            if (typeof syncMyState === 'function') syncMyState(true);
+            doBroadcast();
+          });
+        } else {
+          dbRemove(dbRef(db, playersPath)).finally(() => {
+            window._resetPurgeInProgress = false;
+            if (typeof registerPlayerOnDisconnect === 'function') registerPlayerOnDisconnect(state.roomId);
+            if (typeof syncMyState === 'function') syncMyState(true);
+            doBroadcast();
+          });
+        }
+      } else if (localChannel) {
+        localChannel.postMessage({ type: 'room_reset', sender: mySessionId, payload: { scope: 'kick_ghosts', ts } });
+      }
+      if (typeof releaseStaleGymBallHolder === 'function') releaseStaleGymBallHolder();
+      updateRoomSyncDiag();
+      showToast(`🧹 선생님 제외 전원(${kickedCount}명)을 즉시 제거했습니다!`);
+      return kickedCount;
     }
 
     function updateRoomSyncDiag() {
       const el = document.getElementById('room-sync-diag');
       if (!el) return;
       const shortId = (typeof mySessionId === 'string' && mySessionId) ? mySessionId.slice(0, 8) : '-';
-      el.textContent = `방:${state.roomId} | 내ID:${shortId} | 활성:${rtdbLastActiveCount}명 | 쓰기:${rtdbWriteStatus} | 읽기:${rtdbReadStatus}`;
+      const meshCnt = countRemoteMeshesInScene();
+      el.textContent = `방:${state.roomId} | 내ID:${shortId} | 활성:${rtdbLastActiveCount}명(원격3D:${meshCnt}) | 쓰기:${rtdbWriteStatus} | 읽기:${rtdbReadStatus}`;
     }
 
     function updateNetBadge(mode, tip = '') {
@@ -2535,6 +2648,12 @@
         const msg = ev.data;
         if (!msg || msg.sender === mySessionId) return;
         if (msg.type === 'state') {
+          if (!isPlayerEntryFresh(msg.payload, Date.now())) {
+            delete localPeers[msg.sender];
+            removeRemotePlayer(msg.sender);
+            refreshLocalRoster();
+            return;
+          }
           localPeers[msg.sender] = msg.payload;
           updateRemotePlayer(msg.sender, msg.payload);
           refreshLocalRoster();
@@ -2777,6 +2896,7 @@
         Object.keys(state.remotePlayers).forEach(pid => {
           if (!activeIds.has(pid)) removeRemotePlayer(pid);
         });
+        sweepOrphanPlayerMeshes();
 
         rtdbLastActiveCount = roster.length;
         renderRosterUI(roster, zoneCount);
@@ -9792,8 +9912,17 @@
         : Math.max(Number(resetTs) || Date.now(), window._lastResetTs || 0);
       window._lastResetTs = Math.max(window._lastResetTs || 0, ts);
 
+      const isKickGhosts = scope === 'kick_ghosts';
       const isAll = scope === 'all' || scope === 'factory_all';
       const isFactory = scope === 'factory_all';
+      if (isKickGhosts) {
+        if (typeof clearAllRemotePlayersLocal === 'function') clearAllRemotePlayersLocal();
+        if (!broadcast && typeof syncMyState === 'function' && state.started) {
+          setTimeout(() => syncMyState(true), 1800);
+        }
+        if (typeof updateRoomSyncDiag === 'function') updateRoomSyncDiag();
+        return;
+      }
 
       if (scope === 'soccer' || isAll) {
         window._lastSoccerResetTs = Math.max(window._lastSoccerResetTs || 0, ts);
@@ -10255,9 +10384,12 @@
       if (!rp) {
         const _rCostumesInit = normalizeCostumesList(data.costumes, data.costume);
         const mesh = createVoxelCharacter(data.color || '#3B82F6', _rCostumesInit, remoteGender, data.role || 'student');
+        mesh.userData.isRemotePlayer = true;
+        mesh.userData.playerId = uid;
         scene.add(mesh);
         const labelEl = createLabelElement(data.nickname || '친구', data.role || 'student');
         labelEl.dataset.role = data.role || 'student';
+        labelEl.dataset.remoteUid = uid;
         rp = { data, mesh, labelEl, targetPos: new THREE.Vector3(data.x || 0, data.y || 0, data.z || 0), lastChatTs: 0, lastEmojiTs: 0 };
         mesh.position.copy(rp.targetPos);
         state.remotePlayers[uid] = rp;
@@ -10267,7 +10399,12 @@
         scene.remove(rp.mesh);
         const _rCostumesRe = normalizeCostumesList(data.costumes, data.costume);
         rp.mesh = createVoxelCharacter(data.color || '#3B82F6', _rCostumesRe, remoteGender, data.role || 'student');
-        if (rp.labelEl) rp.labelEl.dataset.role = data.role || 'student';
+        rp.mesh.userData.isRemotePlayer = true;
+        rp.mesh.userData.playerId = uid;
+        if (rp.labelEl) {
+          rp.labelEl.dataset.role = data.role || 'student';
+          rp.labelEl.dataset.remoteUid = uid;
+        }
         rp.mesh.position.copy(prevPos);
         rp.mesh.rotation.y = prevRot;
         scene.add(rp.mesh);
@@ -11072,6 +11209,10 @@
     document.getElementById('btn-gm-purge-ghosts').addEventListener('click', () => {
       if (state.role !== 'teacher') return;
       purgeGhostPlayers(true);
+    });
+    document.getElementById('btn-gm-kick-others').addEventListener('click', () => {
+      if (state.role !== 'teacher') return;
+      kickAllExceptSelf(false);
     });
     setInterval(() => {
       if (state.started) purgeGhostPlayers(false);
