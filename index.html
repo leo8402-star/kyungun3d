@@ -746,7 +746,7 @@
                 <span id="hud-zone-name" class="font-game text-xs sm:text-base text-slate-800 leading-tight">야외 운동장</span>
                 <span id="hud-room-tag" class="text-[10px] font-bold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-md">방 101</span>
                 <span id="hud-net-status" class="text-[10px] font-bold bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-md">연결 중</span>
-                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v39</span>
+                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v40</span>
               </div>
               <div class="text-[10px] sm:text-[11px] font-bold text-slate-500">
                 현재 구역 <span id="hud-zone-count" class="text-sky-600">1</span>명 / 방 전체 <span id="hud-total-count" class="text-emerald-600">1</span>명
@@ -765,15 +765,17 @@
             <span id="hud-buff-text">스피드 업 30s</span>
           </div>
 
-          <!-- Compact Exploration Compass (Outdoor) -->
+          <!-- V39: Treasure Count & Quiz Progress Badge (Outdoor) -->
           <div id="hud-compass" class="hidden bg-white/90 backdrop-blur text-slate-800 px-2.5 py-1.5 rounded-2xl font-bold text-[11px] sm:text-xs flex items-center gap-1.5 border-2 border-emerald-400 shadow">
-            <span id="hud-compass-arrow" class="text-sm leading-none text-emerald-600 font-black">💎</span>
+            <span id="hud-compass-arrow" class="text-sm leading-none text-emerald-600 font-black hidden">▲</span>
             <span id="hud-compass-label">숨겨진 보물 6개 남음</span>
           </div>
-
-          <!-- V39: 20-Quiz Milestone Power Countdown Badge (30s) -->
-          <div id="hud-student-power-badge" class="hidden bg-fuchsia-600 text-white px-2.5 py-1.5 rounded-2xl font-game text-[11px] sm:text-xs flex items-center gap-1 border-2 border-amber-300 shadow">
-            <span id="hud-student-power-text">🦖 거인화 30초</span>
+          <div id="hud-quiz-progress" title="보물 퀴즈 20개마다 거인/소인/비행 보상!" class="bg-purple-100/95 backdrop-blur text-purple-900 px-2.5 py-1.5 rounded-2xl font-bold text-[11px] sm:text-xs flex items-center gap-1 border-2 border-purple-400 shadow">
+            <span>🧩</span>
+            <span id="hud-quiz-progress-text">보물 퀴즈 0/20</span>
+          </div>
+          <div id="hud-reward-power-badge" class="hidden bg-gradient-to-r from-indigo-500 to-fuchsia-500 text-white px-2.5 py-1.5 rounded-2xl font-game text-[11px] sm:text-xs flex items-center gap-1 border-2 border-white shadow animate-pulse">
+            <span id="hud-reward-power-text">🦖 거인화 30s</span>
           </div>
 
           <!-- Surprise Fever Time Badge -->
@@ -1384,6 +1386,32 @@
   </div>
 
   <!-- Quiz Modal -->
+
+  <!-- V39: Quiz 20 Milestone 3-Choice Power Reward Modal -->
+  <div id="modal-quiz-reward" class="modal-backdrop">
+    <div class="voxel-card p-6 w-[94vw] max-w-md text-center relative">
+      <div class="inline-block bg-gradient-to-r from-amber-400 to-fuchsia-500 text-white text-xs font-black px-3 py-1 rounded-full mb-2 shadow">
+        🎉 보물 퀴즈 <span id="quiz-reward-milestone">20</span>개 달성 보상!
+      </div>
+      <h2 class="font-game text-2xl text-slate-800 mb-1">특별 능력을 하나 고르세요!</h2>
+      <p class="text-xs text-slate-500 mb-4">선택한 능력은 <strong>30초</strong> 동안 지속되며 끝나면 안전하게 원래 상태로 돌아와요.</p>
+      <div class="grid grid-cols-1 gap-2.5 mb-2">
+        <button id="btn-reward-giant" type="button" class="btn-voxel w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-white font-game text-base border-2 border-amber-200 flex items-center justify-between shadow-lg">
+          <span>🦖 거인화 (30초)</span>
+          <span class="text-xs bg-white/25 px-2 py-0.5 rounded-full">1.85배 변신</span>
+        </button>
+        <button id="btn-reward-mini" type="button" class="btn-voxel w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-game text-base border-2 border-emerald-200 flex items-center justify-between shadow-lg">
+          <span>🐜 소인화 (30초)</span>
+          <span class="text-xs bg-white/25 px-2 py-0.5 rounded-full">0.55배 변신</span>
+        </button>
+        <button id="btn-reward-fly" type="button" class="btn-voxel w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-white font-game text-base border-2 border-sky-200 flex items-center justify-between shadow-lg">
+          <span>🕊️ 하늘 날기 (30초)</span>
+          <span class="text-xs bg-white/25 px-2 py-0.5 rounded-full">자유 비행</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div id="modal-quiz" class="modal-backdrop" onclick="if(event.target === this) closeModal('modal-quiz')">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 text-center shadow-2xl border-4 border-purple-400 relative">
       <button type="button" onclick="closeModal('modal-quiz')" aria-label="닫기"
@@ -1392,34 +1420,6 @@
       <h2 id="quiz-question" class="font-game text-xl text-slate-800 mb-4 leading-snug">질문 내용</h2>
       <div id="quiz-options" class="space-y-2.5 mb-4"></div>
       <button type="button" onclick="closeModal('modal-quiz')" class="btn-voxel w-full py-2 rounded-xl bg-slate-200 text-slate-700 font-game text-base">닫기</button>
-    </div>
-  </div>
-
-
-  <!-- V39: 20-Quiz Milestone 3-Choice Power Reward Modal -->
-  <div id="modal-quiz-power" class="modal-backdrop">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-6 text-center shadow-2xl border-4 border-amber-400 relative">
-      <div class="inline-block bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full mb-2">🎉 보물 퀴즈 20개 달성 보상!</div>
-      <h2 id="quiz-power-title" class="font-game text-2xl text-slate-800 mb-2">특별 능력을 선택하세요!</h2>
-      <p class="text-xs text-slate-600 mb-4">퀴즈를 열심히 푼 보상으로 <strong>30초 동안</strong> 멋진 능력을 쓸 수 있어요!</p>
-      <div class="grid grid-cols-3 gap-2.5 mb-3">
-        <button id="btn-choose-giant" type="button" class="btn-voxel p-3.5 rounded-2xl bg-gradient-to-br from-emerald-50 to-lime-100 hover:from-emerald-100 hover:to-lime-200 border-2 border-emerald-400 flex flex-col items-center gap-1.5">
-          <span class="text-3xl sm:text-4xl">🦖</span>
-          <span class="font-game text-sm sm:text-base text-emerald-900">거인화</span>
-          <span class="text-[10px] sm:text-[11px] font-bold text-emerald-700">30초 · 1.85배!</span>
-        </button>
-        <button id="btn-choose-tiny" type="button" class="btn-voxel p-3.5 rounded-2xl bg-gradient-to-br from-pink-50 to-rose-100 hover:from-pink-100 hover:to-rose-200 border-2 border-rose-400 flex flex-col items-center gap-1.5">
-          <span class="text-3xl sm:text-4xl">🐜</span>
-          <span class="font-game text-sm sm:text-base text-rose-900">소인화</span>
-          <span class="text-[10px] sm:text-[11px] font-bold text-rose-700">30초 · 0.55배!</span>
-        </button>
-        <button id="btn-choose-fly" type="button" class="btn-voxel p-3.5 rounded-2xl bg-gradient-to-br from-sky-50 to-indigo-100 hover:from-sky-100 hover:to-indigo-200 border-2 border-sky-400 flex flex-col items-center gap-1.5">
-          <span class="text-3xl sm:text-4xl">🕊️</span>
-          <span class="font-game text-sm sm:text-base text-sky-900">하늘 날기</span>
-          <span class="text-[10px] sm:text-[11px] font-bold text-sky-700">30초 · 자유 비행!</span>
-        </button>
-      </div>
-      <div class="text-[11px] text-slate-500">비행: Space 상승 / C·Q 하강 (모바일 버튼 자동 노출)</div>
     </div>
   </div>
 
@@ -1508,33 +1508,65 @@
     const BAD_WORDS = ['바보', '멍청이', '시발', '씨발', '병신', '개새', '지랄', '존나', '미친'];
 
     const COSTUMES = [
-      { id: 'none', name: '기본 복장', icon: '👕', cost: 0, rarity: '기본' },
+      { id: 'none', name: '기본 복장', icon: '👕', cost: 0, rarity: '일반' },
       { id: 'cap', name: '파란 야구모자', icon: '🧢', cost: 2, rarity: '일반' },
       { id: 'bag', name: '노란 책가방', icon: '🎒', cost: 3, rarity: '일반' },
-      { id: 'cat_ears', name: '고양이 귀 머리띠', icon: '🐱', cost: 3, rarity: '일반' },
-      { id: 'sunflower', name: '해바라기 핀', icon: '🌻', cost: 2, rarity: '일반' },
-      { id: 'ribbon', name: '분홍 왕리본', icon: '🎀', cost: 2, rarity: '일반' },
-      { id: 'sprout', name: '새싹 머리핀', icon: '🌱', cost: 2, rarity: '일반' },
-      { id: 'sneakers', name: '번개 운동화', icon: '👟', cost: 3, rarity: '일반' },
-      { id: 'scarf', name: '무지개 목도리', icon: '🧣', cost: 3, rarity: '일반' },
-      { id: 'crown', name: '황금 왕관', icon: '👑', cost: 5, rarity: '희귀' },
+      { id: 'crown', name: '황금 왕관', icon: '👑', cost: 5, rarity: '전설' },
       { id: 'sunglasses', name: '멋쟁이 선글라스', icon: '🕶️', cost: 4, rarity: '희귀', gacha: true },
       { id: 'bunny', name: '토끼 귀 머리띠', icon: '🐰', cost: 4, rarity: '희귀', gacha: true },
-      { id: 'star_band', name: '별빛 머리띠', icon: '⭐', cost: 4, rarity: '희귀', gacha: true },
-      { id: 'wizard', name: '마법사 모자', icon: '🧙', cost: 5, rarity: '희귀', gacha: true },
-      { id: 'explorer_bag', name: '탐험가 배낭', icon: '🧭', cost: 4, rarity: '희귀', gacha: true },
-      { id: 'super_badge', name: '슈퍼 배지', icon: '🛡️', cost: 4, rarity: '희귀', gacha: true },
-      { id: 'gold_glasses', name: '황금 동그리 안경', icon: '👓', cost: 4, rarity: '희귀', gacha: true },
-      { id: 'panda_hat', name: '판다 모자', icon: '🐼', cost: 5, rarity: '희귀', gacha: true },
-      { id: 'leaf_cape', name: '행운의 클로버 망토', icon: '🍀', cost: 5, rarity: '희귀', gacha: true },
-      { id: 'cape', name: '별빛 영웅 망토', icon: '🦸', cost: 6, rarity: '전설', gacha: true },
+      { id: 'cape', name: '별빛 영웅 망토', icon: '🦸', cost: 6, rarity: '희귀', gacha: true },
       { id: 'halo', name: '황금 천사 링', icon: '😇', cost: 7, rarity: '전설', gacha: true },
-      { id: 'wing_bag', name: '천사 날개 가방', icon: '🪽', cost: 7, rarity: '전설', gacha: true },
-      { id: 'jetpack', name: '제트팩 가방', icon: '🚀', cost: 7, rarity: '전설', gacha: true },
-      { id: 'star_aura', name: '별빛 오라', icon: '✨', cost: 8, rarity: '전설', gacha: true },
-      { id: 'royal_crown', name: '다이아 왕관', icon: '💎', cost: 8, rarity: '전설', gacha: true },
-      { id: 'rainbow_wings', name: '무지개 날개', icon: '🌈', cost: 9, rarity: '전설', gacha: true }
+      // V39: 20 New Collectible Wardrobe / Treasure Reward Items
+      { id: 'cat_ears', name: '고양이 귀 머리띠', icon: '🐱', cost: 3, rarity: '일반', gacha: true },
+      { id: 'sunflower_pin', name: '해바라기 핀', icon: '🌻', cost: 2, rarity: '일반', gacha: true },
+      { id: 'ribbon', name: '왕리본 머리띠', icon: '🎀', cost: 2, rarity: '일반', gacha: true },
+      { id: 'super_badge', name: '슈퍼 스타 배지', icon: '🏅', cost: 2, rarity: '일반', gacha: true },
+      { id: 'explorer_pack', name: '탐험가 배낭', icon: '🧭', cost: 3, rarity: '일반', gacha: true },
+      { id: 'sneakers', name: '번개 스니커즈', icon: '👟', cost: 3, rarity: '일반', gacha: true },
+      { id: 'chef_hat', name: '꼬마 셰프 모자', icon: '👨‍🍳', cost: 2, rarity: '일반', gacha: true },
+      { id: 'heart_band', name: '하트 머리띠', icon: '💖', cost: 2, rarity: '일반', gacha: true },
+      { id: 'leaf_sprout', name: '새싹 머리핀', icon: '🌱', cost: 2, rarity: '일반', gacha: true },
+      { id: 'wizard_hat', name: '별빛 마법사 모자', icon: '🧙', cost: 4, rarity: '희귀', gacha: true },
+      { id: 'star_band', name: '반짝 별 머리띠', icon: '⭐', cost: 4, rarity: '희귀', gacha: true },
+      { id: 'rainbow_scarf', name: '무지개 목도리', icon: '🌈', cost: 4, rarity: '희귀', gacha: true },
+      { id: 'gold_glasses', name: '황금 안경', icon: '🤓', cost: 4, rarity: '희귀', gacha: true },
+      { id: 'flower_crown', name: '봄날 꽃 화관', icon: '🌸', cost: 4, rarity: '희귀', gacha: true },
+      { id: 'pirate_hat', name: '모험가 해적 모자', icon: '🏴‍☠️', cost: 4, rarity: '희귀', gacha: true },
+      { id: 'angel_wings', name: '천사 날개 배낭', icon: '🪽', cost: 7, rarity: '전설', gacha: true },
+      { id: 'jetpack', name: '우주 제트팩', icon: '🚀', cost: 7, rarity: '전설', gacha: true },
+      { id: 'sparkle_aura', name: '반짝이 별 오라', icon: '✨', cost: 8, rarity: '전설', gacha: true },
+      { id: 'dino_hood', name: '공룡 후드 모자', icon: '🦖', cost: 7, rarity: '전설', gacha: true },
+      { id: 'cosmic_cape', name: '은하수 망토', icon: '🌌', cost: 8, rarity: '전설', gacha: true }
     ];
+
+    function getRarityRefundStars(rarity) {
+      if (rarity === '전설') return 3;
+      if (rarity === '희귀') return 2;
+      return 1;
+    }
+
+    function grantRandomTreasureItem(sourceLabel = '보물 퀴즈') {
+      const collectibles = COSTUMES.filter(c => c.id !== 'none');
+      const unowned = collectibles.filter(c => !state.unlockedCostumes.includes(c.id));
+      let pick = null;
+      let isDuplicate = false;
+      if (unowned.length > 0) {
+        pick = unowned[Math.floor(Math.random() * unowned.length)];
+        state.unlockedCostumes.push(pick.id);
+        state.costume = pick.id;
+        if (playerMesh && playerMesh.userData && playerMesh.userData.costumeGroup) {
+          applyCostumeToGroup(playerMesh.userData.costumeGroup, pick.id);
+        }
+        saveProgress();
+        if (typeof syncMyState === 'function') syncMyState(true);
+      } else {
+        pick = collectibles[Math.floor(Math.random() * collectibles.length)];
+        isDuplicate = true;
+        const refund = getRarityRefundStars(pick.rarity);
+        addStars(refund, `${sourceLabel} 중복 환급`);
+      }
+      return { item: pick, isDuplicate };
+    }
 
     const TITLES = [
       { id: 'rookie', name: '경운초 새내기', cond: '기본 칭호' },
@@ -1699,6 +1731,67 @@
       ]
     };
 
+    // V39: 50 Elementary-Level Random Treasure Quiz Bank (국/수/사/과/영/상식/학교생활)
+    const TREASURE_QUIZ_BANK = [
+      // 국어 (8)
+      { badge: '📖 보물 퀴즈 · 국어', q: '다음 중 맞춤법이 올바른 표현은?', opts: ['내일 같이 놀러 가도 돼?', '내일 같이 놀러 가도 되?', '내일 갇이 놀러 가도 되?'], ans: 0 },
+      { badge: '📖 보물 퀴즈 · 국어', q: '"낮말은 새가 듣고 밤말은 (   )가 듣는다." 빈칸은?', opts: ['쥐', '개미', '토끼'], ans: 0 },
+      { badge: '📖 보물 퀴즈 · 국어', q: '글의 중심 생각과 그것을 뒷받침하는 문장들을 모은 묶음은?', opts: ['문단', '제목', '차례'], ans: 0 },
+      { badge: '📖 보물 퀴즈 · 국어', q: '"가는 말이 고와야 (   ) 말이 곱다." 빈칸에 알맞은 말은?', opts: ['오는', '뛰는', '작은'], ans: 0 },
+      { badge: '📖 보물 퀴즈 · 국어', q: '한글을 창제하신 조선의 임금님은?', opts: ['세종대왕', '정조', '태종'], ans: 0 },
+      { badge: '📖 보물 퀴즈 · 국어', q: '"오늘 기분이 정말 (   ) 좋다." 알맞은 말은?', opts: ['왠지', '웬지', '왼지'], ans: 0 },
+      { badge: '📖 보물 퀴즈 · 국어', q: '반대말(반의어) 짝이 바르게 연결된 것은?', opts: ['크다 - 작다', '빠르다 - 신속하다', '맑다 - 깨끗하다'], ans: 0 },
+      { badge: '📖 보물 퀴즈 · 국어', q: '독서를 한 뒤 느낀 점과 생각을 적은 글은?', opts: ['독후감', '시간표', '안내장'], ans: 0 },
+      // 수학 (8)
+      { badge: '📐 보물 퀴즈 · 수학', q: '7 × 8 은 얼마일까요?', opts: ['56', '54', '63'], ans: 0 },
+      { badge: '📐 보물 퀴즈 · 수학', q: '삼각형의 세 각의 크기를 모두 더하면 몇 도일까요?', opts: ['180도', '90도', '360도'], ans: 0 },
+      { badge: '📐 보물 퀴즈 · 수학', q: '1시간은 몇 분일까요?', opts: ['60분', '100분', '30분'], ans: 0 },
+      { badge: '📐 보물 퀴즈 · 수학', q: '1000m는 몇 km일까요?', opts: ['1km', '10km', '100km'], ans: 0 },
+      { badge: '📐 보물 퀴즈 · 수학', q: '직각은 몇 도일까요?', opts: ['90도', '45도', '180도'], ans: 0 },
+      { badge: '📐 보물 퀴즈 · 수학', q: '24 ÷ 6 의 몫은 얼마일까요?', opts: ['4', '3', '5'], ans: 0 },
+      { badge: '📐 보물 퀴즈 · 수학', q: '네 변의 길이가 모두 같고 네 각이 모두 직각인 사각형은?', opts: ['정사각형', '직각삼각형', '사다리꼴'], ans: 0 },
+      { badge: '📐 보물 퀴즈 · 수학', q: '1/2 과 크기가 같은 분수는?', opts: ['2/4', '1/3', '2/3'], ans: 0 },
+      // 사회 (7)
+      { badge: '🗺️ 보물 퀴즈 · 사회', q: '우리나라의 수도는 어디일까요?', opts: ['서울특별시', '부산광역시', '대구광역시'], ans: 0 },
+      { badge: '🗺️ 보물 퀴즈 · 사회', q: '우리나라의 국기 이름은?', opts: ['태극기', '무궁화기', '백두산기'], ans: 0 },
+      { badge: '🗺️ 보물 퀴즈 · 사회', q: '거북선을 만들어 바다를 지킨 장군은?', opts: ['이순신', '강감찬', '김유신'], ans: 0 },
+      { badge: '🗺️ 보물 퀴즈 · 사회', q: '지도에서 위쪽이 보통 가리키는 방위는?', opts: ['북쪽', '남쪽', '동쪽'], ans: 0 },
+      { badge: '🗺️ 보물 퀴즈 · 사회', q: '우리나라의 국화(나라꽃)는?', opts: ['무궁화', '개나리', '진달래'], ans: 0 },
+      { badge: '🗺️ 보물 퀴즈 · 사회', q: '물건을 사고팔 때 주고받는 돈의 우리나라 단위는?', opts: ['원', '달러', '엔'], ans: 0 },
+      { badge: '🗺️ 보물 퀴즈 · 사회', q: '어린이들이 자주 다니는 학교 앞 보호구역은?', opts: ['스쿨존(어린이 보호구역)', '고속도로', '주차장'], ans: 0 },
+      // 과학 (8)
+      { badge: '🔬 보물 퀴즈 · 과학', q: '식물이 햇빛과 물로 양분을 만드는 작용은?', opts: ['광합성', '증발', '응결'], ans: 0 },
+      { badge: '🔬 보물 퀴즈 · 과학', q: '자석의 N극과 S극은 서로 어떻게 될까요?', opts: ['서로 끌어당긴다', '서로 밀어낸다', '움직이지 않는다'], ans: 0 },
+      { badge: '🔬 보물 퀴즈 · 과학', q: '지구가 태양 주위를 한 바퀴 도는 데 걸리는 시간은?', opts: ['1년(약 365일)', '하루', '한 달'], ans: 0 },
+      { badge: '🔬 보물 퀴즈 · 과학', q: '물이 0℃ 이하로 식어서 단단하게 변한 상태는?', opts: ['얼음(고체)', '수증기(기체)', '구름'], ans: 0 },
+      { badge: '🔬 보물 퀴즈 · 과학', q: '태양계에서 가장 큰 행성은?', opts: ['목성', '화성', '지구'], ans: 0 },
+      { badge: '🔬 보물 퀴즈 · 과학', q: '우리 몸에서 숨을 쉴 때 산소를 받아들이는 기관은?', opts: ['폐(허파)', '위', '간'], ans: 0 },
+      { badge: '🔬 보물 퀴즈 · 과학', q: '전기가 잘 통하는 물질은?', opts: ['구리선(금속)', '고무장갑', '나무젓가락'], ans: 0 },
+      { badge: '🔬 보물 퀴즈 · 과학', q: '밤하늘에 보이는 지구의 유일한 자연 위성은?', opts: ['달', '금성', '수성'], ans: 0 },
+      // 영어 (7)
+      { badge: '🔤 보물 퀴즈 · 영어', q: '영어 단어 "Apple"의 뜻은?', opts: ['사과', '바나나', '포도'], ans: 0 },
+      { badge: '🔤 보물 퀴즈 · 영어', q: '"고맙습니다"를 영어로 바르게 표현한 것은?', opts: ['Thank you', 'Good night', 'Excuse me'], ans: 0 },
+      { badge: '🔤 보물 퀴즈 · 영어', q: '영어 단어 "Library"가 뜻하는 학교 장소는?', opts: ['도서관', '체육관', '급식실'], ans: 0 },
+      { badge: '🔤 보물 퀴즈 · 영어', q: '색깔 "Yellow"는 무슨 색일까요?', opts: ['노란색', '파란색', '초록색'], ans: 0 },
+      { badge: '🔤 보물 퀴즈 · 영어', q: '"What time is it?"은 무엇을 묻는 표현일까요?', opts: ['지금 몇 시인가요?', '이름이 무엇인가요?', '어디에 사나요?'], ans: 0 },
+      { badge: '🔤 보물 퀴즈 · 영어', q: '요일 중 "Sunday"는 무슨 요일일까요?', opts: ['일요일', '월요일', '토요일'], ans: 0 },
+      { badge: '🔤 보물 퀴즈 · 영어', q: '영어 숫자 "Twelve"는 몇일까요?', opts: ['12', '20', '2'], ans: 0 },
+      // 상식 (6)
+      { badge: '💡 보물 퀴즈 · 상식', q: '불이 났을 때 신고해야 하는 전화번호는?', opts: ['119', '112', '114'], ans: 0 },
+      { badge: '💡 보물 퀴즈 · 상식', q: '피아노의 "도레미파솔라시"는 모두 몇 개 음일까요?', opts: ['7개', '5개', '10개'], ans: 0 },
+      { badge: '💡 보물 퀴즈 · 상식', q: '올림픽은 보통 몇 년마다 열릴까요?', opts: ['4년', '2년', '10년'], ans: 0 },
+      { badge: '💡 보물 퀴즈 · 상식', q: '세계에서 가장 넓은 바다는?', opts: ['태평양', '대서양', '인도양'], ans: 0 },
+      { badge: '💡 보물 퀴즈 · 상식', q: '무지개의 대표적인 색깔 수는 보통 몇 가지일까요?', opts: ['7가지', '3가지', '12가지'], ans: 0 },
+      { badge: '💡 보물 퀴즈 · 상식', q: '우리나라에서 1년 중 낮이 가장 긴 날을 무엇이라고 할까요?', opts: ['하지', '동지', '입춘'], ans: 0 },
+      // 학교생활 (6)
+      { badge: '🏫 보물 퀴즈 · 학교생활', q: '복도에서 이동할 때 가장 안전한 방법은?', opts: ['우측통행으로 천천히 걷기', '전력 질주하기', '슬라이딩하기'], ans: 0 },
+      { badge: '🏫 보물 퀴즈 · 학교생활', q: '도서관에서 가장 알맞은 목소리 크기는?', opts: ['조용히 소곤소곤', '운동장처럼 크게', '박수 치며 노래'], ans: 0 },
+      { badge: '🏫 보물 퀴즈 · 학교생활', q: '손을 씻을 때 비누로 얼마나 문지르면 좋을까요?', opts: ['30초 이상 꼼꼼히', '1초만 살짝', '물로만 흔들기'], ans: 0 },
+      { badge: '🏫 보물 퀴즈 · 학교생활', q: '친구의 물건이 필요할 때 올바른 행동은?', opts: ['먼저 허락을 구하고 돌려준다', '몰래 가져간다', '그냥 버린다'], ans: 0 },
+      { badge: '🏫 보물 퀴즈 · 학교생활', q: '교실에서 마지막으로 나올 때 꼭 확인해야 할 것은?', opts: ['불·선풍기·에어컨 끄기', '창문 활짝 열기', '칠판 가리기'], ans: 0 },
+      { badge: '🏫 보물 퀴즈 · 학교생활', q: '급식을 먹을 때 올바른 태도는?', opts: ['감사한 마음으로 골고루 먹기', '음식 장난치기', '뛰어다니며 먹기'], ans: 0 }
+    ];
+
     const CHOSUNG_QUIZZES = [
       { letters: 'ㄱㅇㅊ', answer: '경운초', hint: '꿈과 사랑과 창의가 있는 우리 학교!' },
       { letters: 'ㅌㄱㄱ', answer: '태극기', hint: '교실 앞과 운동장에 휘날리는 우리나라 국기' },
@@ -1777,257 +1870,6 @@
       { id: 'lib_read', label: '도서관 빈백에서 5초 힐링 독서', reward: 1 },
       { id: 'animal_bond', label: '경운이(강아지) 또는 나비(고양이)와 교감하기', reward: 1 }
     ];
-
-
-    // =========================================================================
-    // V39: RANDOM TREASURE HUNT, 48-QUESTION POOL, & 20-QUIZ POWER BUFF (30s)
-    // =========================================================================
-    const TREASURE_QUIZ_POOL = [
-      // 국어
-      { badge: '📘 국어 보물 퀴즈', q: '다음 중 "기쁘다"와 반대되는 뜻의 낱말은?', opts: ['행복하다', '슬프다', '즐겁다', '신나다'], ans: 1 },
-      { badge: '📘 국어 보물 퀴즈', q: '세종대왕이 만드신 우리나라 글자의 이름은?', opts: ['훈민정음(한글)', '가타카나', '알파벳', '한자'], ans: 0 },
-      { badge: '📘 국어 보물 퀴즈', q: '다음 중 올바른 맞춤법은 무엇일까요?', opts: ['몇일', '며칠', '몃일', '몇칠'], ans: 1 },
-      { badge: '📘 국어 보물 퀴즈', q: '"티끌 모아 (   )"에서 빈칸에 알맞은 말은?', opts: ['바다', '태산', '구름', '별빛'], ans: 1 },
-      { badge: '📘 국어 보물 퀴즈', q: '남의 말을 흉내 내어 똑같이 하는 뜻과 가장 가까운 말은?', opts: ['독립', '따라하기', '모방', '창작'], ans: 2 },
-      { badge: '📘 국어 보물 퀴즈', q: '다음 중 받침이 "ㄱ"인 낱말은?', opts: ['하늘', '수박', '바다', '나무'], ans: 1 },
-      { badge: '📘 국어 보물 퀴즈', q: '"소 잃고 (   ) 고친다"에서 빈칸에 들어갈 말은?', opts: ['지붕', '외양간', '문턱', '창문'], ans: 1 },
-      { badge: '📘 국어 보물 퀴즈', q: '다른 사람에게 고마움을 표현할 때 가장 알맞은 말은?', opts: ['비켜', '감사합니다', '몰라요', '시끄러워'], ans: 1 },
-      // 수학
-      { badge: '📐 수학 보물 퀴즈', q: '7 × 8은 얼마일까요?', opts: ['48', '54', '56', '64'], ans: 2 },
-      { badge: '📐 수학 보물 퀴즈', q: '삼각형의 세 각의 크기를 모두 더하면 몇 도일까요?', opts: ['90도', '180도', '270도', '360도'], ans: 1 },
-      { badge: '📐 수학 보물 퀴즈', q: '100 - 37은 얼마일까요?', opts: ['53', '63', '67', '73'], ans: 1 },
-      { badge: '📐 수학 보물 퀴즈', q: '한 변이 9cm인 정사각형의 둘레는 몇 cm일까요?', opts: ['18cm', '27cm', '36cm', '81cm'], ans: 2 },
-      { badge: '📐 수학 보물 퀴즈', q: '1시간은 몇 분일까요?', opts: ['30분', '60분', '90분', '100분'], ans: 1 },
-      { badge: '📐 수학 보물 퀴즈', q: '72 ÷ 9는 얼마일까요?', opts: ['6', '7', '8', '9'], ans: 2 },
-      { badge: '📐 수학 보물 퀴즈', q: '1m는 몇 cm일까요?', opts: ['10cm', '50cm', '100cm', '1000cm'], ans: 2 },
-      { badge: '📐 수학 보물 퀴즈', q: '다음 중 짝수는 어느 것일까요?', opts: ['13', '27', '44', '59'], ans: 2 },
-      // 사회
-      { badge: '🌍 사회 보물 퀴즈', q: '대한민국의 수도는 어디일까요?', opts: ['부산', '대구', '서울', '인천'], ans: 2 },
-      { badge: '🌍 사회 보물 퀴즈', q: '우리 대구경운초등학교가 있는 도시는?', opts: ['대구광역시', '광주광역시', '대전광역시', '울산광역시'], ans: 0 },
-      { badge: '🌍 사회 보물 퀴즈', q: '지도에서 위쪽은 보통 어느 방위를 나타낼까요?', opts: ['동쪽', '서쪽', '남쪽', '북쪽'], ans: 3 },
-      { badge: '🌍 사회 보물 퀴즈', q: '대한민국 국기의 이름은 무엇일까요?', opts: ['태극기', '무궁화기', '백두산기', '아리랑기'], ans: 0 },
-      { badge: '🌍 사회 보물 퀴즈', q: '우리나라를 상징하는 국화(나라꽃)는?', opts: ['장미', '해바라기', '무궁화', '진달래'], ans: 2 },
-      { badge: '🌍 사회 보물 퀴즈', q: '도움을 요청할 때 경찰서에 거는 긴급 전화번호는?', opts: ['112', '119', '114', '131'], ans: 0 },
-      { badge: '🌍 사회 보물 퀴즈', q: '불이 났거나 응급 환자가 있을 때 거는 번호는?', opts: ['110', '112', '119', '120'], ans: 2 },
-      { badge: '🌍 사회 보물 퀴즈', q: '매년 5월 5일은 무슨 날일까요?', opts: ['한글날', '어린이날', '현충일', '광복절'], ans: 1 },
-      // 과학
-      { badge: '🔬 과학 보물 퀴즈', q: '식물이 햇빛과 물을 이용해 양분을 만드는 과정은?', opts: ['증발', '광합성', '호흡', '응결'], ans: 1 },
-      { badge: '🔬 과학 보물 퀴즈', q: '물이 얼음이 되는 온도는 몇 도일까요?', opts: ['0℃', '10℃', '50℃', '100℃'], ans: 0 },
-      { badge: '🔬 과학 보물 퀴즈', q: '지구의 유일한 자연 위성은 무엇일까요?', opts: ['태양', '화성', '달', '금성'], ans: 2 },
-      { badge: '🔬 과학 보물 퀴즈', q: '사람의 몸에서 피를 온몸으로 펌프질하는 기관은?', opts: ['폐', '위', '심장', '간'], ans: 2 },
-      { badge: '🔬 과학 보물 퀴즈', q: '자석에서 같은 극끼리 가까이하면 어떻게 될까요?', opts: ['서로 밀어낸다', '서로 끌어당긴다', '녹는다', '색이 변한다'], ans: 0 },
-      { badge: '🔬 과학 보물 퀴즈', q: '태양계에서 가장 큰 행성은 무엇일까요?', opts: ['지구', '목성', '화성', '수성'], ans: 1 },
-      { badge: '🔬 과학 보물 퀴즈', q: '나비가 되기 바로 전 단계는 무엇일까요?', opts: ['알', '애벌레', '번데기', '씨앗'], ans: 2 },
-      { badge: '🔬 과학 보물 퀴즈', q: '물이 끓기 시작하는 온도는 몇 도일까요?', opts: ['50℃', '75℃', '100℃', '150℃'], ans: 2 },
-      // 영어
-      { badge: '🔤 영어 보물 퀴즈', q: '영어 단어 "Apple"의 뜻은 무엇일까요?', opts: ['바나나', '사과', '포도', '딸기'], ans: 1 },
-      { badge: '🔤 영어 보물 퀴즈', q: '영어 단어 "School"의 뜻은 무엇일까요?', opts: ['공원', '도서관', '학교', '병원'], ans: 2 },
-      { badge: '🔤 영어 보물 퀴즈', q: '영어로 "고맙습니다"는 무엇일까요?', opts: ['Sorry', 'Hello', 'Thank you', 'Goodbye'], ans: 2 },
-      { badge: '🔤 영어 보물 퀴즈', q: '영어 단어 "Library"의 뜻은 무엇일까요?', opts: ['체육관', '도서관', '식당', '미술실'], ans: 1 },
-      { badge: '🔤 영어 보물 퀴즈', q: '영어로 숫자 "7"은 무엇일까요?', opts: ['Six', 'Seven', 'Eight', 'Nine'], ans: 1 },
-      { badge: '🔤 영어 보물 퀴즈', q: '영어 단어 "Friend"의 뜻은 무엇일까요?', opts: ['선생님', '가족', '친구', '강아지'], ans: 2 },
-      { badge: '🔤 영어 보물 퀴즈', q: '영어로 "파란색"은 무엇일까요?', opts: ['Red', 'Yellow', 'Blue', 'Green'], ans: 2 },
-      { badge: '🔤 영어 보물 퀴즈', q: '영어 단어 "Star"의 뜻은 무엇일까요?', opts: ['별', '구름', '비', '바람'], ans: 0 },
-      // 상식 & 학교생활
-      { badge: '🏫 학교생활 보물 퀴즈', q: '횡단보도를 건널 때 가장 올바른 행동은?', opts: ['뛰어간다', '초록불에 좌우 살피고 건넌다', '휴대폰을 본다', '빨간불에 건넌다'], ans: 1 },
-      { badge: '🏫 학교생활 보물 퀴즈', q: '도서관에서 지켜야 할 가장 중요한 예절은?', opts: ['큰 소리로 떠든다', '조용히 책을 읽는다', '음식을 먹는다', '뛰어다닌다'], ans: 1 },
-      { badge: '🏫 학교생활 보물 퀴즈', q: '일주일은 모두 며칠일까요?', opts: ['5일', '6일', '7일', '8일'], ans: 2 },
-      { badge: '🏫 학교생활 보물 퀴즈', q: '무지개는 보통 몇 가지 색으로 표현할까요?', opts: ['3가지', '5가지', '7가지', '10가지'], ans: 2 },
-      { badge: '🏫 학교생활 보물 퀴즈', q: '분리배출을 잘하면 우리 지구에 어떤 도움이 될까요?', opts: ['쓰레기가 늘어난다', '환경이 깨끗해진다', '공기가 나빠진다', '나무가 줄어든다'], ans: 1 },
-      { badge: '🏫 학교생활 보물 퀴즈', q: '친구와 다투었을 때 가장 좋은 해결 방법은?', opts: ['소리친다', '서로 이야기를 나누고 사과한다', '무시한다', '도망간다'], ans: 1 },
-      { badge: '🏫 학교생활 보물 퀴즈', q: '밥을 먹기 전에 가장 먼저 해야 할 위생 습관은?', opts: ['비누로 손 씻기', '뛰어다니기', '잠자기', 'TV 보기'], ans: 0 },
-      { badge: '🏫 학교생활 보물 퀴즈', q: '올림픽은 보통 몇 년마다 열릴까요?', opts: ['2년', '3년', '4년', '5년'], ans: 2 }
-    ];
-
-    // 26 safe walkable outdoor coordinates (1.0x base coords, scaled by OUTDOOR_SCALE = 1.5 -> 0 building/goal/track collisions)
-    const TREASURE_SPAWN_POOL_BASE = [
-      [-26, -24], [-18, -23], [-10, -22], [10, -22], [18, -23], [26, -24],
-      [-28, -14], [-22, -16], [22, -16], [28, -14],
-      [30, -6], [33, -10], [34, 2], [33, 10], [30, 14],
-      [-28, 12], [-26, 20], [-20, 24], [-12, 24.5], [-4, 24.5],
-      [4, 24.5], [10, 24.5], [12, 27], [-8, 27], [0, 26.5],
-      [21, 18.5]
-    ];
-    const ACTIVE_TREASURE_COUNT = 6;
-    let activeTreasures = [];
-    let treasureParentGroup = null;
-    let treasureQuizDeck = [];
-    let treasureQuizRetryAt = 0;
-
-    let studentPowerBuff = null; // { kind: 'giant'|'tiny'|'fly', until: number }
-
-    function pickNextTreasureQuiz() {
-      if (!treasureQuizDeck.length) {
-        treasureQuizDeck = TREASURE_QUIZ_POOL.map((_, i) => i);
-        for (let i = treasureQuizDeck.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [treasureQuizDeck[i], treasureQuizDeck[j]] = [treasureQuizDeck[j], treasureQuizDeck[i]];
-        }
-      }
-      const idx = treasureQuizDeck.pop();
-      return TREASURE_QUIZ_POOL[idx];
-    }
-
-    function createSubtleTreasureClue(wx, wz, poolIdx, id) {
-      const group = new THREE.Group();
-      group.position.set(wx, 0.04, wz);
-      const patch = new THREE.Mesh(
-        new THREE.CircleGeometry(0.62, 12),
-        new THREE.MeshBasicMaterial({ color: 0xFEF9C3, transparent: true, opacity: 0.36, side: THREE.DoubleSide })
-      );
-      patch.rotation.x = -Math.PI / 2;
-      patch.position.y = 0.06;
-      group.add(patch);
-      makeBox(0.18, 0.10, 0.16, 0xD6D3D1, -0.22, 0.08, 0.14, group, false, false);
-      makeBox(0.13, 0.08, 0.12, 0xE7E5E4, 0.20, 0.07, -0.12, group, false, false);
-      const sparkle = new THREE.Mesh(
-        new THREE.OctahedronGeometry(0.095, 0),
-        new THREE.MeshBasicMaterial({ color: 0xFEF08A, transparent: true, opacity: 0.6 })
-      );
-      sparkle.position.set(0, 0.28, 0);
-      group.add(sparkle);
-      if (treasureParentGroup) treasureParentGroup.add(group);
-      return {
-        id,
-        poolIdx,
-        type: 'random_treasure',
-        label: '[E] 🔍 수상한 흔적 살펴보기',
-        pos: new THREE.Vector3(wx, 0, wz),
-        radius: 3.0,
-        group,
-        sparkle,
-        phase: Math.random() * Math.PI * 2
-      };
-    }
-
-    function spawnOneRandomTreasure() {
-      if (!treasureParentGroup) return null;
-      const used = new Set(activeTreasures.map(t => t.poolIdx));
-      const candidates = [];
-      for (let i = 0; i < TREASURE_SPAWN_POOL_BASE.length; i++) {
-        if (!used.has(i)) candidates.push(i);
-      }
-      if (!candidates.length) return null;
-      const poolIdx = candidates[Math.floor(Math.random() * candidates.length)];
-      const [bx, bz] = TREASURE_SPAWN_POOL_BASE[poolIdx];
-      const wx = bx * OUTDOOR_SCALE;
-      const wz = bz * OUTDOOR_SCALE;
-      const id = 'tr_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
-      const t = createSubtleTreasureClue(wx, wz, poolIdx, id);
-      activeTreasures.push(t);
-      zoneInteractables.outdoor.push(t);
-      return t;
-    }
-
-    function initRandomTreasures(parentGroup) {
-      treasureParentGroup = parentGroup;
-      activeTreasures.forEach(t => {
-        if (t.group && t.group.parent) t.group.parent.remove(t.group);
-        const idx = zoneInteractables.outdoor.indexOf(t);
-        if (idx >= 0) zoneInteractables.outdoor.splice(idx, 1);
-      });
-      activeTreasures = [];
-      for (let i = 0; i < ACTIVE_TREASURE_COUNT; i++) {
-        spawnOneRandomTreasure();
-      }
-    }
-
-    function removeRandomTreasure(treasure) {
-      if (!treasure) return;
-      if (treasure.group && treasure.group.parent) treasure.group.parent.remove(treasure.group);
-      activeTreasures = activeTreasures.filter(t => t !== treasure);
-      zoneInteractables.outdoor = zoneInteractables.outdoor.filter(it => it !== treasure);
-      setTimeout(() => {
-        if (activeTreasures.length < ACTIVE_TREASURE_COUNT) spawnOneRandomTreasure();
-      }, 10000);
-    }
-
-    function grantRandomUnownedCostume() {
-      const unowned = COSTUMES.filter(c => c.id !== 'none' && !state.unlockedCostumes.includes(c.id));
-      if (!unowned.length) {
-        addStars(3, '모든 아이템 보유 보너스');
-        return { allOwned: true, item: null };
-      }
-      const pick = unowned[Math.floor(Math.random() * unowned.length)];
-      state.unlockedCostumes.push(pick.id);
-      saveProgress();
-      return { allOwned: false, item: pick };
-    }
-
-    function checkQuizMilestoneReward() {
-      const cnt = Number(state.treasureQuizCorrect || 0);
-      if (cnt > 0 && cnt % 20 === 0) {
-        const titleEl = document.getElementById('quiz-power-title');
-        if (titleEl) titleEl.textContent = `누적 ${cnt}문제 정답! 능력을 고르세요!`;
-        playSFX('goal');
-        spawnConfetti(playerPos, 40);
-        openModal('modal-quiz-power');
-        return true;
-      }
-      return false;
-    }
-
-    function activateStudentPowerBuff(kind) {
-      const durationMs = 30000;
-      studentPowerBuff = { kind, until: Date.now() + durationMs };
-      closeModal('modal-quiz-power');
-      const mfc = document.getElementById('mobile-flight-controls');
-      if (kind === 'fly') {
-        if (mfc) mfc.classList.remove('hidden');
-        showToast('🕊️ 30초 동안 하늘을 날 수 있어요! (Space 상승 / C·Q 하강)');
-      } else if (kind === 'tiny') {
-        showToast('🐜 30초 동안 0.55배 소인이 되었어요!');
-      } else {
-        showToast('🦖 30초 동안 1.85배 거인이 되었어요!');
-      }
-      playSFX('boost');
-      spawnConfetti(playerPos, 30);
-      syncMyState(true);
-    }
-
-    function openRandomTreasureQuiz(treasure) {
-      if (Date.now() < treasureQuizRetryAt) {
-        showToast('⏳ 잠깐만요! 곧 다시 도전할 수 있어요.');
-        return;
-      }
-      const qData = pickNextTreasureQuiz();
-      if (!qData) return;
-      document.getElementById('quiz-badge').textContent = `${qData.badge} (누적 ${Number(state.treasureQuizCorrect || 0)}/20)`;
-      document.getElementById('quiz-question').textContent = qData.q;
-      const optsEl = document.getElementById('quiz-options');
-      optsEl.innerHTML = '';
-      qData.opts.forEach((optText, idx) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'btn-voxel w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-purple-100 text-slate-800 font-bold text-sm border-2 border-slate-200 hover:border-purple-400 text-left';
-        btn.textContent = `${idx + 1}. ${optText}`;
-        btn.addEventListener('click', () => {
-          if (idx === qData.ans) {
-            closeModal('modal-quiz');
-            state.treasureQuizCorrect = Number(state.treasureQuizCorrect || 0) + 1;
-            const reward = grantRandomUnownedCostume();
-            removeRandomTreasure(treasure);
-            playSFX('chest');
-            spawnConfetti(playerPos, 28);
-            if (state.treasureQuizCorrect >= 3) unlockTitle('explorer');
-            saveProgress();
-            if (reward.allOwned) {
-              showToast(`🎉 정답! 모든 아이템 보유 중이라 별 +3! (${state.treasureQuizCorrect}/20)`);
-            } else {
-              showToast(`🎁 정답! [${reward.item.rarity}] ${reward.item.icon} ${reward.item.name} 획득! (${state.treasureQuizCorrect}/20)`);
-            }
-            checkQuizMilestoneReward();
-          } else {
-            closeModal('modal-quiz');
-            treasureQuizRetryAt = Date.now() + 1500;
-            playSFX('wrong');
-            showToast('❌ 아쉬워요! 1.5초 뒤 다른 문제로 다시 도전해 보세요!');
-          }
-        });
-        optsEl.appendChild(btn);
-      });
-      openModal('modal-quiz');
-    }
 
     const QUIZZES = {
       t1: {
@@ -2206,7 +2048,7 @@
           libFoundBooks: Array.from(new Set(state.libFoundBooks)),
           animalPetsCount: state.animalPetsCount,
           trashPicked: state.trashPicked,
-          treasureQuizCorrect: Number(state.treasureQuizCorrect || 0)
+          treasureQuizCorrect: state.treasureQuizCorrect
         };
         localStorage.setItem(SAVE_KEY, JSON.stringify(data));
       } catch (e) {}
@@ -2219,7 +2061,7 @@
         const d = JSON.parse(raw);
         if (typeof d.stars === 'number') state.stars = Math.max(0, d.stars);
         if (Array.isArray(d.unlockedCostumes)) state.unlockedCostumes = Array.from(new Set(['none', ...d.unlockedCostumes]));
-        if (d.costume && state.unlockedCostumes.includes(d.costume)) state.costume = d.costume;
+        if (d.costume && (state.role === 'teacher' || state.unlockedCostumes.includes(d.costume))) state.costume = d.costume;
         if (typeof d.petUnlocked === 'boolean') state.petUnlocked = d.petUnlocked;
         if (typeof d.petEquipped === 'boolean') state.petEquipped = d.petEquipped && state.petUnlocked;
         if (Array.isArray(d.unlockedTitles)) state.unlockedTitles = Array.from(new Set(['rookie', ...d.unlockedTitles]));
@@ -2236,7 +2078,7 @@
         if (Array.isArray(d.libFoundBooks)) state.libFoundBooks = Array.from(new Set(d.libFoundBooks));
         if (typeof d.animalPetsCount === 'number') state.animalPetsCount = d.animalPetsCount;
         if (typeof d.trashPicked === 'number') state.trashPicked = Math.max(0, d.trashPicked);
-        if (typeof d.treasureQuizCorrect === 'number') state.treasureQuizCorrect = Math.max(0, d.treasureQuizCorrect);
+        if (typeof d.treasureQuizCorrect === 'number') state.treasureQuizCorrect = Math.max(0, Math.floor(d.treasureQuizCorrect));
       } catch (e) {}
     }
     loadProgress();
@@ -2624,22 +2466,26 @@
           applySyncedGymState(msg.payload);
         } else if (msg.type === 'outdoor_soccer') {
           const p = msg.payload || {};
-          const sTs = Number(p.ts) || 0;
-          const gId = p.goalId || null;
-          const dupGoal = gId && processedSoccerGoalIds.has(gId);
-          if (!dupGoal && (!sTs || sTs >= (window._lastSoccerResetTs || 0))) {
-            if (gId) processedSoccerGoalIds.add(gId);
-            if (typeof p.blue === 'number') state.soccerScore.blue = p.blue;
-            if (typeof p.red === 'number') state.soccerScore.red = p.red;
-            if (typeof outdoorSoccerBall !== 'undefined' && outdoorSoccerBall && typeof p.x === 'number' && typeof p.z === 'number') {
-              outdoorSoccerBall.position.x = p.x;
-              outdoorSoccerBall.position.z = p.z;
-              if (p.reset && typeof outdoorBallVel !== 'undefined' && outdoorBallVel) {
+          if (p.goalId && processedSoccerGoalIds.has(p.goalId)) {
+            // V39: Duplicate goalId blocked
+          } else {
+            if (p.goalId) processedSoccerGoalIds.add(p.goalId);
+            const sTs = Number(p.ts) || 0;
+            if (!sTs || sTs >= (window._lastSoccerResetTs || 0)) {
+              if (typeof p.blue === 'number') state.soccerScore.blue = p.blue;
+              if (typeof p.red === 'number') state.soccerScore.red = p.red;
+              if (typeof outdoorSoccerBall !== 'undefined' && outdoorSoccerBall && typeof p.x === 'number' && typeof p.z === 'number') {
+                outdoorSoccerBall.position.x = p.x;
                 outdoorSoccerBall.position.y = 0.45;
-                outdoorBallVel.set(0, 0, 0);
+                outdoorSoccerBall.position.z = p.z;
+                if (p.reset && typeof outdoorBallVel !== 'undefined' && outdoorBallVel) outdoorBallVel.set(0, 0, 0);
               }
+              if (p.goalId || p.reset) {
+                soccerGoalLock = true;
+                outdoorGoalCooldownSec = Math.max(outdoorGoalCooldownSec, 3.0);
+              }
+              if (typeof updateScoreboardUI === 'function') updateScoreboardUI();
             }
-            if (typeof updateScoreboardUI === 'function') updateScoreboardUI();
           }
         } else if (msg.type === 'emote') {
           if (msg.payload && msg.payload.sender && state.remotePlayers[msg.payload.sender]) {
@@ -2980,22 +2826,26 @@
           }
         }
         if (d.soccer && d.soccer.sender !== mySessionId) {
-          const sTs = Number(d.soccer.ts) || 0;
-          const gId = d.soccer.goalId || null;
-          const dupGoal = gId && processedSoccerGoalIds.has(gId);
-          if (!dupGoal && (!sTs || sTs >= (window._lastSoccerResetTs || 0))) {
-            if (gId) processedSoccerGoalIds.add(gId);
-            if (typeof d.soccer.blue === 'number') state.soccerScore.blue = d.soccer.blue;
-            if (typeof d.soccer.red === 'number') state.soccerScore.red = d.soccer.red;
-            if (typeof outdoorSoccerBall !== 'undefined' && outdoorSoccerBall && typeof d.soccer.x === 'number' && typeof d.soccer.z === 'number') {
-              outdoorSoccerBall.position.x = d.soccer.x;
-              outdoorSoccerBall.position.z = d.soccer.z;
-              if (d.soccer.reset && typeof outdoorBallVel !== 'undefined' && outdoorBallVel) {
+          if (d.soccer.goalId && processedSoccerGoalIds.has(d.soccer.goalId)) {
+            // V39: Duplicate goalId blocked
+          } else {
+            if (d.soccer.goalId) processedSoccerGoalIds.add(d.soccer.goalId);
+            const sTs = Number(d.soccer.ts) || 0;
+            if (!sTs || sTs >= (window._lastSoccerResetTs || 0)) {
+              if (typeof d.soccer.blue === 'number') state.soccerScore.blue = d.soccer.blue;
+              if (typeof d.soccer.red === 'number') state.soccerScore.red = d.soccer.red;
+              if (typeof outdoorSoccerBall !== 'undefined' && outdoorSoccerBall && typeof d.soccer.x === 'number' && typeof d.soccer.z === 'number') {
+                outdoorSoccerBall.position.x = d.soccer.x;
                 outdoorSoccerBall.position.y = 0.45;
-                outdoorBallVel.set(0, 0, 0);
+                outdoorSoccerBall.position.z = d.soccer.z;
+                if (d.soccer.reset && typeof outdoorBallVel !== 'undefined' && outdoorBallVel) outdoorBallVel.set(0, 0, 0);
               }
+              if (d.soccer.goalId) {
+                soccerGoalLock = true;
+                outdoorGoalCooldownSec = Math.max(outdoorGoalCooldownSec, 3.0);
+              }
+              if (typeof updateScoreboardUI === 'function') updateScoreboardUI();
             }
-            if (typeof updateScoreboardUI === 'function') updateScoreboardUI();
           }
         }
       }, (err) => console.warn('RTDB roomState listener error:', err));
@@ -3039,6 +2889,84 @@
     let dancePartyUntil = 0;
     let danceAudioTimer = null;
 
+    // V39: Independent 30-second Quiz Milestone Reward Power (Giant / Mini / Fly)
+    const rewardPower = {
+      type: null, // 'giant' | 'mini' | 'fly' | null
+      until: 0,
+      durationSec: 30
+    };
+
+    function getEffectiveSizeMode() {
+      if (rewardPower.type === 'giant' && Date.now() < rewardPower.until) return 'giant';
+      if (rewardPower.type === 'mini' && Date.now() < rewardPower.until) return 'mini';
+      if (state.role === 'teacher') return teacherPowers.sizeMode || 'normal';
+      return 'normal';
+    }
+
+    function isEffectiveFlying() {
+      if (rewardPower.type === 'fly' && Date.now() < rewardPower.until) return true;
+      return state.role === 'teacher' && !!teacherPowers.flying;
+    }
+
+    function activateRewardPower(type) {
+      const durMs = 30000;
+      rewardPower.type = type;
+      rewardPower.until = Date.now() + durMs;
+      if (type === 'fly') {
+        playerPos.y = Math.max(playerPos.y, 1.2);
+        isGrounded = false;
+      } else {
+        playerPos.y = Math.max(0, playerPos.y);
+      }
+      const labelMap = {
+        giant: '🦖 거인화 발동! 30초 동안 1.85배 변신!',
+        mini: '🐜 소인화 발동! 30초 동안 0.55배 변신!',
+        fly: '🕊️ 하늘 날기 발동! 30초 동안 자유 비행! (PC: Space/C/Q)'
+      };
+      showToast(labelMap[type] || '특별 능력 발동!');
+      playSFX('goal');
+      spawnConfetti(playerPos, 32);
+      updateRewardPowerHUD();
+      if (typeof syncMyState === 'function') syncMyState(true);
+    }
+
+    function updateRewardPowerHUD() {
+      const badge = document.getElementById('hud-reward-power-badge');
+      const txt = document.getElementById('hud-reward-power-text');
+      const fc = document.getElementById('mobile-flight-controls');
+      const flyingNow = isEffectiveFlying();
+      if (fc) fc.classList.toggle('hidden', !(flyingNow && state.started));
+      if (!badge || !txt) return;
+      if (rewardPower.type && Date.now() < rewardPower.until) {
+        const rem = Math.max(1, Math.ceil((rewardPower.until - Date.now()) / 1000));
+        const icons = { giant: '🦖 거인화', mini: '🐜 소인화', fly: '🕊️ 비행' };
+        txt.textContent = `${icons[rewardPower.type] || '✨ 능력'} ${rem}s`;
+        badge.classList.remove('hidden');
+      } else {
+        if (rewardPower.type) {
+          const prev = rewardPower.type;
+          rewardPower.type = null;
+          rewardPower.until = 0;
+          if (prev === 'fly') {
+            playerPos.y = 0;
+            playerVelY = 0;
+            isGrounded = true;
+            showToast('🕊️ 비행 시간이 끝나 안전하게 착지했어요!');
+          } else {
+            showToast('📏 변신 시간이 끝나 원래 크기로 돌아왔어요!');
+          }
+          if (typeof syncMyState === 'function') syncMyState(true);
+        }
+        badge.classList.add('hidden');
+      }
+    }
+
+    function updateQuizProgressHUD() {
+      const cur = (state.treasureQuizCorrect || 0) % 20;
+      const total = state.treasureQuizCorrect || 0;
+      setTextIfChanged('hud-quiz-progress-text', `보물 퀴즈 ${cur}/20 (누적 ${total})`);
+    }
+
     function getSizeMultiplier(mode) {
       if (mode === 'giant') return 1.85;
       if (mode === 'mini') return 0.55;
@@ -3050,8 +2978,7 @@
       const isT = !!mesh.userData.isTeacher;
       const baseX = isT ? 1.34 : 1.0;
       const baseY = isT ? 1.35 : 1.0;
-      const _sm = sizeMode || 'normal';
-      const mul = _sm === 'giant' ? 1.85 : (_sm === 'tiny' ? 0.55 : (isT ? getSizeMultiplier(_sm) : 1.0));
+      const mul = getSizeMultiplier(sizeMode || 'normal');
       mesh.scale.set(baseX * mul, baseY * mul, baseX * mul);
       if (mesh.userData.heroGroup) {
         mesh.userData.heroGroup.visible = !!(isT && isHero);
@@ -3131,7 +3058,7 @@
       setTxt('btn-gm-freeze', timeFreezeActive ? '▶ 시간 재개하기' : '⏸ 시간 멈추기');
       setTxt('btn-gm-flash', teacherPowers.flashDash ? '⚡ 초스피드 ON' : '⚡ 초스피드 대시');
       const fc = document.getElementById('mobile-flight-controls');
-      if (fc) fc.classList.toggle('hidden', !(state.role === 'teacher' && teacherPowers.flying && state.started));
+      if (fc) fc.classList.toggle('hidden', !(isEffectiveFlying() && state.started));
     }
 
     function toggleHeroMode() {
@@ -3346,10 +3273,9 @@
       const ry = r2(playerPos.y);
       const rz = r2(playerPos.z);
       const rRot = r2(playerMesh.rotation.y);
-      const _qpKind = (typeof studentPowerBuff !== 'undefined' && studentPowerBuff && Date.now() < studentPowerBuff.until) ? studentPowerBuff.kind : null;
       const heroMode = state.role === 'teacher' ? !!teacherPowers.heroMode : false;
-      const heroFlying = (state.role === 'teacher' && !!teacherPowers.flying) || (_qpKind === 'fly');
-      const heroSize = _qpKind === 'giant' ? 'giant' : (_qpKind === 'tiny' ? 'tiny' : (state.role === 'teacher' ? (teacherPowers.sizeMode || 'normal') : 'normal'));
+      const heroFlying = isEffectiveFlying();
+      const heroSize = getEffectiveSizeMode();
       const sig = `${state.roomId}|${state.zone}|${rx}|${ry}|${rz}|${rRot}|${state.nickname}|${state.role}|${state.color}|${state.costume}|${state.selectedTitle}|${state.petEquipped}|${heroMode}|${heroFlying}|${heroSize}`;
 
       // Skip redundant writes when nothing changed (saves RTDB bandwidth)
@@ -3485,8 +3411,8 @@
       seesawPivot: null,
       seesawCenter: new THREE.Vector3(25.5, 0.72, 27.8),
       barCenter: new THREE.Vector3(25.5, 2.25, 22.8),
-      slideTop: new THREE.Vector3(32.0, 2.55, 23.6),
-      slideBottom: new THREE.Vector3(32.0, 0.16, 28.6)
+      slideTop: new THREE.Vector3(32.0 * OUTDOOR_SCALE, 2.55 * OUTDOOR_SCALE, 23.6 * OUTDOOR_SCALE),
+      slideBottom: new THREE.Vector3(32.0 * OUTDOOR_SCALE, 0.16 * OUTDOOR_SCALE, 28.6 * OUTDOOR_SCALE)
     };
     let activeRide = null; // { type: 'swing'|'seesaw'|'bars'|'slide', t: 0, exitPos: THREE.Vector3 }
 
@@ -3555,98 +3481,104 @@
         halo.position.set(0, 2.38, 0);
         costumeGroup.add(halo);
       } else if (costumeId === 'cat_ears') {
-        makeBox(0.9, 0.1, 0.16, 0x1E293B, 0, 2.12, 0, costumeGroup);
-        makeBox(0.24, 0.28, 0.14, 0x1E293B, -0.28, 2.28, 0, costumeGroup);
-        makeBox(0.24, 0.28, 0.14, 0x1E293B, 0.28, 2.28, 0, costumeGroup);
-        makeBox(0.12, 0.16, 0.08, 0xF9A8D4, -0.28, 2.26, 0.06, costumeGroup);
-        makeBox(0.12, 0.16, 0.08, 0xF9A8D4, 0.28, 2.26, 0.06, costumeGroup);
-      } else if (costumeId === 'sunflower') {
-        makeBox(0.1, 0.28, 0.08, 0x16A34A, 0.34, 2.22, 0.12, costumeGroup);
-        makeBox(0.32, 0.32, 0.1, 0xFACC15, 0.34, 2.38, 0.12, costumeGroup);
-        makeBox(0.16, 0.16, 0.12, 0x78350F, 0.34, 2.38, 0.14, costumeGroup);
+        makeBox(0.92, 0.1, 0.14, 0x334155, 0, 2.12, 0, costumeGroup);
+        makeBox(0.24, 0.34, 0.12, 0x1E293B, -0.3, 2.28, 0, costumeGroup);
+        makeBox(0.12, 0.2, 0.06, 0xF9A8D4, -0.3, 2.26, 0.06, costumeGroup);
+        makeBox(0.24, 0.34, 0.12, 0x1E293B, 0.3, 2.28, 0, costumeGroup);
+        makeBox(0.12, 0.2, 0.06, 0xF9A8D4, 0.3, 2.26, 0.06, costumeGroup);
+      } else if (costumeId === 'sunflower_pin') {
+        makeBox(0.28, 0.28, 0.08, 0xFACC15, 0.34, 2.08, 0.22, costumeGroup);
+        makeBox(0.14, 0.14, 0.1, 0x78350F, 0.34, 2.08, 0.25, costumeGroup);
       } else if (costumeId === 'ribbon') {
-        makeBox(0.28, 0.2, 0.12, 0xEC4899, -0.22, 2.18, 0.14, costumeGroup);
-        makeBox(0.28, 0.2, 0.12, 0xEC4899, 0.22, 2.18, 0.14, costumeGroup);
-        makeBox(0.16, 0.16, 0.14, 0xF472B6, 0, 2.18, 0.15, costumeGroup);
-      } else if (costumeId === 'sprout') {
-        makeBox(0.08, 0.34, 0.08, 0x22C55E, 0, 2.26, 0, costumeGroup);
-        makeBox(0.24, 0.1, 0.14, 0x4ADE80, -0.14, 2.42, 0, costumeGroup);
-        makeBox(0.24, 0.1, 0.14, 0x4ADE80, 0.14, 2.42, 0, costumeGroup);
-      } else if (costumeId === 'sneakers') {
-        makeBox(0.36, 0.16, 0.52, 0xEF4444, -0.22, 0.10, 0.08, costumeGroup);
-        makeBox(0.36, 0.16, 0.52, 0xEF4444, 0.22, 0.10, 0.08, costumeGroup);
-        makeBox(0.38, 0.06, 0.54, 0xFACC15, -0.22, 0.04, 0.08, costumeGroup);
-        makeBox(0.38, 0.06, 0.54, 0xFACC15, 0.22, 0.04, 0.08, costumeGroup);
-      } else if (costumeId === 'scarf') {
-        const scCols = [0xEF4444, 0xF59E0B, 0x10B981, 0x3B82F6];
-        scCols.forEach((col, i) => {
-          makeBox(0.24, 0.18, 0.64, col, -0.34 + i * 0.225, 1.38, 0, costumeGroup);
-        });
-        makeBox(0.22, 0.44, 0.1, 0xEC4899, 0.26, 1.12, 0.36, costumeGroup);
-      } else if (costumeId === 'star_band') {
-        makeBox(0.92, 0.1, 0.16, 0x38BDF8, 0, 2.14, 0, costumeGroup);
-        makeBox(0.26, 0.26, 0.12, 0xFDE047, 0, 2.34, 0.08, costumeGroup);
-      } else if (costumeId === 'wizard') {
-        makeBox(1.26, 0.12, 1.26, 0x4C1D95, 0, 2.08, 0, costumeGroup);
-        makeBox(0.76, 0.42, 0.76, 0x5B21B6, 0, 2.34, 0, costumeGroup);
-        makeBox(0.46, 0.42, 0.46, 0x6D28D9, 0, 2.72, 0, costumeGroup);
-        makeBox(0.2, 0.28, 0.2, 0xFDE047, 0, 3.04, 0, costumeGroup);
-      } else if (costumeId === 'explorer_bag') {
-        makeBox(0.78, 0.86, 0.42, 0x92400E, 0, 1.0, -0.46, costumeGroup);
-        makeBox(0.56, 0.28, 0.14, 0xD97706, 0, 1.08, -0.7, costumeGroup);
-        makeBox(0.22, 0.22, 0.12, 0x38BDF8, 0.2, 0.82, -0.7, costumeGroup);
+        makeBox(0.94, 0.1, 0.16, 0xEC4899, 0, 2.12, 0, costumeGroup);
+        makeBox(0.32, 0.22, 0.12, 0xF43F5E, -0.22, 2.24, 0.14, costumeGroup);
+        makeBox(0.32, 0.22, 0.12, 0xF43F5E, 0.22, 2.24, 0.14, costumeGroup);
+        makeBox(0.14, 0.14, 0.14, 0xFDE047, 0, 2.24, 0.18, costumeGroup);
       } else if (costumeId === 'super_badge') {
-        makeBox(0.28, 0.32, 0.08, 0xFACC15, 0, 1.18, 0.35, costumeGroup);
-        makeBox(0.18, 0.2, 0.1, 0xEF4444, 0, 1.18, 0.37, costumeGroup);
+        makeBox(0.28, 0.28, 0.08, 0xFACC15, 0.2, 1.18, 0.34, costumeGroup);
+        makeBox(0.14, 0.14, 0.1, 0xEF4444, 0.2, 1.18, 0.36, costumeGroup);
+      } else if (costumeId === 'explorer_pack') {
+        makeBox(0.78, 0.86, 0.42, 0x92400E, 0, 1.0, -0.46, costumeGroup);
+        makeBox(0.58, 0.26, 0.1, 0xD97706, 0, 1.16, -0.68, costumeGroup);
+        makeBox(0.22, 0.22, 0.08, 0x38BDF8, 0, 0.82, -0.68, costumeGroup);
+      } else if (costumeId === 'sneakers') {
+        makeBox(0.38, 0.16, 0.56, 0xEF4444, -0.2, -0.18, 0.08, costumeGroup);
+        makeBox(0.38, 0.16, 0.56, 0x3B82F6, 0.2, -0.18, 0.08, costumeGroup);
+        makeBox(0.4, 0.06, 0.58, 0xFFFFFF, -0.2, -0.25, 0.08, costumeGroup);
+        makeBox(0.4, 0.06, 0.58, 0xFFFFFF, 0.2, -0.25, 0.08, costumeGroup);
+      } else if (costumeId === 'chef_hat') {
+        makeBox(0.76, 0.34, 0.76, 0xFFFFFF, 0, 2.16, 0, costumeGroup);
+        makeBox(0.92, 0.34, 0.92, 0xF8FAFC, 0, 2.46, 0, costumeGroup);
+      } else if (costumeId === 'heart_band') {
+        makeBox(0.92, 0.1, 0.14, 0xFB7185, 0, 2.12, 0, costumeGroup);
+        makeBox(0.28, 0.24, 0.1, 0xF43F5E, 0, 2.34, 0.06, costumeGroup);
+      } else if (costumeId === 'leaf_sprout') {
+        makeBox(0.06, 0.28, 0.06, 0x16A34A, 0, 2.22, 0, costumeGroup);
+        makeBox(0.26, 0.12, 0.12, 0x4ADE80, -0.14, 2.34, 0, costumeGroup);
+        makeBox(0.26, 0.12, 0.12, 0x22C55E, 0.14, 2.34, 0, costumeGroup);
+      } else if (costumeId === 'wizard_hat') {
+        makeBox(1.24, 0.1, 1.24, 0x4C1D95, 0, 2.02, 0, costumeGroup);
+        makeBox(0.76, 0.42, 0.76, 0x6D28D9, 0, 2.24, 0, costumeGroup);
+        makeBox(0.46, 0.4, 0.46, 0x7C3AED, 0, 2.6, 0, costumeGroup);
+        makeBox(0.22, 0.24, 0.22, 0xFACC15, 0, 2.9, 0, costumeGroup);
+      } else if (costumeId === 'star_band') {
+        makeBox(0.92, 0.1, 0.14, 0x38BDF8, 0, 2.12, 0, costumeGroup);
+        makeBox(0.26, 0.26, 0.1, 0xFDE047, -0.26, 2.4, 0, costumeGroup);
+        makeBox(0.26, 0.26, 0.1, 0xFDE047, 0.26, 2.4, 0, costumeGroup);
+      } else if (costumeId === 'rainbow_scarf') {
+        const rCols = [0xEF4444, 0xF59E0B, 0x22C55E, 0x3B82F6];
+        rCols.forEach((col, i) => {
+          makeBox(0.96 - i * 0.04, 0.08, 0.84 - i * 0.04, col, 0, 1.48 - i * 0.07, 0, costumeGroup);
+        });
+        makeBox(0.22, 0.56, 0.12, 0xEC4899, 0.24, 1.15, 0.42, costumeGroup);
       } else if (costumeId === 'gold_glasses') {
-        const ringL = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.025, 6, 14), new THREE.MeshBasicMaterial({ color: 0xFACC15 }));
-        ringL.position.set(-0.2, 1.76, 0.45);
-        const ringR = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.025, 6, 14), new THREE.MeshBasicMaterial({ color: 0xFACC15 }));
-        ringR.position.set(0.2, 1.76, 0.45);
-        costumeGroup.add(ringL, ringR);
-        makeBox(0.12, 0.04, 0.05, 0xFACC15, 0, 1.76, 0.45, costumeGroup);
-      } else if (costumeId === 'panda_hat') {
-        makeBox(0.98, 0.34, 0.98, 0xF8FAFC, 0, 2.04, 0, costumeGroup);
-        makeBox(0.28, 0.28, 0.18, 0x0F172A, -0.36, 2.28, 0, costumeGroup);
-        makeBox(0.28, 0.28, 0.18, 0x0F172A, 0.36, 2.28, 0, costumeGroup);
-      } else if (costumeId === 'leaf_cape') {
-        makeBox(0.96, 1.02, 0.1, 0x16A34A, 0, 0.9, -0.34, costumeGroup);
-        makeBox(0.26, 0.26, 0.08, 0x86EFAC, 0, 1.04, -0.4, costumeGroup);
-        makeBox(0.96, 0.12, 0.14, 0x4ADE80, 0, 1.38, -0.32, costumeGroup);
-      } else if (costumeId === 'wing_bag') {
-        makeBox(0.58, 0.68, 0.3, 0xE0F2FE, 0, 1.05, -0.42, costumeGroup);
-        makeBox(0.82, 0.32, 0.08, 0xFFFFFF, -0.68, 1.24, -0.38, costumeGroup);
-        makeBox(0.82, 0.32, 0.08, 0xFFFFFF, 0.68, 1.24, -0.38, costumeGroup);
+        makeBox(0.32, 0.18, 0.06, 0xFACC15, -0.2, 1.75, 0.45, costumeGroup);
+        makeBox(0.32, 0.18, 0.06, 0xFACC15, 0.2, 1.75, 0.45, costumeGroup);
+        makeBox(0.12, 0.05, 0.06, 0xEAB308, 0, 1.76, 0.45, costumeGroup);
+        makeBox(0.05, 0.05, 0.52, 0xEAB308, -0.42, 1.76, 0.18, costumeGroup);
+        makeBox(0.05, 0.05, 0.52, 0xEAB308, 0.42, 1.76, 0.18, costumeGroup);
+      } else if (costumeId === 'flower_crown') {
+        const fCols = [0xF472B6, 0xFDE047, 0xFFFFFF, 0xFB7185, 0xA78BFA];
+        for (let i = 0; i < 6; i++) {
+          const ang = (i / 6) * Math.PI * 2;
+          makeBox(0.2, 0.2, 0.2, fCols[i % fCols.length], Math.cos(ang) * 0.42, 2.08, Math.sin(ang) * 0.42, costumeGroup);
+        }
+      } else if (costumeId === 'pirate_hat') {
+        makeBox(1.16, 0.26, 0.88, 0x0F172A, 0, 2.1, 0, costumeGroup);
+        makeBox(0.92, 0.22, 0.52, 0x1E293B, 0, 2.28, 0, costumeGroup);
+        makeBox(0.2, 0.2, 0.08, 0xF8FAFC, 0, 2.16, 0.46, costumeGroup);
+      } else if (costumeId === 'angel_wings') {
+        makeBox(0.95, 0.3, 0.1, 0xFFFFFF, -0.68, 1.24, -0.38, costumeGroup);
+        makeBox(0.7, 0.24, 0.1, 0xE0F2FE, -0.62, 0.96, -0.38, costumeGroup);
+        makeBox(0.95, 0.3, 0.1, 0xFFFFFF, 0.68, 1.24, -0.38, costumeGroup);
+        makeBox(0.7, 0.24, 0.1, 0xE0F2FE, 0.62, 0.96, -0.38, costumeGroup);
       } else if (costumeId === 'jetpack') {
-        makeBox(0.26, 0.78, 0.26, 0x94A3B8, -0.22, 1.06, -0.42, costumeGroup);
-        makeBox(0.26, 0.78, 0.26, 0x94A3B8, 0.22, 1.06, -0.42, costumeGroup);
-        makeBox(0.18, 0.26, 0.18, 0xF97316, -0.22, 0.56, -0.42, costumeGroup);
-        makeBox(0.18, 0.26, 0.18, 0xF97316, 0.22, 0.56, -0.42, costumeGroup);
-      } else if (costumeId === 'star_aura') {
+        makeBox(0.3, 0.78, 0.28, 0x94A3B8, -0.22, 1.02, -0.44, costumeGroup);
+        makeBox(0.3, 0.78, 0.28, 0x94A3B8, 0.22, 1.02, -0.44, costumeGroup);
+        makeBox(0.2, 0.22, 0.2, 0xF97316, -0.22, 0.54, -0.44, costumeGroup);
+        makeBox(0.2, 0.22, 0.2, 0xF97316, 0.22, 0.54, -0.44, costumeGroup);
+      } else if (costumeId === 'sparkle_aura') {
         const aura = new THREE.Mesh(
-          new THREE.TorusGeometry(0.92, 0.055, 8, 28),
+          new THREE.TorusGeometry(0.92, 0.06, 8, 24),
           new THREE.MeshBasicMaterial({ color: 0xFDE047, transparent: true, opacity: 0.85 })
         );
         aura.rotation.x = Math.PI / 2;
         aura.position.set(0, 0.16, 0);
         costumeGroup.add(aura);
-        [[-0.82, 1.5, 0], [0.82, 1.7, 0.1], [0, 2.55, 0]].forEach(([sx, sy, sz]) => {
-          const st = new THREE.Mesh(new THREE.OctahedronGeometry(0.13, 0), new THREE.MeshBasicMaterial({ color: 0xFEF08A }));
-          st.position.set(sx, sy, sz);
-          costumeGroup.add(st);
-        });
-      } else if (costumeId === 'royal_crown') {
-        makeBox(0.84, 0.24, 0.84, 0xFDE047, 0, 2.04, 0, costumeGroup);
-        [[-0.32, -0.32], [0.32, -0.32], [-0.32, 0.32], [0.32, 0.32], [0, 0.36]].forEach(([px, pz]) => {
-          makeBox(0.16, 0.32, 0.16, 0xFACC15, px, 2.26, pz, costumeGroup);
-        });
-        makeBox(0.22, 0.22, 0.14, 0x38BDF8, 0, 2.1, 0.42, costumeGroup);
-      } else if (costumeId === 'rainbow_wings') {
-        const wCols = [0xEF4444, 0xFACC15, 0x22C55E, 0x3B82F6];
-        wCols.forEach((col, i) => {
-          makeBox(0.95 - i * 0.12, 0.18, 0.08, col, -0.78 + i * 0.06, 1.48 - i * 0.18, -0.36, costumeGroup);
-          makeBox(0.95 - i * 0.12, 0.18, 0.08, col, 0.78 - i * 0.06, 1.48 - i * 0.18, -0.36, costumeGroup);
-        });
+        for (let i = 0; i < 4; i++) {
+          const ang = (i / 4) * Math.PI * 2;
+          makeBox(0.14, 0.14, 0.14, i % 2 === 0 ? 0x38BDF8 : 0xFDE047, Math.cos(ang) * 0.86, 1.15 + (i % 2) * 0.35, Math.sin(ang) * 0.86, costumeGroup);
+        }
+      } else if (costumeId === 'dino_hood') {
+        makeBox(1.02, 0.34, 1.02, 0x16A34A, 0, 2.08, 0, costumeGroup);
+        makeBox(0.22, 0.24, 0.22, 0xFACC15, 0, 2.34, 0.24, costumeGroup);
+        makeBox(0.22, 0.24, 0.22, 0xFACC15, 0, 2.34, -0.06, costumeGroup);
+        makeBox(0.22, 0.24, 0.22, 0xFACC15, 0, 2.3, -0.34, costumeGroup);
+      } else if (costumeId === 'cosmic_cape') {
+        makeBox(1.02, 1.18, 0.12, 0x312E81, 0, 0.86, -0.36, costumeGroup);
+        makeBox(0.16, 0.16, 0.14, 0xFDE047, -0.24, 1.08, -0.38, costumeGroup);
+        makeBox(0.14, 0.14, 0.14, 0x38BDF8, 0.24, 0.72, -0.38, costumeGroup);
+        makeBox(0.12, 0.12, 0.14, 0xF472B6, 0.04, 1.24, -0.38, costumeGroup);
       }
     }
 
@@ -3921,41 +3853,77 @@
       return goal;
     }
 
-    function createTreasureChest(x, z, quizId, label, parent) {
-      const group = new THREE.Group();
-      group.position.set(x, 0, z);
-      // Glowing Magic Circle
-      const ring = new THREE.Mesh(
-        new THREE.RingGeometry(0.9, 1.2, 24),
-        new THREE.MeshBasicMaterial({ color: 0xFACC15, side: THREE.DoubleSide, transparent: true, opacity: 0.72 })
+    // V39: Subtle hidden treasure clue (small faint ground patch + 2 tiny pebbles + 1-2 intermittent sparkles)
+    const ACTIVE_TREASURE_COUNT = 6;
+    const TREASURE_SPOT_POOL = [
+      [0, -13.2], [8.5, -13.2], [-8.5, -13.2], [17.0, -13.0], [-17.0, -13.0],
+      [27.5, -11.0], [29.0, -4.0], [29.0, 4.0], [27.5, 12.0], [21.5, 17.5],
+      [14.0, 20.5], [6.0, 21.0], [0, 21.5], [-7.5, 21.0], [-14.5, 20.5],
+      [-21.5, 18.0], [-25.5, 12.5], [-26.0, 5.0], [-26.0, -2.5], [-25.5, -10.0],
+      [-20.5, -20.5], [-12.0, -21.5], [12.0, -21.5], [20.5, -20.5],
+      [-6.0, 25.5], [0, 25.8], [6.5, 25.5], [13.5, 25.0]
+    ];
+    let activeTreasureSpots = [];
+
+    function createSubtleTreasureClue(x, z, spotId, parent) {
+      const grp = new THREE.Group();
+      grp.position.set(x, 0, z);
+      // Faint ground patch (slightly warmer soil/grass tint, very subtle)
+      const patch = new THREE.Mesh(
+        new THREE.CircleGeometry(0.46, 12),
+        new THREE.MeshBasicMaterial({ color: 0xD6C79C, transparent: true, opacity: 0.42, depthWrite: false })
       );
-      ring.rotation.x = -Math.PI / 2;
-      ring.position.y = 0.08;
-      group.add(ring);
-
-      // Detailed Voxel Chest (Wood + Gold Trim + Lock)
-      makeBox(1.3, 0.72, 0.92, 0x92400E, 0, 0.36, 0, group);
-      makeBox(1.36, 0.36, 0.98, 0xB45309, 0, 0.86, 0, group);
-      makeBox(1.38, 0.14, 1.0, 0xFACC15, 0, 0.72, 0, group);
-      makeBox(0.24, 0.26, 0.14, 0xFDE047, 0, 0.72, 0.5, group);
-
-      // Floating Spinning Star above Chest
-      const star = new THREE.Mesh(
-        new THREE.OctahedronGeometry(0.32, 0),
-        new THREE.MeshLambertMaterial({ color: 0xFDE047 })
-      );
-      star.position.set(0, 1.75, 0);
-      group.add(star);
-      animatedObjects.push({ mesh: star, baseY: 1.75, speed: 3.2, amp: 0.22, spin: 0.05 });
-
-      parent.add(group);
+      patch.rotation.x = -Math.PI / 2;
+      patch.position.y = 0.03;
+      grp.add(patch);
+      // 2 tiny pebbles
+      makeBall(0.09, 0x94A3B8, -0.18, 0.05, 0.14, grp, 1.1, 0.6, 1.0, 6, 4, false, false);
+      makeBall(0.07, 0xCBD5E1, 0.21, 0.04, -0.12, grp, 1.0, 0.55, 1.1, 6, 4, false, false);
+      // 1-2 tiny intermittent sparkles
+      const spMat = new THREE.MeshBasicMaterial({ color: 0xFEF08A, transparent: true, opacity: 0.0 });
+      const sp1 = new THREE.Mesh(new THREE.OctahedronGeometry(0.065, 0), spMat);
+      sp1.position.set(0.05, 0.24, -0.02);
+      grp.add(sp1);
+      const sp2 = new THREE.Mesh(new THREE.OctahedronGeometry(0.05, 0), spMat.clone());
+      sp2.position.set(-0.12, 0.18, 0.08);
+      grp.add(sp2);
+      parent.add(grp);
       return {
-        type: 'quiz',
-        quizId,
-        label: `[E] ${label}`,
-        pos: new THREE.Vector3(x, 0, z),
-        radius: 2.6
+        type: 'treasure_quiz',
+        spotId,
+        quizId: `treasure_${spotId}`,
+        label: '[E] ✨ 수상한 흔적 살펴보기',
+        pos: new THREE.Vector3(x * OUTDOOR_SCALE, 0, z * OUTDOOR_SCALE),
+        rawX: x,
+        rawZ: z,
+        radius: 2.9,
+        mesh: grp,
+        sparkles: [sp1, sp2],
+        twinklePhase: Math.random() * Math.PI * 2,
+        alreadyScaled: true
       };
+    }
+
+    function spawnOneRandomTreasure(parent) {
+      const usedKeys = new Set(activeTreasureSpots.map(t => `${t.rawX},${t.rawZ}`));
+      const candidates = TREASURE_SPOT_POOL.filter(([x, z]) => !usedKeys.has(`${x},${z}`));
+      if (candidates.length === 0) return null;
+      const [x, z] = candidates[Math.floor(Math.random() * candidates.length)];
+      const spotId = `tr_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+      const item = createSubtleTreasureClue(x, z, spotId, parent);
+      activeTreasureSpots.push(item);
+      zoneInteractables.outdoor.push(item);
+      return item;
+    }
+
+    function removeAndRespawnTreasure(item) {
+      if (!item) return;
+      if (item.mesh && item.mesh.parent) item.mesh.parent.remove(item.mesh);
+      activeTreasureSpots = activeTreasureSpots.filter(t => t !== item);
+      zoneInteractables.outdoor = zoneInteractables.outdoor.filter(t => t !== item);
+      setTimeout(() => {
+        if (zoneGroups.outdoor) spawnOneRandomTreasure(zoneGroups.outdoor);
+      }, 10000);
     }
 
     // Helper: Signboard Canvas Texture
@@ -5033,8 +5001,8 @@
     let outdoorSoccerBall = null;
     const outdoorBallVel = new THREE.Vector3(0, 0, 0);
     let outdoorGoalCooldown = 0;
+    let outdoorGoalCooldownSec = 0;
     let soccerGoalLock = false;
-    let soccerGoalCooldownUntil = 0;
     const processedSoccerGoalIds = new Set();
     let lastOutdoorSyncTs = 0;
     let gymBallBounce = 0;
@@ -5698,8 +5666,8 @@
         rideType: 'swing',
         label: '[E] 🎠 그네 타기',
         pos: new THREE.Vector3(18.6, 0, 25.3),
-        exitPos: new THREE.Vector3(18.6, 0, 26.2),
-        radius: 2.3
+        exitPos: new THREE.Vector3(18.6, 0, 26.5),
+        radius: 3.6
       });
 
       // 2) Interactive Seesaw (시소) at x=25.5, z=27.8
@@ -5722,8 +5690,8 @@
         rideType: 'seesaw',
         label: '[E] 🎢 시소 타기',
         pos: new THREE.Vector3(23.5, 0, 27.8),
-        exitPos: new THREE.Vector3(23.5, 0, 29.0),
-        radius: 2.3
+        exitPos: new THREE.Vector3(23.5, 0, 29.2),
+        radius: 3.6
       });
 
       // 3) 3-Tier Horizontal Bars (3단 철봉) at x=25.5, z=22.8
@@ -5746,8 +5714,8 @@
         rideType: 'bars',
         label: '[E] 🤸 철봉 매달리기',
         pos: new THREE.Vector3(25.5, 0, 23.7),
-        exitPos: new THREE.Vector3(25.5, 0, 24.4),
-        radius: 2.3
+        exitPos: new THREE.Vector3(25.5, 0, 24.7),
+        radius: 3.6
       });
 
       // 4) Upgraded Elementary Slide (지붕 있는 미끄럼틀) at x=32.0, z=25.5
@@ -5782,7 +5750,7 @@
         label: '[E] 🛝 미끄럼틀 타기',
         pos: new THREE.Vector3(32.0, 0, 21.8),
         exitPos: new THREE.Vector3(32.0, 0, 29.0),
-        radius: 2.5
+        radius: 4.0
       });
 
       // Occasional Flying Sparrows (이따금 하늘을 가로질러 날아가는 참새 2마리)
@@ -5814,8 +5782,11 @@
         driftingClouds.push({ mesh: cg, speed: 0.014 + idx * 0.004 });
       });
 
-      // ---------------- V39: RANDOM SUBTLE TREASURE CLUES ----------------
-      initRandomTreasures(zoneGroups.outdoor);
+      // ---------------- V39: 6 RANDOM SUBTLE TREASURES FROM 28-SPOT POOL ----------------
+      activeTreasureSpots = [];
+      for (let i = 0; i < ACTIVE_TREASURE_COUNT; i++) {
+        spawnOneRandomTreasure(g);
+      }
 
       // ---------------- TRACK TIME ATTACK: 7 GLOWING CHECKPOINT RINGS + PODIUM SCOREBOARD ----------------
       const cpCoords = [
@@ -6013,37 +5984,21 @@
       g.add(pClass.group, pGym.group, pLib.group);
       zoneInteractables.outdoor.push(pClass, pGym, pLib);
 
-      // V39: Scale all static outdoor interactables (pos + exitPos!) & playgroundRefs to exact 1.5x world coords
+      // V38: Scale all static outdoor interactable world trigger coords & track checkpoint coords to match 1.5x campus
       zoneInteractables.outdoor.forEach((it) => {
-        if (!it || !it.pos || it.type === 'animal' || it.type === 'random_treasure') return;
+        if (!it || !it.pos || it.type === 'animal' || it.alreadyScaled) return;
         it.pos.x *= OUTDOOR_SCALE;
         it.pos.z *= OUTDOOR_SCALE;
         if (it.exitPos) {
           it.exitPos.x *= OUTDOOR_SCALE;
           it.exitPos.z *= OUTDOOR_SCALE;
         }
-        if (typeof it.radius === 'number') it.radius = Math.max(it.radius, it.radius * 1.25);
-      });
-      // Exact 1:1 playground equipment world coords & generous [E] trigger radii
-      const pgMap = {
-        swing:  { pos: [18.6, 24.5], exit: [18.6, 26.4], radius: 3.6 },
-        seesaw: { pos: [25.5, 27.8], exit: [23.5, 29.2], radius: 4.2 },
-        bars:   { pos: [25.5, 22.8], exit: [25.5, 24.6], radius: 4.0 },
-        slide:  { pos: [32.0, 23.5], exit: [32.0, 29.0], radius: 4.2 }
-      };
-      zoneInteractables.outdoor.forEach((it) => {
-        if (it && it.type === 'ride' && pgMap[it.rideType]) {
-          const cfg = pgMap[it.rideType];
-          it.pos.set(cfg.pos[0] * OUTDOOR_SCALE, 0, cfg.pos[1] * OUTDOOR_SCALE);
-          it.exitPos.set(cfg.exit[0] * OUTDOOR_SCALE, 0, cfg.exit[1] * OUTDOOR_SCALE);
-          it.radius = cfg.radius;
+        if (it.type === 'ride') {
+          it.radius = Math.max(it.radius || 3.6, it.rideType === 'slide' ? 4.0 : 3.6);
+        } else if (typeof it.radius === 'number') {
+          it.radius = Math.max(it.radius, it.radius * 1.2);
         }
       });
-      playgroundRefs.swingSeatPos.set(18.6 * OUTDOOR_SCALE, 0.9, 24.5 * OUTDOOR_SCALE);
-      playgroundRefs.seesawCenter.set(25.5 * OUTDOOR_SCALE, 0.72, 27.8 * OUTDOOR_SCALE);
-      playgroundRefs.barCenter.set(25.5 * OUTDOOR_SCALE, 2.25, 22.8 * OUTDOOR_SCALE);
-      playgroundRefs.slideTop.set(32.0 * OUTDOOR_SCALE, 2.55 * OUTDOOR_SCALE, 23.6 * OUTDOOR_SCALE);
-      playgroundRefs.slideBottom.set(32.0 * OUTDOOR_SCALE, 0.16, 28.6 * OUTDOOR_SCALE);
       if (typeof trackCheckpointRings !== 'undefined') {
         trackCheckpointRings.forEach((cp) => {
           if (cp && cp.pos) {
@@ -7743,15 +7698,11 @@
     }
 
     function getGymBallPickupRadius() {
-      const stuGiant = (typeof studentPowerBuff !== 'undefined' && studentPowerBuff && studentPowerBuff.kind === 'giant' && Date.now() < studentPowerBuff.until);
-      const stuFly = (typeof studentPowerBuff !== 'undefined' && studentPowerBuff && studentPowerBuff.kind === 'fly' && Date.now() < studentPowerBuff.until);
-      if (state.role === 'teacher') {
-        if (typeof teacherPowers !== 'undefined' && teacherPowers.sizeMode === 'giant') return 3.6;
-        if (typeof teacherPowers !== 'undefined' && teacherPowers.flying) return 3.2;
-        return 3.0;
-      }
-      if (stuGiant) return 3.6;
-      if (stuFly) return 3.2;
+      const effSize = typeof getEffectiveSizeMode === 'function' ? getEffectiveSizeMode() : 'normal';
+      const effFly = typeof isEffectiveFlying === 'function' ? isEffectiveFlying() : false;
+      if (effSize === 'giant') return 3.6;
+      if (effFly) return 3.2;
+      if (state.role === 'teacher') return 3.0;
       return 2.5;
     }
 
@@ -7759,7 +7710,7 @@
       if (!gymBallHolderId || gymBallHolderId === mySessionId || gymBallHolderId === 'redbot') return false;
       const rp = state.remotePlayers && state.remotePlayers[gymBallHolderId];
       const now = Date.now();
-      const alive = rp && rp.data && !rp.data.offline && rp.data.zone === 'gym' && (now - (rp.data.updatedAt || 0) <= 45000);
+      const alive = !!(rp && rp.data && !rp.data.offline && rp.data.zone === 'gym' && (now - (rp.data.updatedAt || 0) <= 30000));
       if (!alive) {
         gymBallHolderId = null;
         gymBallHeld = false;
@@ -7789,7 +7740,7 @@
       releaseStaleGymBallHolder();
       if (!gymBallHolderId) {
         const dLoose = Math.hypot(gymBall.position.x - playerPos.x, gymBall.position.z - playerPos.z);
-        if (dLoose <= getGymBallPickupRadius() + 1.2) {
+        if (dLoose <= getGymBallPickupRadius() + 0.5 && gymBall.position.y < 2.8) {
           return pickupGymBallNow('🏀 공을 잡았어요! [F] 또는 [슛!]으로 타이밍 슛!');
         }
         return false;
@@ -8485,7 +8436,7 @@
     function resetOutdoorBall() {
       if (!outdoorSoccerBall) return;
       outdoorSoccerBall.position.set(0, 0.45, 2.0 * OUTDOOR_SCALE);
-      if (outdoorBallVel) outdoorBallVel.set(0, 0, 0);
+      outdoorBallVel.set(0, 0, 0);
     }
 
 
@@ -9416,22 +9367,152 @@
       }
     }
 
+    function clearChatLogsUI() {
+      state.chatHistory = [];
+      const deskLog = document.getElementById('chat-log');
+      if (deskLog) {
+        deskLog.innerHTML = '<div class="text-amber-300 font-bold">[안내] 대구경운초등학교에 오신 것을 환영합니다!</div>';
+      }
+      const mobLog = document.getElementById('mobile-chat-log');
+      if (mobLog) {
+        mobLog.innerHTML = '<div class="text-amber-700 font-bold">[안내] 대구경운초등학교에 오신 것을 환영합니다!</div>';
+      }
+    }
+
+    function performFactoryResetLocal(isInitiator = false) {
+      // 1) Progress, Stars, Quiz count & Records
+      state.stars = 0;
+      state.treasureQuizCorrect = 0;
+      state.goalsScored = 0;
+      state.trackBestSec = null;
+      state.mathBest = 0;
+      state.mathHistory = [];
+      state.barsBestSec = 0;
+      state.chosungCleared = 0;
+      state.libFoundBooks = [];
+      state.animalPetsCount = 0;
+      state.trashPicked = 0;
+      state.libReadCooldownUntil = 0;
+      state.completedMissions = new Set();
+
+      // 2) Items / Wardrobe / Pet / Titles back to initial default
+      state.unlockedCostumes = ['none'];
+      state.costume = 'none';
+      state.petUnlocked = false;
+      state.petEquipped = false;
+      state.unlockedTitles = ['rookie'];
+      state.selectedTitle = 'rookie';
+      if (playerMesh && playerMesh.userData && playerMesh.userData.costumeGroup) {
+        applyCostumeToGroup(playerMesh.userData.costumeGroup, 'none');
+      }
+      if (typeof petSparrow !== 'undefined' && petSparrow) petSparrow.visible = false;
+
+      // 3) Clear saved localStorage keys & update HUD
+      try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+      if (typeof saveProgress === 'function') saveProgress();
+      if (typeof setTextIfChanged === 'function') setTextIfChanged('hud-stars', '0');
+      else { const hs = document.getElementById('hud-stars'); if (hs) hs.textContent = '0'; }
+      if (typeof updateQuizProgressHUD === 'function') updateQuizProgressHUD();
+      const wsEl = document.getElementById('wardrobe-stars');
+      if (wsEl) wsEl.textContent = '0';
+      const gsEl = document.getElementById('gacha-stars');
+      if (gsEl) gsEl.textContent = '0';
+
+      // 4) Clear Chat UI (PC + Mobile)
+      clearChatLogsUI();
+
+      // 5) End all active events, buffs & temporary powers
+      state.buffType = null;
+      state.buffUntil = 0;
+      if (typeof setHiddenIfChanged === 'function') setHiddenIfChanged('hud-buff-badge', true);
+      if (typeof rewardPower !== 'undefined' && rewardPower) {
+        const wasFlying = rewardPower.type === 'fly';
+        rewardPower.type = null;
+        rewardPower.until = 0;
+        if (wasFlying && typeof playerPos !== 'undefined') {
+          playerPos.y = 0;
+          if (typeof playerVelY !== 'undefined') playerVelY = 0;
+          if (typeof isGrounded !== 'undefined') isGrounded = true;
+        }
+      }
+      if (typeof teacherPowers !== 'undefined' && teacherPowers) {
+        teacherPowers.heroMode = false;
+        teacherPowers.flying = false;
+        teacherPowers.sizeMode = 'normal';
+        teacherPowers.flashDash = false;
+        teacherPowers.mobileUp = false;
+        teacherPowers.mobileDown = false;
+      }
+      if (typeof updateTeacherPowerButtons === 'function') updateTeacherPowerButtons();
+      if (typeof updateRewardPowerHUD === 'function') updateRewardPowerHUD();
+      if (typeof applyTimeFreeze === 'function') applyTimeFreeze(false, 0, false);
+      if (typeof applyWeatherMagic === 'function') applyWeatherMagic('clear', false);
+      if (typeof dancePartyUntil !== 'undefined') dancePartyUntil = 0;
+      if (typeof danceAudioTimer !== 'undefined' && danceAudioTimer) { clearInterval(danceAudioTimer); danceAudioTimer = null; }
+      if (typeof closeModal === 'function') {
+        closeModal('modal-quiz');
+        closeModal('modal-quiz-reward');
+      }
+      if (playerMesh && typeof applyHeroVisuals === 'function') {
+        applyHeroVisuals(playerMesh, false, 'normal', false, typeof clockTime !== 'undefined' ? clockTime : 0, 0);
+      }
+
+      // 6) Respawn outdoor trash & subtle treasures
+      if (typeof clearAndRespawnTrash === 'function') clearAndRespawnTrash();
+      if (typeof activeTreasureSpots !== 'undefined' && typeof spawnOneRandomTreasure === 'function' && zoneGroups && zoneGroups.outdoor) {
+        activeTreasureSpots.slice().forEach((tr) => {
+          if (tr && tr.mesh && tr.mesh.parent) tr.mesh.parent.remove(tr.mesh);
+        });
+        activeTreasureSpots = [];
+        zoneInteractables.outdoor = (zoneInteractables.outdoor || []).filter(it => it && it.type !== 'treasure_quiz');
+        for (let i = 0; i < (typeof ACTIVE_TREASURE_COUNT !== 'undefined' ? ACTIVE_TREASURE_COUNT : 6); i++) {
+          spawnOneRandomTreasure(zoneGroups.outdoor);
+        }
+      }
+
+      // 7) Purge local ghost remote players & re-register live session (keeps teacher session alive!)
+      if (isInitiator && state.remotePlayers) {
+        Object.keys(state.remotePlayers).forEach((pid) => {
+          if (typeof removeRemotePlayer === 'function') removeRemotePlayer(pid);
+        });
+      }
+      if (typeof syncMyState === 'function') {
+        setTimeout(() => syncMyState(true), isInitiator ? 120 : 250);
+      }
+    }
+
     function broadcastRoomResetAtomic(scope, ts) {
+      const isFactory = scope === 'factory_all';
       const resetPayload = { scope, ts, sender: mySessionId };
       const soccerResetPayload = { x: 0, z: 2.0 * OUTDOOR_SCALE, blue: 0, red: 0, reset: true, ts, sender: mySessionId };
       const gymResetPayload = { x: 0, z: 1.5, blue: 0, red: 0, holderId: null, reset: true, ts, sender: mySessionId };
       if (isOnline && db && dbRef && dbUpdate) {
         const liveRef = dbRef(db, `rooms/${state.roomId}/live`);
         const patch = { reset: sanitizeRtdbData(resetPayload) };
-        if (scope === 'soccer' || scope === 'all') patch.soccer = sanitizeRtdbData(soccerResetPayload);
-        if (scope === 'basket' || scope === 'all') patch.gym = sanitizeRtdbData(gymResetPayload);
+        if (scope === 'soccer' || scope === 'all' || isFactory) patch.soccer = sanitizeRtdbData(soccerResetPayload);
+        if (scope === 'basket' || scope === 'all' || isFactory) patch.gym = sanitizeRtdbData(gymResetPayload);
+        if (isFactory) {
+          patch.freeze = { active: false, until: 0, ts, sender: mySessionId };
+          patch.weather = { mode: 'clear', ts, sender: mySessionId };
+          patch.ox = { action: 'stop', ts, sender: mySessionId };
+        }
+        if (isFactory && dbRemove) {
+          // Delete RTDB chat log & clear ghost sessions in players node; live devices immediately re-register
+          dbRemove(dbRef(db, `rooms/${state.roomId}/chat`)).catch((err) => console.warn('RTDB chat clear failed:', err));
+          dbRemove(dbRef(db, `rooms/${state.roomId}/players`))
+            .then(() => {
+              if (typeof registerPlayerOnDisconnect === 'function') registerPlayerOnDisconnect(state.roomId);
+              if (typeof syncMyState === 'function') syncMyState(true);
+            })
+            .catch((err) => console.warn('RTDB players purge failed:', err));
+        }
         dbUpdate(liveRef, patch).catch((err) => console.warn('RTDB broadcastRoomResetAtomic failed:', scope, err));
       } else if (localChannel) {
         localChannel.postMessage({ type: 'room_reset', sender: mySessionId, payload: resetPayload });
-        if (scope === 'soccer' || scope === 'all') {
+        if (scope === 'soccer' || scope === 'all' || isFactory) {
           localChannel.postMessage({ type: 'outdoor_soccer', sender: mySessionId, payload: soccerResetPayload });
         }
-        if (scope === 'basket' || scope === 'all') {
+        if (scope === 'basket' || scope === 'all' || isFactory) {
           localChannel.postMessage({ type: 'gym_state', sender: mySessionId, payload: gymResetPayload });
         }
       }
@@ -9489,13 +9570,19 @@
         : Math.max(Number(resetTs) || Date.now(), window._lastResetTs || 0);
       window._lastResetTs = Math.max(window._lastResetTs || 0, ts);
 
-      if (scope === 'soccer' || scope === 'all') {
+      const isAll = scope === 'all' || scope === 'factory_all';
+      const isFactory = scope === 'factory_all';
+
+      if (scope === 'soccer' || isAll) {
         window._lastSoccerResetTs = Math.max(window._lastSoccerResetTs || 0, ts);
         state.soccerScore.blue = 0;
         state.soccerScore.red = 0;
+        if (typeof soccerGoalLock !== 'undefined') soccerGoalLock = false;
+        if (typeof outdoorGoalCooldownSec !== 'undefined') outdoorGoalCooldownSec = 0;
+        if (typeof processedSoccerGoalIds !== 'undefined' && processedSoccerGoalIds.clear) processedSoccerGoalIds.clear();
         if (typeof resetOutdoorBall === 'function') resetOutdoorBall();
       }
-      if (scope === 'basket' || scope === 'all') {
+      if (scope === 'basket' || isAll) {
         window._lastBasketResetTs = Math.max(window._lastBasketResetTs || 0, ts);
         state.basketballScore.blue = 0;
         state.basketballScore.red = 0;
@@ -9508,12 +9595,14 @@
         gymBallMissBounced = false;
         gymBallPickupCd = 0.15;
         if (typeof goalCooldown !== 'undefined') goalCooldown = 0;
+        if (typeof soccerGoalLock !== 'undefined') soccerGoalLock = false;
+        if (typeof outdoorGoalCooldownSec !== 'undefined') outdoorGoalCooldownSec = 0;
         if (typeof gymBall !== 'undefined' && gymBall) {
           gymBall.position.set(0, 0.85, 1.5);
           if (typeof gymBallVel !== 'undefined' && gymBallVel) gymBallVel.set(0, 0, 0);
         }
       }
-      if (scope === 'all') {
+      if (isAll) {
         state.oxActive = false;
         if (typeof oxInterval !== 'undefined' && oxInterval) { clearInterval(oxInterval); oxInterval = null; }
         if (window._oxIntervalRef) { clearInterval(window._oxIntervalRef); window._oxIntervalRef = null; }
@@ -9522,12 +9611,16 @@
         if (state.tagActive && typeof stopTagMode === 'function') stopTagMode(false);
         if (typeof clearAndRespawnTrash === 'function') clearAndRespawnTrash();
       }
+      if (isFactory) {
+        performFactoryResetLocal(broadcast);
+      }
       if (typeof updateScoreboardUI === 'function') updateScoreboardUI();
       if (broadcast) {
         broadcastRoomResetAtomic(scope, ts);
       }
       if (scope === 'soccer') showToast('⚽ 축구 점수를 0:0으로 초기화했습니다!');
       else if (scope === 'basket') showToast('🏀 농구 점수를 0:0으로 초기화했습니다!');
+      else if (isFactory) showToast('🧹 아이템·점수·채팅·유령 접속자까지 모두 최초 상태로 초기화했습니다!');
       else showToast('🧹 선생님이 방 점수와 게임을 초기화했습니다!');
     }
 
@@ -9891,9 +9984,10 @@
       playSFX('gacha');
       document.getElementById('gacha-capsule').textContent = pick.icon;
       if (state.unlockedCostumes.includes(pick.id)) {
-        addStars(1, '중복 환급');
+        const refund = getRarityRefundStars(pick.rarity);
+        addStars(refund, '중복 환급');
         document.getElementById('gacha-stars').textContent = state.stars;
-        document.getElementById('gacha-result-text').textContent = `${pick.name} (중복! ⭐ +1 환급)`;
+        document.getElementById('gacha-result-text').textContent = `[${pick.rarity}] ${pick.name} (중복! ⭐ +${refund} 환급)`;
       } else {
         state.unlockedCostumes.push(pick.id);
         state.costume = pick.id;
@@ -10115,6 +10209,50 @@
       openModal('modal-quiz');
     }
 
+    function openTreasureQuizModal(treasureItem) {
+      const qData = pickFreshQuestion('treasure_quiz_bank', TREASURE_QUIZ_BANK);
+      if (!qData) return;
+      document.getElementById('quiz-badge').textContent = qData.badge || '✨ 숨겨진 보물 퀴즈';
+      document.getElementById('quiz-question').textContent = qData.q;
+      const optsEl = document.getElementById('quiz-options');
+      optsEl.innerHTML = '';
+      qData.opts.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-voxel w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-purple-100 text-slate-800 font-bold text-sm border-2 border-slate-200 hover:border-purple-400 text-left';
+        btn.textContent = `${idx + 1}. ${optText}`;
+        btn.addEventListener('click', () => {
+          if (idx === qData.ans) {
+            closeModal('modal-quiz');
+            state.treasureQuizCorrect = (state.treasureQuizCorrect || 0) + 1;
+            const res = grantRandomTreasureItem('보물 퀴즈');
+            playSFX('goal');
+            spawnConfetti(playerPos, 32);
+            if (res.isDuplicate) {
+              const refund = getRarityRefundStars(res.item.rarity);
+              showToast(`⭕ 정답! 모든 아이템 보유 중 (⭐ +${refund} 환급)`);
+            } else {
+              showToast(`🎉 정답! [${res.item.rarity}] ${res.item.icon} ${res.item.name} 획득 & 장착!`);
+            }
+            if (state.treasureQuizCorrect >= 3) unlockTitle('explorer');
+            saveProgress();
+            updateQuizProgressHUD();
+            removeAndRespawnTreasure(treasureItem);
+            if (state.treasureQuizCorrect > 0 && state.treasureQuizCorrect % 20 === 0) {
+              const msEl = document.getElementById('quiz-reward-milestone');
+              if (msEl) msEl.textContent = state.treasureQuizCorrect;
+              setTimeout(() => openModal('modal-quiz-reward'), 350);
+            }
+          } else {
+            playSFX('wrong');
+            showToast('❌ 아쉬워요! 다시 한번 생각해 볼까요?');
+          }
+        });
+        optsEl.appendChild(btn);
+      });
+      openModal('modal-quiz');
+    }
+
     function openGuestbookModal(gbType) {
       state.activeGuestbookType = gbType;
       document.getElementById('gb-title').textContent = gbType === 'library' ? '📚 추천 도서 방명록' : '📝 교실 칠판 방명록';
@@ -10139,6 +10277,16 @@
         </div>
       `).join('');
     }
+
+    ['giant', 'mini', 'fly'].forEach((pType) => {
+      const btn = document.getElementById(`btn-reward-${pType}`);
+      if (btn) {
+        btn.addEventListener('click', () => {
+          closeModal('modal-quiz-reward');
+          activateRewardPower(pType);
+        });
+      }
+    });
 
     document.getElementById('gb-form').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -10413,31 +10561,45 @@
       listEl.innerHTML = '';
 
       if (currentWardrobeTab === 'costume') {
+        const isTeacher = state.role === 'teacher';
         COSTUMES.forEach(c => {
-          const owned = state.unlockedCostumes.includes(c.id) || (!c.gacha && state.stars >= c.cost);
+          const owned = isTeacher || state.unlockedCostumes.includes(c.id) || (!c.gacha && state.stars >= c.cost);
           const equipped = state.costume === c.id;
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = `btn-voxel p-2.5 rounded-2xl border-2 flex flex-col items-center gap-0.5 ${equipped ? 'bg-amber-100 border-amber-500' : owned ? 'bg-white border-slate-200 hover:border-amber-400' : 'bg-slate-100 border-slate-200 opacity-70'}`;
-          const rarCls = c.rarity && c.rarity.includes('전설') ? 'bg-amber-200 text-amber-900' : (c.rarity && c.rarity.includes('희귀') ? 'bg-sky-100 text-sky-800' : 'bg-slate-200 text-slate-700');
+          const rCls = c.rarity === '전설' ? 'bg-amber-400 text-amber-950' : c.rarity === '희귀' ? 'bg-sky-200 text-sky-900' : 'bg-slate-200 text-slate-700';
+          const statusLabel = equipped
+            ? '장착 중'
+            : isTeacher
+              ? (c.id === 'none' ? '기본 복귀' : '선생님 자유 착용')
+              : owned
+                ? '장착 가능'
+                : c.gacha
+                  ? '🎁 보물/뽑기'
+                  : `⭐ ${c.cost}개 필요`;
           btn.innerHTML = `
-            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full ${rarCls}">${c.rarity || '일반'}</span>
+            <span class="text-[9px] font-black px-1.5 py-0.5 rounded-full ${rCls}">${c.rarity}</span>
             <span class="text-2xl">${c.icon}</span>
             <span class="font-game text-xs text-slate-800">${c.name}</span>
-            <span class="text-[10px] font-bold ${equipped ? 'text-emerald-600' : 'text-amber-600'}">${equipped ? '장착 중' : owned ? '장착 가능' : c.gacha ? '🎁 보물/뽑기' : `⭐ ${c.cost}개 / 보물`}</span>
+            <span class="text-[10px] font-bold ${equipped ? 'text-emerald-600' : isTeacher ? 'text-sky-600' : 'text-amber-600'}">${statusLabel}</span>
           `;
           btn.addEventListener('click', () => {
             if (!owned) {
               showToast(c.gacha ? '팬시분식 앞 뽑기 기계에서 획득할 수 있어요!' : `별이 ${c.cost}개 필요해요!`);
               return;
             }
-            if (!state.unlockedCostumes.includes(c.id)) state.unlockedCostumes.push(c.id);
+            if (!isTeacher && !state.unlockedCostumes.includes(c.id)) state.unlockedCostumes.push(c.id);
             state.costume = c.id;
             applyCostumeToGroup(playerMesh.userData.costumeGroup, c.id);
             saveProgress();
             syncMyState(true);
             renderWardrobeModal();
-            showToast(`${c.icon} ${c.name} 장착 완료!`);
+            if (isTeacher && c.id === 'none') {
+              showToast('👕 선생님 기본 복장으로 복귀했어요!');
+            } else {
+              showToast(`${c.icon} ${c.name} 장착 완료!`);
+            }
           });
           listEl.appendChild(btn);
         });
@@ -10508,12 +10670,6 @@
       }
     }
 
-    const btnChooseGiant = document.getElementById('btn-choose-giant');
-    const btnChooseTiny = document.getElementById('btn-choose-tiny');
-    const btnChooseFly = document.getElementById('btn-choose-fly');
-    if (btnChooseGiant) btnChooseGiant.addEventListener('click', () => activateStudentPowerBuff('giant'));
-    if (btnChooseTiny) btnChooseTiny.addEventListener('click', () => activateStudentPowerBuff('tiny'));
-    if (btnChooseFly) btnChooseFly.addEventListener('click', () => activateStudentPowerBuff('fly'));
     document.getElementById('btn-open-wardrobe').addEventListener('click', () => {
       renderWardrobeModal();
       openModal('modal-wardrobe');
@@ -10555,7 +10711,11 @@
     document.getElementById('btn-gm-fever').addEventListener('click', () => { closeModal('modal-gm'); triggerFeverEvent('double_star', 30, true); });
     document.getElementById('btn-gm-reset-soccer').addEventListener('click', () => { closeModal('modal-gm'); applyRoomReset('soccer', true); });
     document.getElementById('btn-gm-reset-basket').addEventListener('click', () => { closeModal('modal-gm'); applyRoomReset('basket', true); });
-    document.getElementById('btn-gm-reset-all').addEventListener('click', () => { closeModal('modal-gm'); applyRoomReset('all', true); });
+    document.getElementById('btn-gm-reset-all').addEventListener('click', () => {
+      if (!confirm('아이템, 별/점수, 퀴즈, 채팅, 유령 접속자를 모두 최초 상태로 초기화할까요?')) return;
+      closeModal('modal-gm');
+      applyRoomReset('factory_all', true);
+    });
     // V18: Teacher Superhero & Magic Listeners
     document.getElementById('tbar-hero').addEventListener('click', toggleHeroMode);
     document.getElementById('tbar-flight').addEventListener('click', toggleFlightMode);
@@ -10842,8 +11002,8 @@
         }
       } else if (nearInteractable.type === 'v11_event') {
         openV11Event(nearInteractable.v11Kind);
-      } else if (nearInteractable.type === 'random_treasure') {
-        openRandomTreasureQuiz(nearInteractable);
+      } else if (nearInteractable.type === 'treasure_quiz') {
+        openTreasureQuizModal(nearInteractable);
       } else if (nearInteractable.type === 'quiz') {
         openQuizModal(nearInteractable.quizId);
       } else if (nearInteractable.type === 'guestbook') {
@@ -10961,25 +11121,12 @@
           if (gymBallHolderId && gymBallHolderId !== mySessionId && tryStealGymBall()) return;
           if (!gymBallHolderId) {
             const dLoose = Math.hypot(gymBall.position.x - playerPos.x, gymBall.position.z - playerPos.z);
-            if (dLoose <= getGymBallPickupRadius() + 1.0 && pickupGymBallNow('🏀 공을 잡았어요! [F] 또는 [슛!]으로 타이밍 슛!')) return;
+            if (dLoose <= getGymBallPickupRadius() && gymBall.position.y < 2.8 && pickupGymBallNow('🏀 공을 잡았어요! [F] 또는 [슛!]으로 타이밍 슛!')) return;
           }
         }
         triggerInteraction();
       }
-      if (e.code === 'KeyF' && state.zone === 'gym') {
-        e.preventDefault();
-        if (gymBall) {
-          releaseStaleGymBallHolder();
-          if (!gymBallHolderId) {
-            const dLoose = Math.hypot(gymBall.position.x - playerPos.x, gymBall.position.z - playerPos.z);
-            if (dLoose <= getGymBallPickupRadius() + 1.2) {
-              pickupGymBallNow('🏀 공을 잡았어요! [F] 또는 [슛!]으로 타이밍 슛!');
-              return;
-            }
-          }
-        }
-        shootGymBasketball();
-      }
+      if (e.code === 'KeyF' && state.zone === 'gym') { e.preventDefault(); shootGymBasketball(); }
       const _emoteKeys = { Digit1: 'wave', Digit2: 'cheer', Digit3: 'bow', Digit4: 'spin', Digit5: 'dance', Digit6: 'sit', Digit7: 'takethel' };
       if (_emoteKeys[e.code]) { playEmote(_emoteKeys[e.code], true); }
 
@@ -11251,34 +11398,7 @@
         syncMyState(false);
       } else {
         const frozenForMe = isFrozenForWorld && state.role !== 'teacher';
-        const quizPowerActive = !!(studentPowerBuff && Date.now() < studentPowerBuff.until);
-        const quizFlyActive = !!(quizPowerActive && studentPowerBuff.kind === 'fly');
-        const quizGiantActive = !!(quizPowerActive && studentPowerBuff.kind === 'giant');
-        const quizTinyActive = !!(quizPowerActive && studentPowerBuff.kind === 'tiny');
-        if (studentPowerBuff && !quizPowerActive) {
-          const endedKind = studentPowerBuff.kind;
-          studentPowerBuff = null;
-          if (endedKind === 'fly' && !(state.role === 'teacher' && teacherPowers.flying)) {
-            playerPos.y = 0; playerVelY = 0; isGrounded = true;
-            const mfc = document.getElementById('mobile-flight-controls');
-            if (mfc) mfc.classList.add('hidden');
-            showToast('🕊️ 30초 비행이 종료되어 안전하게 착지했어요!');
-          } else if (endedKind === 'giant') {
-            if (state.role !== 'teacher') playerMesh.scale.set(1, 1, 1);
-            showToast('🦖 30초 거인화가 종료되어 원래 크기로 돌아왔어요!');
-          } else if (endedKind === 'tiny') {
-            if (state.role !== 'teacher') playerMesh.scale.set(1, 1, 1);
-            showToast('🐜 30초 소인화가 종료되어 원래 크기로 돌아왔어요!');
-          }
-          setHiddenIfChanged('hud-student-power-badge', true);
-          syncMyState(true);
-        } else if (studentPowerBuff) {
-          const rem = Math.max(0, Math.ceil((studentPowerBuff.until - Date.now()) / 1000));
-          setHiddenIfChanged('hud-student-power-badge', false);
-          const lblMap = { giant: '🦖 거인화', tiny: '🐜 소인화', fly: '🕊️ 하늘 날기' };
-          setTextIfChanged('hud-student-power-text', `${lblMap[studentPowerBuff.kind] || '능력'} ${rem}초`);
-        }
-        const isTeacherFlying = (state.role === 'teacher' && teacherPowers.flying) || quizFlyActive;
+        const isTeacherFlying = isEffectiveFlying();
         if (!frozenForMe && moving) {
           const len = Math.hypot(moveX, moveZ);
           const isDashing = !!(keys['ShiftLeft'] || keys['ShiftRight'] || mobileDashActive);
@@ -11358,16 +11478,9 @@
         const myEmoteKind = (typeof myEmote !== 'undefined' && myEmote) ? myEmote.kind : null;
         const myEmoteElapsed = (typeof myEmote !== 'undefined' && myEmote) ? (myEmote.duration - myEmote.timer) : 0;
         animateCharacterLimbs(playerMesh.userData, clockTime, myAnimMode, myEmoteKind, myEmoteElapsed);
-        const effSizeMode = quizGiantActive ? 'giant' : (quizTinyActive ? 'tiny' : (state.role === 'teacher' ? (teacherPowers.sizeMode || 'normal') : 'normal'));
-        if (state.role === 'teacher') {
-          applyHeroVisuals(playerMesh, teacherPowers.heroMode, effSizeMode, isTeacherFlying, clockTime, moving ? (myMoveFast ? 1.0 : 0.65) : 0);
-        } else {
-          const targetSc = quizGiantActive ? 1.85 : (quizTinyActive ? 0.55 : 1.0);
-          if (Math.abs(playerMesh.scale.x - targetSc) > 0.01) {
-            const ns = playerMesh.scale.x + (targetSc - playerMesh.scale.x) * 0.14;
-            playerMesh.scale.set(ns, ns, ns);
-          }
-        }
+        applyHeroVisuals(playerMesh, state.role === 'teacher' && teacherPowers.heroMode, getEffectiveSizeMode(), isTeacherFlying, clockTime, moving ? (myMoveFast ? 1.0 : 0.65) : 0);
+        updateRewardPowerHUD();
+        updateQuizProgressHUD();
         playerMesh.position.copy(playerPos);
       }
 
@@ -11455,7 +11568,7 @@
         }
         const distToBall = Math.hypot(gymBall.position.x - playerPos.x, gymBall.position.z - playerPos.z);
         const isTeacherFly = (state.role === 'teacher' && typeof teacherPowers !== 'undefined' && teacherPowers.flying);
-        const canCatchRebound = (!gymBallAirborne || gymBall.position.y < 2.8 || isTeacherFly);
+        const canCatchRebound = (!gymBallAirborne || gymBall.position.y < 2.8 || isEffectiveFlying());
         const pickupRadius = getGymBallPickupRadius();
         if (gymBallHolderId === null && canCatchRebound && gymBallPickupCd <= 0 && distToBall < pickupRadius) {
           pickupGymBallNow('🏀 공을 잡았어요! [F] 또는 [슛!]으로 타이밍 슛!');
@@ -11593,12 +11706,11 @@
 
       // Smooth Camera Follow (Zero GC allocation!)
       const camOff = state.zone === 'outdoor' ? _tmpCamOffsetOut : _tmpCamOffsetIn;
-      _tmpTargetCam.copy(playerPos).add(camOff);
+      const effSz = getEffectiveSizeMode();
+      const camScale = effSz === 'mini' ? 0.68 : (effSz === 'giant' ? 1.22 : 1.0);
+      _tmpTargetCam.set(playerPos.x + camOff.x * camScale, playerPos.y + camOff.y * camScale, playerPos.z + camOff.z * camScale);
       camera.position.lerp(_tmpTargetCam, 0.08);
-      const _camLookOffY = (studentPowerBuff && Date.now() < studentPowerBuff.until)
-        ? (studentPowerBuff.kind === 'tiny' ? 0.85 : (studentPowerBuff.kind === 'giant' ? 2.1 : 1.2))
-        : 1.2;
-      camera.lookAt(playerPos.x, playerPos.y + _camLookOffY, playerPos.z - 1);
+      camera.lookAt(playerPos.x, playerPos.y + (effSz === 'mini' ? 0.7 : 1.2), playerPos.z - 1);
 
       // Update Remote Players & Floating Labels
       projectLabel(playerPos, myLabelEl, true);
@@ -12015,20 +12127,25 @@
             outdoorBallVel.x *= -0.8;
             outdoorSoccerBall.position.x = Math.max(fMinX, Math.min(fMaxX, outdoorSoccerBall.position.x));
           }
-          // V39 Goal Detection: soccerGoalLock + 3.0s cooldown + immediate reset + goalId dedup
-          const nowGoalMs = Date.now();
-          if (soccerGoalLock && nowGoalMs >= soccerGoalCooldownUntil) {
-            soccerGoalLock = false;
+          // V39: Soccer Goal Detection with soccerGoalLock + 3.0s cooldown + immediate reset + goalId dedup
+          if (outdoorGoalCooldownSec > 0) {
+            outdoorGoalCooldownSec = Math.max(0, outdoorGoalCooldownSec - dt);
+            if (outdoorGoalCooldownSec <= 0) soccerGoalLock = false;
           }
-          if (!soccerGoalLock && nowGoalMs >= soccerGoalCooldownUntil && Math.abs(outdoorSoccerBall.position.z - 2.0 * OUTDOOR_SCALE) < 2.6 * OUTDOOR_SCALE) {
-            const scoredTeam = outdoorSoccerBall.position.x < -18.2 * OUTDOOR_SCALE ? 'red' : (outdoorSoccerBall.position.x > 18.2 * OUTDOOR_SCALE ? 'blue' : null);
+          if (!soccerGoalLock && outdoorGoalCooldownSec <= 0 && Math.abs(outdoorSoccerBall.position.z - 2.0 * OUTDOOR_SCALE) < 2.6 * OUTDOOR_SCALE) {
+            let scoredTeam = null;
+            if (outdoorSoccerBall.position.x < -18.2 * OUTDOOR_SCALE) scoredTeam = 'red';
+            else if (outdoorSoccerBall.position.x > 18.2 * OUTDOOR_SCALE) scoredTeam = 'blue';
             if (scoredTeam) {
               soccerGoalLock = true;
-              soccerGoalCooldownUntil = nowGoalMs + 3000;
-              const goalId = `${mySessionId}_${nowGoalMs}_${Math.random().toString(36).slice(2, 7)}`;
+              outdoorGoalCooldownSec = 3.0;
+              const goalId = `${mySessionId}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
               processedSoccerGoalIds.add(goalId);
               if (scoredTeam === 'red') state.soccerScore.red++;
               else state.soccerScore.blue++;
+              // Reset ball immediately to center with zero velocity
+              outdoorSoccerBall.position.set(0, 0.45, 2.0 * OUTDOOR_SCALE);
+              outdoorBallVel.set(0, 0, 0);
               updateScoreboardUI();
               state.goalsScored++;
               unlockTitle('scorer');
@@ -12036,16 +12153,15 @@
               spawnConfetti(outdoorSoccerBall.position, 32);
               playSFX('goal');
               showToast(scoredTeam === 'red' ? '⚽ RED 팀 야외 축구 골인!!' : '⚽ BLUE 팀 야외 축구 골인!!');
-              resetOutdoorBall();
               if (typeof broadcastRoomEvent === 'function') {
                 broadcastRoomEvent('outdoor_soccer', {
-                  goalId,
-                  reset: true,
                   x: 0,
                   z: 2.0 * OUTDOOR_SCALE,
                   blue: state.soccerScore.blue,
                   red: state.soccerScore.red,
-                  ts: nowGoalMs
+                  reset: true,
+                  goalId,
+                  ts: Date.now()
                 });
               }
             }
@@ -12076,23 +12192,21 @@
           }
         }
 
-        // V39: Subtle treasure sparkle pulse + clean HUD count (no distance spoiler!)
-        for (let i = 0; i < activeTreasures.length; i++) {
-          const tr = activeTreasures[i];
-          if (tr.sparkle) {
-            const wave = Math.sin(clockTime * 3.2 + tr.phase);
-            tr.sparkle.position.y = 0.24 + Math.max(0, wave) * 0.20;
-            tr.sparkle.visible = wave > 0.35;
-            tr.sparkle.rotation.y += 0.05;
-          }
+        // V39: Subtle treasure intermittent sparkle + count-only HUD (no distance spoiler!)
+        for (const tr of activeTreasureSpots) {
+          if (!tr || !tr.sparkles) continue;
+          tr.twinklePhase += dt * 2.4;
+          const d = Math.hypot(tr.pos.x - playerPos.x, tr.pos.z - playerPos.z);
+          const nearBoost = d < 9.0 ? 1.0 : 0.35;
+          tr.sparkles.forEach((sp, si) => {
+            const wave = Math.sin(tr.twinklePhase + si * 2.7);
+            sp.material.opacity = wave > 0.72 ? Math.min(0.85, (wave - 0.72) * 3.0 * nearBoost) : 0.0;
+            sp.position.y = (si === 0 ? 0.24 : 0.18) + Math.sin(tr.twinklePhase * 1.4 + si) * 0.07;
+            sp.rotation.y += dt * 2.0;
+          });
         }
-        if (activeTreasures.length > 0 || trashItems.length > 0) {
-          setHiddenIfChanged('hud-compass', false);
-          setStyleIfChanged('hud-compass-arrow', 'transform', 'rotate(0deg)');
-          setTextIfChanged('hud-compass-label', `숨겨진 보물 ${activeTreasures.length}개 남음 · 🧹${trashItems.length}`);
-        } else {
-          setHiddenIfChanged('hud-compass', true);
-        }
+        setHiddenIfChanged('hud-compass', false);
+        setTextIfChanged('hud-compass-label', `숨겨진 보물 ${activeTreasureSpots.length}개 남음 · 🧹${trashItems.length}`);
 
         // 3D Piano Keys step detection & spring animation
         pianoKeyMeshes.forEach(km => {
