@@ -746,7 +746,7 @@
                 <span id="hud-zone-name" class="font-game text-xs sm:text-base text-slate-800 leading-tight">야외 운동장</span>
                 <span id="hud-room-tag" class="text-[10px] font-bold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-md">방 101</span>
                 <span id="hud-net-status" class="text-[10px] font-bold bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-md">연결 중</span>
-                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v42</span>
+                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v44</span>
               </div>
               <div class="text-[10px] sm:text-[11px] font-bold text-slate-500">
                 현재 구역 <span id="hud-zone-count" class="text-sky-600">1</span>명 / 방 전체 <span id="hud-total-count" class="text-emerald-600">1</span>명
@@ -803,6 +803,9 @@
           </button>
           <button id="btn-toggle-bgm" type="button" aria-label="배경음악 토글" title="배경음악 켜기/끄기" class="btn-voxel whitespace-nowrap bg-white/90 hover:bg-white text-slate-700 px-2 py-1.5 sm:py-2 rounded-2xl font-bold text-xs sm:text-sm border-2 border-slate-300 shrink-0">
             🎵
+          </button>
+          <button id="btn-toggle-view" type="button" aria-label="시점 전환" title="1인칭/3인칭 시점 전환 (O)" class="btn-voxel bg-indigo-100 hover:bg-indigo-200 text-indigo-900 px-2.5 py-1.5 sm:py-2 rounded-2xl font-bold text-xs sm:text-sm border-2 border-indigo-400 shrink-0 whitespace-nowrap">
+            👁️ 3인칭
           </button>
           <button id="btn-toggle-mute" type="button" aria-label="음소거 토글" title="전체 소리 켜기/끄기" class="btn-voxel bg-white/90 hover:bg-white text-slate-700 px-2.5 py-1.5 sm:py-2 rounded-2xl font-bold text-xs sm:text-sm border-2 border-slate-300 shrink-0">
             🔊
@@ -1153,7 +1156,7 @@
       <button type="button" onclick="closeModal('modal-wardrobe')" aria-label="닫기"
         class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 font-bold text-lg flex items-center justify-center border border-slate-200 transition-colors">✕</button>
       <h2 class="font-game text-2xl text-slate-800 mb-0.5">🎒 경운 옷장 &amp; 프로필</h2>
-      <p class="text-xs text-slate-500 mb-3">보유 별 <span class="font-bold text-amber-600">⭐ <span id="wardrobe-stars">0</span>개</span> · 기록은 자동 저장됩니다</p>
+      <p class="text-xs text-slate-500 mb-3">보유 별 <span class="font-bold text-amber-600">⭐ <span id="wardrobe-stars">0</span>개</span> · <span id="wardrobe-equipped-badge" class="font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">착용 중 0개</span> · 겹쳐 입기 가능!</p>
       <div class="grid grid-cols-3 gap-1.5 mb-3">
         <button type="button" id="wtab-costume" class="wtab-btn py-1.5 rounded-xl font-game text-xs bg-amber-400 text-amber-950 border-2 border-amber-500">👕 꾸미기</button>
         <button type="button" id="wtab-pet" class="wtab-btn py-1.5 rounded-xl font-game text-xs bg-slate-100 text-slate-600 border-2 border-slate-200">🐦 펫</button>
@@ -1384,6 +1387,7 @@
             <button id="btn-gm-reset-soccer" type="button" class="btn-voxel py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-game text-xs">⚽ 축구 점수 초기화</button>
             <button id="btn-gm-reset-basket" type="button" class="btn-voxel py-2.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-white font-game text-xs">🏀 농구 점수 초기화</button>
           </div>
+          <button id="btn-gm-purge-ghosts" type="button" class="btn-voxel w-full py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-game text-xs mb-1.5">👻 유령 접속자 즉시 정리</button>
           <button id="btn-gm-reset-all" type="button" class="btn-voxel w-full py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-game text-sm">🧹 방 전체 초기화</button>
         </div>
       </div>
@@ -1560,9 +1564,11 @@
       if (unowned.length > 0) {
         pick = unowned[Math.floor(Math.random() * unowned.length)];
         state.unlockedCostumes.push(pick.id);
+        if (!Array.isArray(state.costumes)) state.costumes = [];
+        if (!state.costumes.includes(pick.id)) state.costumes.push(pick.id);
         state.costume = pick.id;
         if (playerMesh && playerMesh.userData && playerMesh.userData.costumeGroup) {
-          applyCostumeToGroup(playerMesh.userData.costumeGroup, pick.id);
+          applyCostumeToGroup(playerMesh.userData.costumeGroup, state.costumes);
         }
         saveProgress();
         if (typeof syncMyState === 'function') syncMyState(true);
@@ -1982,6 +1988,7 @@
       nickname: '경운초 친구',
       color: COLORS[0],
       costume: 'none',
+      costumes: [],
       stars: 0,
       completedMissions: new Set(),
       remotePlayers: {},
@@ -2039,6 +2046,7 @@
         const data = {
           stars: state.stars,
           costume: state.costume,
+          costumes: Array.from(new Set((state.costumes || []).filter(id => id && id !== 'none'))),
           unlockedCostumes: Array.from(new Set(state.unlockedCostumes)),
           petUnlocked: state.petUnlocked,
           petEquipped: state.petEquipped,
@@ -2069,7 +2077,12 @@
         const d = JSON.parse(raw);
         if (typeof d.stars === 'number') state.stars = Math.max(0, d.stars);
         if (Array.isArray(d.unlockedCostumes)) state.unlockedCostumes = Array.from(new Set(['none', ...d.unlockedCostumes]));
-        if (d.costume && (state.role === 'teacher' || state.unlockedCostumes.includes(d.costume))) state.costume = d.costume;
+        {
+          const loadedList = Array.isArray(d.costumes) ? d.costumes : (d.costume && d.costume !== 'none' ? [d.costume] : []);
+          const validList = Array.from(new Set(loadedList.filter(id => id && id !== 'none' && (state.role === 'teacher' || state.unlockedCostumes.includes(id)))));
+          state.costumes = validList;
+          state.costume = validList.length ? validList[validList.length - 1] : 'none';
+        }
         if (typeof d.petUnlocked === 'boolean') state.petUnlocked = d.petUnlocked;
         if (typeof d.petEquipped === 'boolean') state.petEquipped = d.petEquipped && state.petUnlocked;
         if (Array.isArray(d.unlockedTitles)) state.unlockedTitles = Array.from(new Set(['rookie', ...d.unlockedTitles]));
@@ -2378,6 +2391,78 @@
     // =========================================================================
     // 2. FIREBASE INITIALIZATION + LOCAL TAB BROADCAST FALLBACK
     // =========================================================================
+    // V43: Unified Ghost-Player Heartbeat & Cleanup Helpers (single source of truth)
+    const GHOST_TTL_MS = 45000;
+    function getPlayerHeartbeatMs(data) {
+      if (!data || typeof data !== 'object') return 0;
+      const raw = data.updatedAt ?? data.lastSeen ?? data.ts ?? 0;
+      if (raw && typeof raw === 'object' && typeof raw.toMillis === 'function') return Number(raw.toMillis()) || 0;
+      const n = Number(raw);
+      return Number.isFinite(n) && n > 0 ? n : 0;
+    }
+    function isPlayerEntryFresh(data, nowMs = Date.now()) {
+      if (!data || typeof data !== 'object' || data.offline) return false;
+      const hb = getPlayerHeartbeatMs(data);
+      if (!hb) return false;
+      return (nowMs - hb) <= GHOST_TTL_MS;
+    }
+    function clearAllRemotePlayersLocal() {
+      Object.keys(state.remotePlayers || {}).forEach((pid) => removeRemotePlayer(pid));
+      const zoneCount = state.started ? 1 : 0;
+      const selfRoster = state.started
+        ? [{ uid: mySessionId, nickname: state.nickname, role: state.role, zone: state.zone }]
+        : [];
+      rtdbLastActiveCount = selfRoster.length;
+      if (typeof renderRosterUI === 'function') renderRosterUI(selfRoster, zoneCount);
+      updateRoomSyncDiag();
+    }
+    function purgeGhostPlayers(manualToast = false) {
+      const nowMs = Date.now();
+      let removedCount = 0;
+      const ghostIds = [];
+      Object.keys(state.remotePlayers || {}).forEach((pid) => {
+        const rp = state.remotePlayers[pid];
+        if (!rp || !isPlayerEntryFresh(rp.data, nowMs)) {
+          ghostIds.push(pid);
+          removeRemotePlayer(pid);
+          removedCount++;
+        }
+      });
+      if (isOnline && db && dbRef && dbRemove && state.roomId && (state.role === 'teacher' || manualToast)) {
+        ghostIds.forEach((gid) => {
+          dbRemove(dbRef(db, `rooms/${state.roomId}/players/${gid}`)).catch(() => {});
+        });
+        if (manualToast && typeof dbGet === 'function') {
+          dbGet(dbRef(db, `rooms/${state.roomId}/players`)).then((snap) => {
+            if (!snap || !snap.exists()) return;
+            const val = snap.val();
+            if (!val || typeof val !== 'object') return;
+            let rtdbRemoved = 0;
+            Object.keys(val).forEach((pid) => {
+              if (pid === mySessionId) return;
+              if (!isPlayerEntryFresh(val[pid], Date.now())) {
+                dbRemove(dbRef(db, `rooms/${state.roomId}/players/${pid}`)).catch(() => {});
+                if (!ghostIds.includes(pid)) rtdbRemoved++;
+              }
+            });
+            const total = removedCount + rtdbRemoved;
+            showToast(total > 0 ? `👻 유령 접속자 ${total}명을 즉시 정리했습니다!` : '👻 현재 정리할 유령 접속자가 없습니다.');
+          }).catch(() => {
+            showToast(removedCount > 0 ? `👻 유령 접속자 ${removedCount}명을 정리했습니다!` : '👻 현재 정리할 유령 접속자가 없습니다.');
+          });
+          if (typeof releaseStaleGymBallHolder === 'function') releaseStaleGymBallHolder();
+          updateRoomSyncDiag();
+          return removedCount;
+        }
+      }
+      if (typeof releaseStaleGymBallHolder === 'function') releaseStaleGymBallHolder();
+      if (manualToast) {
+        showToast(removedCount > 0 ? `👻 유령 접속자 ${removedCount}명을 정리했습니다!` : '👻 현재 정리할 유령 접속자가 없습니다.');
+      }
+      updateRoomSyncDiag();
+      return removedCount;
+    }
+
     function updateRoomSyncDiag() {
       const el = document.getElementById('room-sync-diag');
       if (!el) return;
@@ -2659,10 +2744,17 @@
         const roster = [];
         let zoneCount = state.started ? 1 : 0;
 
+        const nowMs = Date.now();
         if (val && typeof val === 'object') {
           Object.keys(val).forEach(pid => {
             const data = val[pid];
             if (!data || typeof data !== 'object' || data.offline) return;
+            if (pid !== mySessionId && !isPlayerEntryFresh(data, nowMs)) {
+              if (state.role === 'teacher' && dbRemove && dbRef && db) {
+                dbRemove(dbRef(db, `rooms/${state.roomId}/players/${pid}`)).catch(() => {});
+              }
+              return;
+            }
             activeIds.add(pid);
             roster.push({ uid: pid, nickname: data.nickname || '친구', role: data.role || 'student', zone: data.zone || 'outdoor' });
             if (pid !== mySessionId) {
@@ -2676,12 +2768,19 @@
           });
         }
 
+        // Ensure self is counted in single-source roster when started
+        if (state.started && !activeIds.has(mySessionId)) {
+          activeIds.add(mySessionId);
+          roster.unshift({ uid: mySessionId, nickname: state.nickname, role: state.role, zone: state.zone });
+        }
+
         Object.keys(state.remotePlayers).forEach(pid => {
           if (!activeIds.has(pid)) removeRemotePlayer(pid);
         });
 
-        rtdbLastActiveCount = roster.length || (state.started ? 1 : 0);
+        rtdbLastActiveCount = roster.length;
         renderRosterUI(roster, zoneCount);
+        if (typeof releaseStaleGymBallHolder === 'function') releaseStaleGymBallHolder();
         updateRoomSyncDiag();
       }, (err) => {
         const code = (err && (err.code || err.message)) ? String(err.code || err.message).slice(0, 48) : 'ERR';
@@ -3282,11 +3381,62 @@
       syncMyState(true);
     }
 
+    // V44: 1st-Person <-> 3rd-Person Camera Mode (KeyO + HUD toggle)
+    let firstPersonMode = false;
+    let fpYaw = 0;
+    let fpPitch = 0;
+    let fpDragging = false;
+    let fpLastX = 0;
+    let fpLastY = 0;
+    let fpPointerId = null;
+
+    function getFirstPersonEyeHeight() {
+      const baseH = (state.role === 'teacher') ? 1.75 * 1.35 : 1.72;
+      const effSz = typeof getEffectiveSizeMode === 'function' ? getEffectiveSizeMode() : 'normal';
+      const sc = effSz === 'giant' ? 1.85 : (effSz === 'mini' ? 0.55 : 1.0);
+      return playerPos.y + baseH * sc;
+    }
+
+    function updateViewToggleUI() {
+      const btn = document.getElementById('btn-toggle-view');
+      if (!btn) return;
+      btn.textContent = firstPersonMode ? '👁️ 1인칭' : '👁️ 3인칭';
+      btn.classList.toggle('bg-indigo-600', firstPersonMode);
+      btn.classList.toggle('text-white', firstPersonMode);
+      btn.classList.toggle('border-indigo-300', firstPersonMode);
+      btn.classList.toggle('bg-indigo-100', !firstPersonMode);
+      btn.classList.toggle('text-indigo-900', !firstPersonMode);
+      btn.classList.toggle('border-indigo-400', !firstPersonMode);
+    }
+
+    function toggleFirstPersonMode(forceVal) {
+      const next = (typeof forceVal === 'boolean') ? forceVal : !firstPersonMode;
+      firstPersonMode = next;
+      if (firstPersonMode) {
+        if (playerMesh) {
+          fpYaw = playerMesh.rotation.y + Math.PI;
+          playerMesh.visible = false;
+        }
+        fpPitch = 0;
+        if (typeof projectLabel === 'function' && typeof myLabelEl !== 'undefined') {
+          projectLabel(playerPos, myLabelEl, false);
+        }
+        showToast('👁️ 1인칭 시점 ON! 화면 드래그로 둘러보기 ([O] 복귀)');
+      } else {
+        fpDragging = false;
+        fpPointerId = null;
+        if (playerMesh) playerMesh.visible = true;
+        showToast('👁️ 3인칭 시점으로 돌아왔습니다.');
+      }
+      updateViewToggleUI();
+    }
+
     let lastSyncTime = 0;
     let lastSyncSig = '';
     const r2 = (v) => Math.round((Number(v) || 0) * 100) / 100;
     function syncMyState(force = false, extra = {}) {
       if (!state.started) return;
+      if (window._resetPurgeInProgress && !force) return;
       const now = Date.now();
       const hasExtra = extra && Object.keys(extra).length > 0;
       if (!force && !hasExtra && now - lastSyncTime < 250) return;
@@ -3299,7 +3449,9 @@
       const heroFlying = isEffectiveFlying();
       const heroSize = getEffectiveSizeMode();
       const rewardPowerUntil = (rewardPower.type && Date.now() < rewardPower.until) ? rewardPower.until : 0;
-      const sig = `${state.roomId}|${state.zone}|${rx}|${ry}|${rz}|${rRot}|${state.nickname}|${state.role}|${state.color}|${state.costume}|${state.selectedTitle}|${state.petEquipped}|${heroMode}|${heroFlying}|${heroSize}|${rewardPowerUntil}`;
+      const activeCostumes = normalizeCostumesList(state.costumes, state.costume);
+      const costumesSig = activeCostumes.join(',');
+      const sig = `${state.roomId}|${state.zone}|${rx}|${ry}|${rz}|${rRot}|${state.nickname}|${state.role}|${state.color}|${state.costume}|${costumesSig}|${state.selectedTitle}|${state.petEquipped}|${heroMode}|${heroFlying}|${heroSize}|${rewardPowerUntil}`;
 
       // Skip redundant writes when nothing changed (saves RTDB bandwidth)
       if (!force && !hasExtra && sig === lastSyncSig && now - lastSyncTime < 18000) return;
@@ -3311,7 +3463,8 @@
         role: state.role,
         gender: state.gender,
         color: state.color,
-        costume: state.costume,
+        costume: activeCostumes.length ? activeCostumes[activeCostumes.length - 1] : 'none',
+        costumes: activeCostumes,
         title: state.selectedTitle,
         petEquipped: state.petEquipped,
         heroMode,
@@ -3462,10 +3615,23 @@
     // =========================================================================
     // 5. VOXEL CHARACTER (BOY / GIRL), COSTUMES, PORTALS & 3D ITEMS
     // =========================================================================
-    function applyCostumeToGroup(costumeGroup, costumeId) {
+    function normalizeCostumesList(rawList, legacySingle = 'none') {
+      const src = Array.isArray(rawList)
+        ? rawList
+        : (rawList && rawList !== 'none' ? [rawList] : (legacySingle && legacySingle !== 'none' ? [legacySingle] : []));
+      return Array.from(new Set(src.filter(id => typeof id === 'string' && id && id !== 'none')));
+    }
+
+    function applyCostumeToGroup(costumeGroup, costumeInput) {
+      if (!costumeGroup) return;
       while (costumeGroup.children.length > 0) {
         costumeGroup.remove(costumeGroup.children[0]);
       }
+      const list = normalizeCostumesList(costumeInput);
+      list.forEach((cid) => applySingleCostumeToGroup(costumeGroup, cid));
+    }
+
+    function applySingleCostumeToGroup(costumeGroup, costumeId) {
       if (costumeId === 'cap') {
         makeBox(0.96, 0.28, 0.96, 0x2563EB, 0, 2.02, 0, costumeGroup);
         makeBox(0.88, 0.1, 0.45, 0x1D4ED8, 0, 1.92, 0.56, costumeGroup);
@@ -7724,17 +7890,43 @@
     function getGymBallPickupRadius() {
       const effSize = typeof getEffectiveSizeMode === 'function' ? getEffectiveSizeMode() : 'normal';
       const effFly = typeof isEffectiveFlying === 'function' ? isEffectiveFlying() : false;
-      if (effSize === 'giant') return 3.6;
-      if (effFly) return 3.2;
-      if (state.role === 'teacher') return 3.0;
-      return 2.5;
+      if (effSize === 'giant') return 4.0;
+      if (effSize === 'mini') return 2.5;
+      if (effFly) return 3.6;
+      if (state.role === 'teacher') return 3.3;
+      return 2.8;
+    }
+
+    function distPointToSegXZ(px, pz, ax, az, bx, bz) {
+      const vx = bx - ax, vz = bz - az;
+      const len2 = vx * vx + vz * vz;
+      if (len2 < 1e-6) return Math.hypot(px - ax, pz - az);
+      const t = Math.max(0, Math.min(1, ((px - ax) * vx + (pz - az) * vz) / len2));
+      return Math.hypot(px - (ax + t * vx), pz - (az + t * vz));
+    }
+
+    function isGymBallInCatchRange(isManual = false, prevX = null, prevZ = null) {
+      if (!gymBall) return false;
+      const bx = gymBall.position.x, by = gymBall.position.y, bz = gymBall.position.z;
+      const px = playerPos.x, py = playerPos.y, pz = playerPos.z;
+      const currDist = Math.hypot(bx - px, bz - pz);
+      const segDist = (prevX !== null && prevZ !== null) ? distPointToSegXZ(px, pz, prevX, prevZ, bx, bz) : currDist;
+      const distXZ = Math.min(currDist, segDist);
+      const radius = getGymBallPickupRadius() + (isManual ? 1.1 : 0);
+      const effFly = typeof isEffectiveFlying === 'function' ? isEffectiveFlying() : false;
+      const maxReachY = effFly ? 10.0 : (py + (isManual ? 3.8 : 3.2));
+      const minReachY = py - 2.0;
+      return distXZ <= radius && by >= minReachY && by <= maxReachY;
     }
 
     function releaseStaleGymBallHolder() {
       if (!gymBallHolderId || gymBallHolderId === mySessionId || gymBallHolderId === 'redbot') return false;
       const rp = state.remotePlayers && state.remotePlayers[gymBallHolderId];
       const now = Date.now();
-      const alive = !!(rp && rp.data && !rp.data.offline && rp.data.zone === 'gym' && (now - (rp.data.updatedAt || 0) <= 30000));
+      const fresh = typeof isPlayerEntryFresh === 'function'
+        ? isPlayerEntryFresh(rp && rp.data, now)
+        : !!(rp && rp.data && !rp.data.offline && (now - (rp.data.updatedAt || 0) <= 45000));
+      const alive = !!(rp && rp.data && rp.data.zone === 'gym' && fresh);
       if (!alive) {
         gymBallHolderId = null;
         gymBallHeld = false;
@@ -7763,8 +7955,7 @@
       if (state.zone !== 'gym' || !gymBall) return false;
       releaseStaleGymBallHolder();
       if (!gymBallHolderId) {
-        const dLoose = Math.hypot(gymBall.position.x - playerPos.x, gymBall.position.z - playerPos.z);
-        if (dLoose <= getGymBallPickupRadius() + 0.5 && gymBall.position.y < 2.8) {
+        if (isGymBallInCatchRange(true)) {
           return pickupGymBallNow('🏀 공을 잡았어요! [F] 또는 [슛!]으로 타이밍 슛!');
         }
         return false;
@@ -7782,8 +7973,8 @@
       }
       if (!holderPos) return false;
       const d = Math.hypot(playerPos.x - holderPos.x, playerPos.z - holderPos.z);
-      if (d > 2.6) {
-        showToast('⚡ 상대 가까이(2.5m 이내) 가서 스틸하세요!');
+      if (d > 3.6) {
+        showToast('⚡ 상대 가까이(3.5m 이내) 가서 스틸하세요!');
         return false;
       }
       if (gymResetTimeout) { clearTimeout(gymResetTimeout); gymResetTimeout = null; }
@@ -7824,7 +8015,7 @@
       gymBallAirborne = true;
       gymBallWillScore = isSwish;
       gymBallMissBounced = false;
-      gymBallPickupCd = 0.55;
+      gymBallPickupCd = 0.35;
       redBotPickupCd = 0.95;
       gymBallShotTeam = aimRight ? 'blue' : 'red';
       gymBallShotPts = shotDist >= 10.5 ? 3 : 2;
@@ -9422,6 +9613,7 @@
       // 2) Items / Wardrobe / Pet / Titles back to initial default
       state.unlockedCostumes = ['none'];
       state.costume = 'none';
+      state.costumes = [];
       state.petUnlocked = false;
       state.petEquipped = false;
       state.unlockedTitles = ['rookie'];
@@ -9430,6 +9622,9 @@
         applyCostumeToGroup(playerMesh.userData.costumeGroup, 'none');
       }
       if (typeof petSparrow !== 'undefined' && petSparrow) petSparrow.visible = false;
+
+      // 2.5) Immediately drop all local remotePlayers meshes & labels (no stale ghosts left on screen)
+      if (typeof clearAllRemotePlayersLocal === 'function') clearAllRemotePlayersLocal();
 
       // 3) Clear saved localStorage keys & update HUD
       try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
@@ -9522,10 +9717,12 @@
           patch.chatDisabled = false;
         }
         if (isFactory && dbRemove) {
-          // Delete RTDB chat log & clear ghost sessions in players node; live devices immediately re-register
+          // Block concurrent non-forced sync writes while purging players node
+          window._resetPurgeInProgress = true;
           dbRemove(dbRef(db, `rooms/${state.roomId}/chat`)).catch((err) => console.warn('RTDB chat clear failed:', err));
           dbRemove(dbRef(db, `rooms/${state.roomId}/players`))
-            .then(() => {
+            .finally(() => {
+              window._resetPurgeInProgress = false;
               if (typeof registerPlayerOnDisconnect === 'function') registerPlayerOnDisconnect(state.roomId);
               if (typeof syncMyState === 'function') syncMyState(true);
             })
@@ -10016,8 +10213,10 @@
         document.getElementById('gacha-result-text').textContent = `[${pick.rarity}] ${pick.name} (중복! ⭐ +${refund} 환급)`;
       } else {
         state.unlockedCostumes.push(pick.id);
+        if (!Array.isArray(state.costumes)) state.costumes = [];
+        if (!state.costumes.includes(pick.id)) state.costumes.push(pick.id);
         state.costume = pick.id;
-        applyCostumeToGroup(playerMesh.userData.costumeGroup, pick.id);
+        applyCostumeToGroup(playerMesh.userData.costumeGroup, state.costumes);
         syncMyState(true);
         saveProgress();
         spawnConfetti(playerPos, 30);
@@ -10054,7 +10253,8 @@
       let rp = state.remotePlayers[uid];
       const remoteGender = data.gender || 'boy';
       if (!rp) {
-        const mesh = createVoxelCharacter(data.color || '#3B82F6', data.costume || 'none', remoteGender, data.role || 'student');
+        const _rCostumesInit = normalizeCostumesList(data.costumes, data.costume);
+        const mesh = createVoxelCharacter(data.color || '#3B82F6', _rCostumesInit, remoteGender, data.role || 'student');
         scene.add(mesh);
         const labelEl = createLabelElement(data.nickname || '친구', data.role || 'student');
         labelEl.dataset.role = data.role || 'student';
@@ -10065,13 +10265,18 @@
         const prevPos = rp.mesh.position.clone();
         const prevRot = rp.mesh.rotation.y;
         scene.remove(rp.mesh);
-        rp.mesh = createVoxelCharacter(data.color || '#3B82F6', data.costume || 'none', remoteGender, data.role || 'student');
+        const _rCostumesRe = normalizeCostumesList(data.costumes, data.costume);
+        rp.mesh = createVoxelCharacter(data.color || '#3B82F6', _rCostumesRe, remoteGender, data.role || 'student');
         if (rp.labelEl) rp.labelEl.dataset.role = data.role || 'student';
         rp.mesh.position.copy(prevPos);
         rp.mesh.rotation.y = prevRot;
         scene.add(rp.mesh);
-      } else if (rp.data.costume !== data.costume) {
-        applyCostumeToGroup(rp.mesh.userData.costumeGroup, data.costume || 'none');
+      } else {
+        const _prevSig = normalizeCostumesList(rp.data.costumes, rp.data.costume).join(',');
+        const _nextList = normalizeCostumesList(data.costumes, data.costume);
+        if (_prevSig !== _nextList.join(',')) {
+          applyCostumeToGroup(rp.mesh.userData.costumeGroup, _nextList);
+        }
       }
 
       if (rp.data.nickname !== data.nickname || rp.data.role !== data.role || rp.data.title !== data.title) {
@@ -10663,28 +10868,35 @@
       const listEl = document.getElementById('wardrobe-list');
       listEl.innerHTML = '';
 
+      const eqBadge = document.getElementById('wardrobe-equipped-badge');
+      if (!Array.isArray(state.costumes)) state.costumes = normalizeCostumesList(state.costumes, state.costume);
+      if (eqBadge) eqBadge.textContent = `착용 중 ${state.costumes.length}개`;
+
       if (currentWardrobeTab === 'costume') {
         const isTeacher = state.role === 'teacher';
         COSTUMES.forEach(c => {
-          const owned = isTeacher || state.unlockedCostumes.includes(c.id) || (!c.gacha && state.stars >= c.cost);
-          const equipped = state.costume === c.id;
+          const isNone = c.id === 'none';
+          const owned = isNone || isTeacher || state.unlockedCostumes.includes(c.id) || (!c.gacha && state.stars >= c.cost);
+          const equipped = isNone ? state.costumes.length === 0 : state.costumes.includes(c.id);
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = `btn-voxel p-2.5 rounded-2xl border-2 flex flex-col items-center gap-0.5 ${equipped ? 'bg-amber-100 border-amber-500' : owned ? 'bg-white border-slate-200 hover:border-amber-400' : 'bg-slate-100 border-slate-200 opacity-70'}`;
+          btn.className = `btn-voxel p-2.5 rounded-2xl border-2 flex flex-col items-center gap-0.5 ${equipped ? 'bg-emerald-50 border-emerald-500' : owned ? 'bg-white border-slate-200 hover:border-amber-400' : 'bg-slate-100 border-slate-200 opacity-70'}`;
           const rCls = c.rarity === '전설' ? 'bg-amber-400 text-amber-950' : c.rarity === '희귀' ? 'bg-sky-200 text-sky-900' : 'bg-slate-200 text-slate-700';
-          const statusLabel = equipped
-            ? '장착 중'
-            : isTeacher
-              ? (c.id === 'none' ? '기본 복귀' : '선생님 자유 착용')
-              : owned
-                ? '장착 가능'
-                : c.gacha
-                  ? '🎁 보물/뽑기'
-                  : `⭐ ${c.cost}개 필요`;
+          const statusLabel = isNone
+            ? (equipped ? '기본 복장 중' : '모두 해제')
+            : equipped
+              ? '착용 중 (탭: 해제)'
+              : isTeacher
+                ? '선생님 자유 착용'
+                : owned
+                  ? '탭해서 착용'
+                  : c.gacha
+                    ? '🎁 보물/뽑기'
+                    : `⭐ ${c.cost}개 필요`;
           btn.innerHTML = `
             <span class="text-[9px] font-black px-1.5 py-0.5 rounded-full ${rCls}">${c.rarity}</span>
             <span class="text-2xl">${c.icon}</span>
-            <span class="font-game text-xs text-slate-800">${c.name}</span>
+            <span class="font-game text-xs text-slate-800">${isNone ? '기본 복장 (모두 해제)' : c.name}</span>
             <span class="text-[10px] font-bold ${equipped ? 'text-emerald-600' : isTeacher ? 'text-sky-600' : 'text-amber-600'}">${statusLabel}</span>
           `;
           btn.addEventListener('click', () => {
@@ -10692,17 +10904,31 @@
               showToast(c.gacha ? '팬시분식 앞 뽑기 기계에서 획득할 수 있어요!' : `별이 ${c.cost}개 필요해요!`);
               return;
             }
+            if (isNone) {
+              state.costumes = [];
+              state.costume = 'none';
+              applyCostumeToGroup(playerMesh.userData.costumeGroup, []);
+              saveProgress();
+              syncMyState(true);
+              renderWardrobeModal();
+              showToast(isTeacher ? '👕 선생님 기본 복장으로 복귀했어요!' : '👕 모든 아이템을 해제하고 기본 복장으로 돌아왔어요!');
+              return;
+            }
             if (!isTeacher && !state.unlockedCostumes.includes(c.id)) state.unlockedCostumes.push(c.id);
-            state.costume = c.id;
-            applyCostumeToGroup(playerMesh.userData.costumeGroup, c.id);
+            const idx = state.costumes.indexOf(c.id);
+            let added = false;
+            if (idx >= 0) {
+              state.costumes.splice(idx, 1);
+            } else {
+              state.costumes.push(c.id);
+              added = true;
+            }
+            state.costume = state.costumes.length ? state.costumes[state.costumes.length - 1] : 'none';
+            applyCostumeToGroup(playerMesh.userData.costumeGroup, state.costumes);
             saveProgress();
             syncMyState(true);
             renderWardrobeModal();
-            if (isTeacher && c.id === 'none') {
-              showToast('👕 선생님 기본 복장으로 복귀했어요!');
-            } else {
-              showToast(`${c.icon} ${c.name} 장착 완료!`);
-            }
+            showToast(added ? `${c.icon} ${c.name} 추가 착용! (총 ${state.costumes.length}개)` : `${c.icon} ${c.name} 해제 (총 ${state.costumes.length}개)`);
           });
           listEl.appendChild(btn);
         });
@@ -10799,6 +11025,35 @@
       startOrRefreshBgm();
       showToast(state.bgmMuted ? '🔇 배경음악을 껐습니다.' : '🎵 배경음악을 켰습니다.');
     });
+    document.getElementById('btn-toggle-view').addEventListener('click', () => toggleFirstPersonMode());
+    if (renderer && renderer.domElement) {
+      const cvs = renderer.domElement;
+      cvs.addEventListener('pointerdown', (e) => {
+        if (!firstPersonMode || !state.started) return;
+        fpDragging = true;
+        fpPointerId = e.pointerId;
+        fpLastX = e.clientX;
+        fpLastY = e.clientY;
+      });
+      window.addEventListener('pointermove', (e) => {
+        if (!firstPersonMode || !fpDragging || (fpPointerId !== null && e.pointerId !== fpPointerId)) return;
+        const dx = e.clientX - fpLastX;
+        const dy = e.clientY - fpLastY;
+        fpLastX = e.clientX;
+        fpLastY = e.clientY;
+        fpYaw -= dx * 0.0055;
+        fpPitch = Math.max(-1.15, Math.min(1.15, fpPitch - dy * 0.0045));
+      });
+      window.addEventListener('pointerup', (e) => {
+        if (fpPointerId !== null && e.pointerId !== fpPointerId) return;
+        fpDragging = false;
+        fpPointerId = null;
+      });
+      window.addEventListener('pointercancel', () => {
+        fpDragging = false;
+        fpPointerId = null;
+      });
+    }
     document.getElementById('btn-toggle-mute').addEventListener('click', () => {
       state.muted = !state.muted;
       updateMuteUI();
@@ -10814,6 +11069,13 @@
     document.getElementById('btn-gm-fever').addEventListener('click', () => { closeModal('modal-gm'); triggerFeverEvent('double_star', 30, true); });
     document.getElementById('btn-gm-reset-soccer').addEventListener('click', () => { closeModal('modal-gm'); applyRoomReset('soccer', true); });
     document.getElementById('btn-gm-reset-basket').addEventListener('click', () => { closeModal('modal-gm'); applyRoomReset('basket', true); });
+    document.getElementById('btn-gm-purge-ghosts').addEventListener('click', () => {
+      if (state.role !== 'teacher') return;
+      purgeGhostPlayers(true);
+    });
+    setInterval(() => {
+      if (state.started) purgeGhostPlayers(false);
+    }, 15000);
     document.getElementById('btn-gm-reset-all').addEventListener('click', () => {
       if (!confirm('아이템, 별/점수, 퀴즈, 채팅, 유령 접속자를 모두 최초 상태로 초기화할까요?')) return;
       closeModal('modal-gm');
@@ -11030,7 +11292,7 @@
       state.started = true;
 
       scene.remove(playerMesh);
-      playerMesh = createVoxelCharacter(state.color, state.costume, state.gender, state.role);
+      playerMesh = createVoxelCharacter(state.color, normalizeCostumesList(state.costumes, state.costume), state.gender, state.role);
       if (myLabelEl) myLabelEl.dataset.role = state.role;
       playerMesh.position.copy(playerPos);
       scene.add(playerMesh);
@@ -11226,13 +11488,13 @@
           releaseStaleGymBallHolder();
           if (gymBallHolderId && gymBallHolderId !== mySessionId && tryStealGymBall()) return;
           if (!gymBallHolderId) {
-            const dLoose = Math.hypot(gymBall.position.x - playerPos.x, gymBall.position.z - playerPos.z);
-            if (dLoose <= getGymBallPickupRadius() && gymBall.position.y < 2.8 && pickupGymBallNow('🏀 공을 잡았어요! [F] 또는 [슛!]으로 타이밍 슛!')) return;
+            if (isGymBallInCatchRange(true) && pickupGymBallNow('🏀 공을 잡았어요! [F] 또는 [슛!]으로 타이밍 슛!')) return;
           }
         }
         triggerInteraction();
       }
       if (e.code === 'KeyF' && state.zone === 'gym') { e.preventDefault(); shootGymBasketball(); }
+      if (e.code === 'KeyO' && state.started) { e.preventDefault(); toggleFirstPersonMode(); }
       const _emoteKeys = { Digit1: 'wave', Digit2: 'cheer', Digit3: 'bow', Digit4: 'spin', Digit5: 'dance', Digit6: 'sit', Digit7: 'takethel' };
       if (_emoteKeys[e.code]) { playEmote(_emoteKeys[e.code], true); }
 
@@ -11515,8 +11777,18 @@
           if (state.role === 'teacher' && teacherPowers.flashDash) speed *= 1.9;
           if (state.buffType === 'speed' && Date.now() < state.buffUntil) speed *= 1.42;
           if (state.tagActive && state.taggerId === mySessionId) speed *= 1.16;
-          const nx = (moveX / len) * speed;
-          const nz = (moveZ / len) * speed;
+          let dirX = moveX / len;
+          let dirZ = moveZ / len;
+          if (firstPersonMode) {
+            const fwdInput = -dirZ;
+            const rightInput = dirX;
+            const fx = -Math.sin(fpYaw), fz = -Math.cos(fpYaw);
+            const rx = Math.cos(fpYaw), rz = -Math.sin(fpYaw);
+            dirX = fx * fwdInput + rx * rightInput;
+            dirZ = fz * fwdInput + rz * rightInput;
+          }
+          const nx = dirX * speed;
+          const nz = dirZ * speed;
 
           if (isTeacherFlying) {
             const flyMaxX = state.zone === 'outdoor' ? 80 : 42;
@@ -11672,13 +11944,14 @@
           const ns = 1 + Math.sin(gymBallNetPulse * Math.PI * 3) * 0.25;
           gymNetMeshes.forEach(nm => nm.scale.set(ns, 1, ns));
         }
-        const distToBall = Math.hypot(gymBall.position.x - playerPos.x, gymBall.position.z - playerPos.z);
-        const isTeacherFly = (state.role === 'teacher' && typeof teacherPowers !== 'undefined' && teacherPowers.flying);
-        const canCatchRebound = (!gymBallAirborne || gymBall.position.y < 2.8 || isEffectiveFlying());
-        const pickupRadius = getGymBallPickupRadius();
-        if (gymBallHolderId === null && canCatchRebound && gymBallPickupCd <= 0 && distToBall < pickupRadius) {
+        const prevGymBallX = gymBall.position.x;
+        const prevGymBallZ = gymBall.position.z;
+        const _canCatchPre = (gymBallHolderId === null && gymBallPickupCd <= 0 && isGymBallInCatchRange(false, window._lastGymBallX ?? prevGymBallX, window._lastGymBallZ ?? prevGymBallZ));
+        if (_canCatchPre) {
           pickupGymBallNow('🏀 공을 잡았어요! [F] 또는 [슛!]으로 타이밍 슛!');
         }
+        window._lastGymBallX = prevGymBallX;
+        window._lastGymBallZ = prevGymBallZ;
 
         if (gymBallHolderId === mySessionId) {
           gymBallHeld = true;
@@ -11810,16 +12083,28 @@
         setHiddenIfChanged('interact-prompt', true);
       }
 
-      // Smooth Camera Follow (Zero GC allocation!)
-      const camOff = state.zone === 'outdoor' ? _tmpCamOffsetOut : _tmpCamOffsetIn;
-      const effSz = getEffectiveSizeMode();
-      const camScale = effSz === 'mini' ? 0.68 : (effSz === 'giant' ? 1.22 : 1.0);
-      _tmpTargetCam.set(playerPos.x + camOff.x * camScale, playerPos.y + camOff.y * camScale, playerPos.z + camOff.z * camScale);
-      camera.position.lerp(_tmpTargetCam, 0.08);
-      camera.lookAt(playerPos.x, playerPos.y + (effSz === 'mini' ? 0.7 : 1.2), playerPos.z - 1);
-
-      // Update Remote Players & Floating Labels
-      projectLabel(playerPos, myLabelEl, true);
+      // Camera Follow: 1st-Person Eye-Level vs 3rd-Person Smooth Orbit
+      if (firstPersonMode) {
+        const eyeY = getFirstPersonEyeHeight();
+        const fx = -Math.sin(fpYaw), fz = -Math.cos(fpYaw);
+        const cp = Math.cos(fpPitch), sp = Math.sin(fpPitch);
+        if (playerMesh) {
+          playerMesh.visible = false;
+          playerMesh.rotation.y = Math.atan2(fx, fz);
+        }
+        camera.position.set(playerPos.x, eyeY, playerPos.z);
+        camera.lookAt(playerPos.x + cp * fx * 8, eyeY + sp * 8, playerPos.z + cp * fz * 8);
+        projectLabel(playerPos, myLabelEl, false);
+      } else {
+        if (playerMesh && !playerMesh.visible) playerMesh.visible = true;
+        const camOff = state.zone === 'outdoor' ? _tmpCamOffsetOut : _tmpCamOffsetIn;
+        const effSz = getEffectiveSizeMode();
+        const camScale = effSz === 'mini' ? 0.68 : (effSz === 'giant' ? 1.22 : 1.0);
+        _tmpTargetCam.set(playerPos.x + camOff.x * camScale, playerPos.y + camOff.y * camScale, playerPos.z + camOff.z * camScale);
+        camera.position.lerp(_tmpTargetCam, 0.08);
+        camera.lookAt(playerPos.x, playerPos.y + (effSz === 'mini' ? 0.7 : 1.2), playerPos.z - 1);
+        projectLabel(playerPos, myLabelEl, true);
+      }
       Object.values(state.remotePlayers).forEach(rp => {
         const sameZone = rp.data.zone === state.zone;
         rp.mesh.visible = sameZone;
