@@ -882,7 +882,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                 <span id="hud-zone-name" class="font-game text-xs sm:text-base text-slate-800 leading-tight">야외 운동장</span>
                 <span id="hud-room-tag" class="text-[10px] font-bold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-md">방 101</span>
                 <span id="hud-net-status" class="text-[10px] font-bold bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-md">연결 중</span>
-                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v54</span>
+                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v55</span>
               </div>
               <div class="text-[10px] sm:text-[11px] font-bold text-slate-500">
                 현재 구역 <span id="hud-zone-count" class="text-sky-600">1</span>명 / 방 전체 <span id="hud-total-count" class="text-emerald-600">1</span>명
@@ -3990,6 +3990,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
     let fpLastX = 0;
     let fpLastY = 0;
     let fpPointerId = null;
+    // V55: '1인칭 시점' 라벨은 그대로, 실제 카메라는 등뒤(오버숄더) 체이스 캠
+    const _fpCamLook = { x: 0, y: 0, z: 0, init: false };
 
     function getFirstPersonEyeHeight() {
       const baseH = (state.role === 'teacher') ? 1.75 * 1.35 : 1.72;
@@ -4016,8 +4018,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
       if (firstPersonMode) {
         if (playerMesh) {
           fpYaw = playerMesh.rotation.y + Math.PI;
-          playerMesh.visible = false;
+          playerMesh.visible = true; // V55 등뒤 시점: 캐릭터 뒷모습이 보여야 함
         }
+        _fpCamLook.init = false;
         fpPitch = 0;
         if (typeof projectLabel === 'function' && typeof myLabelEl !== 'undefined') {
           projectLabel(playerPos, myLabelEl, false);
@@ -12534,7 +12537,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         fpLastX = e.clientX;
         fpLastY = e.clientY;
         fpYaw -= dx * 0.0055;
-        fpPitch = Math.max(-1.15, Math.min(1.15, fpPitch - dy * 0.0045));
+        fpPitch = Math.max(-0.55, Math.min(0.8, fpPitch - dy * 0.0045));
       });
       window.addEventListener('pointerup', (e) => {
         if (fpPointerId !== null && e.pointerId !== fpPointerId) return;
@@ -13595,18 +13598,57 @@ Check your Browserslist config to be sure that your targets are set up correctly
         setHiddenIfChanged('interact-prompt', true);
       }
 
-      // Camera Follow: 1st-Person Eye-Level vs 3rd-Person Smooth Orbit
+      // Camera Follow: V55 '1인칭 시점' = 등뒤 오버숄더 체이스 캠 vs 3rd-Person Smooth Orbit
       if (firstPersonMode) {
-        const eyeY = getFirstPersonEyeHeight();
         const fx = -Math.sin(fpYaw), fz = -Math.cos(fpYaw);
-        const cp = Math.cos(fpPitch), sp = Math.sin(fpPitch);
+        const rx = Math.cos(fpYaw), rz = -Math.sin(fpYaw);
+        const effSzFp = getEffectiveSizeMode();
+        const scFp = effSzFp === 'giant' ? 1.5 : (effSzFp === 'mini' ? 0.62 : 1.0);
         if (playerMesh) {
-          playerMesh.visible = false;
-          playerMesh.rotation.y = Math.atan2(fx, fz);
+          playerMesh.visible = true;
+          if (!moving) {
+            // 멈춰 있을 때는 캐릭터가 카메라 앞방향을 향해 천천히 돌아 건축 앞 칸·상호작용 방향과 맞춤
+            const targetRot = Math.atan2(fx, fz);
+            let dRot = targetRot - playerMesh.rotation.y;
+            while (dRot > Math.PI) dRot -= Math.PI * 2;
+            while (dRot < -Math.PI) dRot += Math.PI * 2;
+            playerMesh.rotation.y += dRot * Math.min(1, dt * 10);
+          }
         }
-        camera.position.set(playerPos.x, eyeY, playerPos.z);
-        camera.lookAt(playerPos.x + cp * fx * 8, eyeY + sp * 8, playerPos.z + cp * fz * 8);
-        projectLabel(playerPos, myLabelEl, false);
+        const shoulder = 1.0 * scFp; // 살짝 옆으로 비켜 캐릭터가 화면 중앙을 가리지 않게
+        const distFp = (state.zone === 'outdoor' ? 6.8 : 5.0) * scFp;
+        const horizFp = distFp * Math.cos(fpPitch * 0.55);
+        const anchorX = playerPos.x + rx * shoulder;
+        const anchorZ = playerPos.z + rz * shoulder;
+        const anchorY = playerPos.y + 1.55 * scFp;
+        let desX = anchorX - fx * horizFp;
+        let desZ = anchorZ - fz * horizFp;
+        let desY = playerPos.y + Math.max(0.75, 2.55 - Math.sin(fpPitch) * 1.9) * scFp;
+        // 벽·건물 충돌 시 거리 축소(풀인): 앵커에서 원하는 위치까지 행진하며 충돌 지점 앞에서 멈춤
+        if (typeof checkCollision === 'function') {
+          let prevX = anchorX, prevZ = anchorZ, prevY = anchorY;
+          for (let t = 0.12; t <= 1.001; t += 0.06) {
+            const px = anchorX + (desX - anchorX) * t;
+            const pz = anchorZ + (desZ - anchorZ) * t;
+            const py = anchorY + (desY - anchorY) * t;
+            if (checkCollision(state.zone, px, pz)) {
+              desX = prevX; desZ = prevZ; desY = Math.max(prevY, playerPos.y + 0.9 * scFp);
+              break;
+            }
+            prevX = px; prevZ = pz; prevY = py;
+          }
+        }
+        _tmpTargetCam.set(desX, desY, desZ);
+        camera.position.lerp(_tmpTargetCam, _fpCamLook.init ? 0.22 : 0.35);
+        const lookTX = playerPos.x + rx * shoulder + fx * 7;
+        const lookTZ = playerPos.z + rz * shoulder + fz * 7;
+        const lookTY = playerPos.y + (1.45 + Math.sin(fpPitch) * 5) * scFp;
+        if (!_fpCamLook.init) { _fpCamLook.x = lookTX; _fpCamLook.y = lookTY; _fpCamLook.z = lookTZ; _fpCamLook.init = true; }
+        _fpCamLook.x += (lookTX - _fpCamLook.x) * 0.3;
+        _fpCamLook.y += (lookTY - _fpCamLook.y) * 0.3;
+        _fpCamLook.z += (lookTZ - _fpCamLook.z) * 0.3;
+        camera.lookAt(_fpCamLook.x, _fpCamLook.y, _fpCamLook.z);
+        projectLabel(playerPos, myLabelEl, true);
       } else {
         if (playerMesh && !playerMesh.visible) playerMesh.visible = true;
         const camOff = state.zone === 'outdoor' ? _tmpCamOffsetOut : _tmpCamOffsetIn;
@@ -15722,6 +15764,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       };
       window.__v53 = window.__v52;
       window.__v54 = window.__v52;
+      window.__v55 = window.__v52;
     }
     try { v52Init(); } catch (e) { console.warn('V52 init skipped:', e); }
 
