@@ -882,7 +882,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                 <span id="hud-zone-name" class="font-game text-xs sm:text-base text-slate-800 leading-tight">야외 운동장</span>
                 <span id="hud-room-tag" class="text-[10px] font-bold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-md">방 101</span>
                 <span id="hud-net-status" class="text-[10px] font-bold bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-md">연결 중</span>
-                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v56</span>
+                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v57</span>
               </div>
               <div class="text-[10px] sm:text-[11px] font-bold text-slate-500">
                 현재 구역 <span id="hud-zone-count" class="text-sky-600">1</span>명 / 방 전체 <span id="hud-total-count" class="text-emerald-600">1</span>명
@@ -13599,7 +13599,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         setHiddenIfChanged('interact-prompt', true);
       }
 
-      // Camera Follow: V56 '1인칭 시점' = GTA식 등뒤 체이스 캠(멀리·높이서 내려다봄) vs 3rd-Person Smooth Orbit
+      // Camera Follow: V57 '1인칭 시점' = GTA식 등뒤 체이스 캠(더 멀리·높이서 내려다봄) vs 3rd-Person Smooth Orbit
       if (firstPersonMode) {
         const fx = -Math.sin(fpYaw), fz = -Math.cos(fpYaw);
         const rx = Math.cos(fpYaw), rz = -Math.sin(fpYaw);
@@ -13616,12 +13616,12 @@ Check your Browserslist config to be sure that your targets are set up correctly
             playerMesh.rotation.y += dRot * Math.min(1, dt * 10);
           }
         }
-        const shoulder = 0.35 * scFp; // V56: 옆 오프셋을 줄여 캐릭터가 화면 아래쪽 중앙 부근에 오게
-        // V56 GTA식: 거리를 크게 벌려 캐릭터가 화면 높이의 1/4 이하로 작게 보이게.
+        const shoulder = 0.35 * scFp; // V57: 옆 오프셋을 줄여 캐릭터가 화면 아래쪽 중앙 부근에 오게
+        // V57 GTA식: 거리를 더 크게 벌려 캐릭터가 화면 높이의 약 1/10로 작게 보이게.
         // 속도 부츠로 달릴 때는 살짝 더 뒤로 빠져 속도감을 준다(부드럽게 보간).
         const speedPull = (moving && state.buffType === 'speed' && state.buffUntil > Date.now())
-          ? (state.zone === 'outdoor' ? 1.8 : 0.9) : 0;
-        const distTarget = ((state.zone === 'outdoor' ? 11.5 : 6.4) + speedPull) * scFp; // 실내는 방 크기에 맞춰 6.4
+          ? (state.zone === 'outdoor' ? 2.4 : 1.1) : 0;
+        const distTarget = ((state.zone === 'outdoor' ? 16.8 : 8.0) + speedPull) * scFp; // V57: 야외 11.5→16.8, 실내 6.4→8.0 (벽 풀인 유지)
         if (!_fpCamLook.dist) _fpCamLook.dist = distTarget;
         _fpCamLook.dist += (distTarget - _fpCamLook.dist) * Math.min(1, dt * 3.5);
         const distFp = _fpCamLook.dist;
@@ -13631,7 +13631,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         const anchorY = playerPos.y + 1.55 * scFp;
         let desX = anchorX - fx * horizFp;
         let desZ = anchorZ - fz * horizFp;
-        let desY = playerPos.y + Math.max(1.0, (state.zone === 'outdoor' ? 4.9 : 3.1) - Math.sin(fpPitch) * 2.8) * scFp; // V56: 높이 올려 살짝 내려다보는 각도
+        let desY = playerPos.y + Math.max(1.0, (state.zone === 'outdoor' ? 7.2 : 3.7) - Math.sin(fpPitch) * 3.4) * scFp; // V57: 거리 비례해 높이 올려 내려다보는 각도 유지·강화
         // 벽·건물 충돌 시 풀인 + 옆으로 비키기: 정면 뒤가 막히면 ±각도 후보 중
         // 가장 멀리 확보되는 위치를 골라 실내에서도 카메라가 캐릭터에 붙지 않게 한다.
         if (typeof checkCollision === 'function') {
@@ -13667,8 +13667,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
           _fpCamLook.dist = 0;
           camera.position.copy(_tmpTargetCam);
         }
-        camera.position.lerp(_tmpTargetCam, _fpCamLook.init ? 0.16 : 0.35); // V56: 부드러운 추종
-        const lookFwd = state.zone === 'outdoor' ? 7 : 4.2; // 캐릭터가 프레임 안에 남게 시선을 캐릭터 쪽으로 당김
+        camera.position.lerp(_tmpTargetCam, _fpCamLook.init ? 0.16 : 0.35); // V57: 부드러운 추종
+        const lookFwd = state.zone === 'outdoor' ? 10 : 5.2; // V57: 멀어진 거리만큼 시선 전방점을 늘려 캐릭터를 아래쪽 중앙에 유지
         const lookTX = playerPos.x + rx * shoulder + fx * lookFwd;
         const lookTZ = playerPos.z + rz * shoulder + fz * lookFwd;
         const lookTY = playerPos.y + (1.15 + Math.sin(fpPitch) * 6) * scFp;
@@ -13688,7 +13688,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         camera.lookAt(playerPos.x, playerPos.y + (effSz === 'mini' ? 0.7 : 1.2), playerPos.z - 1);
         projectLabel(playerPos, myLabelEl, true);
       }
-      // V56: 1인칭(등뒤) 모드에서만 FOV를 넓혀 개방감 확보, 전환 시 부드럽게 복귀
+      // V57: 1인칭(등뒤) 모드에서만 FOV 54로 개방감 확보, 전환 시 부드럽게 복귀
       {
         const targetFov = firstPersonMode ? 54 : 48;
         if (Math.abs(camera.fov - targetFov) > 0.02) {
@@ -15803,6 +15803,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       window.__v54 = window.__v52;
       window.__v55 = window.__v52;
       window.__v56 = window.__v52;
+      window.__v57 = window.__v52;
     }
     try { v52Init(); } catch (e) { console.warn('V52 init skipped:', e); }
 
