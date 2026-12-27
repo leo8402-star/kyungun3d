@@ -882,7 +882,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                 <span id="hud-zone-name" class="font-game text-xs sm:text-base text-slate-800 leading-tight">야외 운동장</span>
                 <span id="hud-room-tag" class="text-[10px] font-bold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-md">방 101</span>
                 <span id="hud-net-status" class="text-[10px] font-bold bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-md">연결 중</span>
-                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v53</span>
+                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v54</span>
               </div>
               <div class="text-[10px] sm:text-[11px] font-bold text-slate-500">
                 현재 구역 <span id="hud-zone-count" class="text-sky-600">1</span>명 / 방 전체 <span id="hud-total-count" class="text-emerald-600">1</span>명
@@ -1218,6 +1218,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
   <!-- V52 건축 핫바 -->
   <div id="v52-hotbar" class="hidden">
+    <div id="v54-build-mode-label" style="text-align:center;margin-bottom:4px"><span style="background:rgba(30,41,59,.85);color:#FDE68A;border:2px solid rgba(251,191,36,.85);border-radius:999px;padding:2px 12px;font-size:12px;font-weight:800">🤝 공유 모드 · 다 같이 건축해요</span></div>
     <div class="v52-hotbar-inner">
       <div id="v52-hotbar-slots"></div>
       <button id="btn-v52-place" type="button" class="v52-act btn-voxel bg-emerald-500 text-white">🧱 놓기<br><span style="font-size:10px">B / F</span></button>
@@ -1616,10 +1617,13 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <button id="btn-gm-purge-ghosts" type="button" class="btn-voxel w-full py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-game text-xs mb-1.5">👻 유령 접속자 즉시 정리 (45초↑ 만료)</button>
           <button id="btn-gm-kick-others" type="button" class="btn-voxel w-full py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-game text-xs mb-1.5">🧹 선생님 제외 전원 제거 (강제 유령 청소)</button>
           <button id="btn-gm-reset-all" type="button" class="btn-voxel w-full py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-game text-sm">🧹 방 전체 초기화</button>
-          <div class="grid grid-cols-2 gap-1.5 mt-1.5">
-            <button id="btn-gm-build-lock" type="button" class="btn-voxel py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-white font-game text-xs">🔒 건축 잠그기</button>
-            <button id="btn-gm-build-clear" type="button" class="btn-voxel py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-game text-xs">🧱 건축 블록 전체 치우기</button>
+          <div class="text-left text-xs font-black text-slate-600 mt-2 mb-1">🧱 건축 모드</div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button id="btn-gm-mode-shared" type="button" class="btn-voxel py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-game text-xs">🤝 공유 모드</button>
+            <button id="btn-gm-mode-plot" type="button" class="btn-voxel py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-white font-game text-xs">🗺️ 플롯 모드</button>
+            <button id="btn-gm-mode-locked" type="button" class="btn-voxel py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-white font-game text-xs">🔒 잠금·전시</button>
           </div>
+          <button id="btn-gm-build-clear" type="button" class="btn-voxel w-full py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-game text-xs mt-1.5">🧱 건축 블록 전체 치우기</button>
         </div>
       </div>
       <button type="button" onclick="closeModal('modal-gm')" class="btn-voxel w-full py-2 rounded-xl bg-slate-200 text-slate-700 font-game text-sm">닫기</button>
@@ -5256,16 +5260,20 @@ Check your Browserslist config to be sure that your targets are set up correctly
       makeBox(0.14, 0.32, 0.2, 0xB45309, -0.28, -0.02, -0.02, head, false, false);
       makeBox(0.14, 0.32, 0.2, 0xB45309, 0.28, -0.02, -0.02, head, false, false);
       body.add(head);
-      // 4 Paws
-      [[-0.18, 0.28], [0.18, 0.28], [-0.18, -0.28], [0.18, -0.28]].forEach(([px, pz]) => {
-        makeBox(0.16, 0.24, 0.16, 0xE6B98A, px, 0.12, pz, body, false, false);
+      // 4 Paws (V54: 다리 피벗으로 분리해 걸을 때 흔들리게)
+      const legs = [[-0.18, 0.28], [0.18, 0.28], [-0.18, -0.28], [0.18, -0.28]].map(([px, pz]) => {
+        const pivot = new THREE.Group();
+        pivot.position.set(px, 0.24, pz);
+        makeBox(0.16, 0.24, 0.16, 0xE6B98A, 0, -0.12, 0, pivot, false, false);
+        body.add(pivot);
+        return pivot;
       });
       // Wagging Tail
       const tailPivot = new THREE.Group();
       tailPivot.position.set(0, 0.56, -0.4);
       makeBox(0.12, 0.3, 0.12, 0xB45309, 0, 0.14, -0.08, tailPivot, false, false);
       body.add(tailPivot);
-      dog.userData = { body, head, tailPivot };
+      dog.userData = { body, head, tailPivot, legs };
       return dog;
     }
 
@@ -5287,16 +5295,20 @@ Check your Browserslist config to be sure that your targets are set up correctly
       makeBox(0.08, 0.09, 0.05, 0x0F172A, 0.12, 0.04, 0.21, head, false, false);
       makeBox(0.08, 0.06, 0.06, 0xF472B6, 0, -0.05, 0.22, head, false, false);
       body.add(head);
-      // 4 Paws
-      [[-0.15, 0.22], [0.15, 0.22], [-0.15, -0.22], [0.15, -0.22]].forEach(([px, pz]) => {
-        makeBox(0.14, 0.18, 0.14, 0xFFFDF7, px, 0.09, pz, body, false, false);
+      // 4 Paws (V54: 다리 피벗 분리)
+      const legs = [[-0.15, 0.22], [0.15, 0.22], [-0.15, -0.22], [0.15, -0.22]].map(([px, pz]) => {
+        const pivot = new THREE.Group();
+        pivot.position.set(px, 0.18, pz);
+        makeBox(0.14, 0.18, 0.14, 0xFFFDF7, 0, -0.09, 0, pivot, false, false);
+        body.add(pivot);
+        return pivot;
       });
       // Curled Swishing Tail
       const tailPivot = new THREE.Group();
       tailPivot.position.set(0, 0.42, -0.34);
       makeBox(0.1, 0.42, 0.1, 0xF59E0B, 0, 0.2, -0.1, tailPivot, false, false);
       body.add(tailPivot);
-      cat.userData = { body, head, tailPivot };
+      cat.userData = { body, head, tailPivot, legs };
       return cat;
     }
 
@@ -13925,6 +13937,14 @@ Check your Browserslist config to be sure that your targets are set up correctly
               ud.body.rotation.x *= 0.82;
             }
           }
+          // V54: 다리 흔들기 (대각선 쌍 교차, 멈추면 중립으로)
+          if (ud.legs) {
+            const legAmp = a.id === 'dog' ? 0.65 : 0.55;
+            ud.legs.forEach((leg, li) => {
+              const target = moving ? Math.sin(a.hopPhase + (li === 1 || li === 2 ? Math.PI : 0)) * legAmp : 0;
+              leg.rotation.x += (target - leg.rotation.x) * Math.min(1, dt * (moving ? 18 : 10));
+            });
+          }
           // Tail wag / swish
           if (ud.tailPivot) {
             ud.tailPivot.rotation.z = Math.sin(clockTime * wagSpeed + a.phase) * wagAmp;
@@ -14332,6 +14352,14 @@ Check your Browserslist config to be sure that your targets are set up correctly
     const v52Blocks = new Map(); // "ix_iz_y" -> {t, by, ts}
     let v52BuildLock = false, v52SelBlock = 'grass', v52BuildRoom = null, v52WasOnline = null;
     let v52UnsubBuild = null, v52UnsubLock = null, v52Channel = null;
+    // V54: 건축 모드 (shared 공유 / plot 플롯 / locked 잠금·전시)
+    let v54BuildMode = 'shared', v54UnsubMode = null, v54UnsubPlots = null;
+    let v54PlotClaims = {}, v54PlotBorders = null, v54MyPlotFrame = null;
+    const V54_PLOT_N = 4, V54_PLOT_SIZE = 3; // 12x12를 3x3 플롯 16개로 분할
+    const V54_PERSONAL_CAP = 60; // 공유 모드 개인 상한
+    const V54_PLOT_COLORS = [0xEF4444,0xF97316,0xFACC15,0x22C55E,0x06B6D4,0x3B82F6,0x8B5CF6,0xEC4899,0x84CC16,0x14B8A6,0x6366F1,0xD946EF,0xF43F5E,0xEAB308,0x10B981,0x0EA5E9];
+    const V54_PLOT_NAMES = ['빨강','주황','노랑','초록','청록','파랑','보라','분홍','연두','민트','남보라','자홍','장미','금색','에메랄드','하늘'];
+    const V54_MODE_LABEL = { shared: '🤝 공유 모드 · 다 같이 건축해요', plot: '🗺️ 플롯 모드', locked: '🔒 잠금·전시 모드 · 구경만 해요' };
     let v52BlockMesh = null, v52Highlight = null;
     const v52Dummy = new THREE.Object3D();
 
@@ -14384,6 +14412,29 @@ Check your Browserslist config to be sure that your targets are set up correctly
       );
       v52Highlight.visible = false;
       g.add(v52Highlight);
+      // V54: 플롯 색깔 테두리 (플롯 모드에서만 표시)
+      const plotSpecs = [];
+      for (let pz = 0; pz < V54_PLOT_N; pz++) for (let px = 0; px < V54_PLOT_N; px++) {
+        const c = V54_PLOT_COLORS[pz * V54_PLOT_N + px];
+        const x0 = V52_BX + px * V54_PLOT_SIZE, z0 = V52_BZ + pz * V54_PLOT_SIZE, L = V54_PLOT_SIZE;
+        plotSpecs.push([L, 0.07, 0.14, c, x0 + L / 2, V52_DECK + 0.035, z0 + 0.07]);
+        plotSpecs.push([L, 0.07, 0.14, c, x0 + L / 2, V52_DECK + 0.035, z0 + L - 0.07]);
+        plotSpecs.push([0.14, 0.07, L, c, x0 + 0.07, V52_DECK + 0.035, z0 + L / 2]);
+        plotSpecs.push([0.14, 0.07, L, c, x0 + L - 0.07, V52_DECK + 0.035, z0 + L / 2]);
+      }
+      v54PlotBorders = v52MergedMesh(plotSpecs);
+      v54PlotBorders.visible = v54BuildMode === 'plot';
+      g.add(v54PlotBorders);
+      // 내 플롯 강조 틀 (흰색 굵은 테두리, 위치 이동)
+      const frameSpecs = [];
+      const FL = V54_PLOT_SIZE;
+      frameSpecs.push([FL, 0.16, 0.22, 0xFFFFFF, FL / 2, 0.08, 0.11]);
+      frameSpecs.push([FL, 0.16, 0.22, 0xFFFFFF, FL / 2, 0.08, FL - 0.11]);
+      frameSpecs.push([0.22, 0.16, FL, 0xFFFFFF, 0.11, 0.08, FL / 2]);
+      frameSpecs.push([0.22, 0.16, FL, 0xFFFFFF, FL - 0.11, 0.08, FL / 2]);
+      v54MyPlotFrame = v52MergedMesh(frameSpecs);
+      v54MyPlotFrame.visible = false;
+      g.add(v54MyPlotFrame);
       zoneInteractables.outdoor.push({
         type: 'v52_build', label: '[B] 🧱 블록 놓기 · [N] 깨기 (아래 핫바에서 선택)',
         pos: v52W(V52_BX + 6, V52_BZ + 13.6), radius: 4.5, alreadyScaled: true
@@ -14444,6 +14495,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         v52Blocks.forEach((v, k) => { obj[k] = v; });
         localStorage.setItem('kyungwoon_build_' + state.roomId, JSON.stringify(obj));
         localStorage.setItem('kyungwoon_buildlock_' + state.roomId, v52BuildLock ? '1' : '0');
+        localStorage.setItem('kyungwoon_buildmode_' + state.roomId, v54BuildMode);
       } catch (e) {}
     }
     function v52SyncBlock(key, val) {
@@ -14472,6 +14524,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
       v52WasOnline = !!isOnline;
       if (typeof v52UnsubBuild === 'function') { try { v52UnsubBuild(); } catch (e) {} v52UnsubBuild = null; }
       if (typeof v52UnsubLock === 'function') { try { v52UnsubLock(); } catch (e) {} v52UnsubLock = null; }
+      if (typeof v54UnsubMode === 'function') { try { v54UnsubMode(); } catch (e) {} v54UnsubMode = null; }
+      if (typeof v54UnsubPlots === 'function') { try { v54UnsubPlots(); } catch (e) {} v54UnsubPlots = null; }
       if (v52Channel) { try { v52Channel.close(); } catch (e) {} v52Channel = null; }
       if (isOnline && db && dbRef && onValue) {
         // 오프라인에서 만든 내 블록을 먼저 올려 합친다
@@ -14488,15 +14542,31 @@ Check your Browserslist config to be sure that your targets are set up correctly
           v52ApplyBuildSnapshot(snap && snap.exists() ? snap.val() : null);
         }, () => {});
         v52UnsubLock = onValue(dbRef(db, `rooms/${state.roomId}/buildLock`), snap => {
-          v52BuildLock = !!(snap && snap.val());
-          v52UpdateGmBuildBtn();
+          if (v54BuildMode !== 'locked' && snap && snap.val()) v54ApplyBuildMode('locked', true);
+        }, () => {});
+        v54UnsubMode = onValue(dbRef(db, `rooms/${state.roomId}/buildMode`), snap => {
+          const m = snap && snap.val();
+          if (['shared', 'plot', 'locked'].includes(m)) v54ApplyBuildMode(m, true);
+        }, () => {});
+        v54UnsubPlots = onValue(dbRef(db, `rooms/${state.roomId}/buildPlots`), snap => {
+          const obj = (snap && snap.val()) || {};
+          v54PlotClaims = {};
+          Object.keys(obj).forEach(k => { const n = Number(obj[k]); if (Number.isInteger(n) && n >= 0 && n < 16) v54PlotClaims[k] = n; });
+          if (v54BuildMode === 'plot' && state.started) v54EnsurePlotClaim();
+          v54UpdateBuildModeUI();
         }, () => {});
       } else {
         let obj = null;
         try { obj = JSON.parse(localStorage.getItem('kyungwoon_build_' + state.roomId) || 'null'); } catch (e) {}
         v52ApplyBuildSnapshot(obj);
-        try { v52BuildLock = localStorage.getItem('kyungwoon_buildlock_' + state.roomId) === '1'; } catch (e) {}
-        v52UpdateGmBuildBtn();
+        try {
+          const savedMode = localStorage.getItem('kyungwoon_buildmode_' + state.roomId);
+          if (['shared', 'plot', 'locked'].includes(savedMode)) v54BuildMode = savedMode;
+          else if (localStorage.getItem('kyungwoon_buildlock_' + state.roomId) === '1') v54BuildMode = 'locked';
+          v52BuildLock = v54BuildMode === 'locked';
+          v54PlotClaims = JSON.parse(localStorage.getItem('kyungwoon_buildplots_' + state.roomId) || '{}') || {};
+        } catch (e) {}
+        v54UpdateBuildModeUI();
         if (typeof BroadcastChannel !== 'undefined') {
           v52Channel = new BroadcastChannel(`kyungwoon_room_${state.roomId}`);
           v52Channel.onmessage = ev => {
@@ -14508,17 +14578,109 @@ Check your Browserslist config to be sure that your targets are set up correctly
             } else if (msg.type === 'v52_build_clear') {
               v52Blocks.clear(); v52RebuildBlocks(); v52BuildPersistLocal();
             } else if (msg.type === 'v52_build_lock') {
-              v52BuildLock = !!msg.locked; v52UpdateGmBuildBtn(); v52BuildPersistLocal();
+              v54ApplyBuildMode(msg.locked ? 'locked' : 'shared', true); v52BuildPersistLocal();
+            } else if (msg.type === 'v54_build_mode') {
+              v54ApplyBuildMode(msg.mode, true); v52BuildPersistLocal();
+            } else if (msg.type === 'v54_plot_claim') {
+              if (Number.isInteger(msg.plot)) { v54PlotClaims[msg.sender] = msg.plot; try { localStorage.setItem('kyungwoon_buildplots_' + state.roomId, JSON.stringify(v54PlotClaims)); } catch (e) {} v54UpdateBuildModeUI(); }
             }
           };
         }
       }
     }
+    function v54PlotOfCell(ix, iz) {
+      if (ix < 0 || iz < 0 || ix >= V52_BN || iz >= V52_BN) return -1;
+      return Math.floor(iz / V54_PLOT_SIZE) * V54_PLOT_N + Math.floor(ix / V54_PLOT_SIZE);
+    }
+    function v54MyPlot() {
+      const mine = v54PlotClaims[mySessionId];
+      return (typeof mine === 'number' && mine >= 0 && mine < 16) ? mine : -1;
+    }
+    function v54EnsurePlotClaim() {
+      if (v54MyPlot() >= 0) return v54MyPlot();
+      const taken = new Set(Object.values(v54PlotClaims).filter(n => typeof n === 'number'));
+      let pick = -1;
+      for (let i = 0; i < 16; i++) if (!taken.has(i)) { pick = i; break; }
+      if (pick < 0) { // 플롯이 다 찼으면 세션 해시로 공유 (모둠)
+        let h = 0; for (const ch of mySessionId) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+        pick = h % 16;
+      }
+      v54PlotClaims[mySessionId] = pick;
+      if (isOnline && db && dbRef) dbSet(dbRef(db, `rooms/${state.roomId}/buildPlots/${mySessionId}`), pick).catch(() => {});
+      else {
+        try { localStorage.setItem('kyungwoon_buildplots_' + state.roomId, JSON.stringify(v54PlotClaims)); } catch (e) {}
+        if (v52Channel) { try { v52Channel.postMessage({ type: 'v54_plot_claim', sender: mySessionId, plot: pick }); } catch (e) {} }
+      }
+      v54UpdateBuildModeUI();
+      return pick;
+    }
+    function v54CanBuildAt(ix, iz) {
+      if (state.role === 'teacher') return true;
+      if (v54BuildMode === 'locked') return false;
+      if (v54BuildMode === 'plot') return v54PlotOfCell(ix, iz) === v54EnsurePlotClaim();
+      return true;
+    }
+    function v54UpdateBuildModeUI() {
+      const lbl = document.querySelector('#v54-build-mode-label span');
+      if (lbl) {
+        let txt = V54_MODE_LABEL[v54BuildMode] || V54_MODE_LABEL.shared;
+        if (v54BuildMode === 'plot') {
+          const mp = v54MyPlot();
+          txt += mp >= 0 ? ` · 내 플롯 ${mp + 1}번 (${V54_PLOT_NAMES[mp]})` : ' · 건축 구역에 가면 플롯이 배정돼요';
+        }
+        lbl.textContent = txt;
+      }
+      ['shared', 'plot', 'locked'].forEach(m => {
+        const btn = document.getElementById('btn-gm-mode-' + m);
+        if (btn) { btn.style.outline = v54BuildMode === m ? '3px solid #FDE68A' : 'none'; btn.style.opacity = v54BuildMode === m ? '1' : '0.75'; }
+      });
+      if (v54PlotBorders) v54PlotBorders.visible = v54BuildMode === 'plot';
+      if (v54MyPlotFrame) {
+        const mp = v54MyPlot();
+        v54MyPlotFrame.visible = v54BuildMode === 'plot' && mp >= 0;
+        if (mp >= 0) v54MyPlotFrame.position.set(V52_BX + (mp % V54_PLOT_N) * V54_PLOT_SIZE, V52_DECK, V52_BZ + Math.floor(mp / V54_PLOT_N) * V54_PLOT_SIZE);
+      }
+    }
+    function v54ApplyBuildMode(mode, announce) {
+      if (!['shared', 'plot', 'locked'].includes(mode)) mode = 'shared';
+      const changed = mode !== v54BuildMode;
+      v54BuildMode = mode;
+      v52BuildLock = mode === 'locked';
+      if (mode === 'plot' && state.started) v54EnsurePlotClaim();
+      v54UpdateBuildModeUI();
+      if (changed && announce && state.started) {
+        let msg = mode === 'shared' ? '🤝 건축 모드: 공유 모드! 다 같이 건축해요.'
+          : mode === 'locked' ? '🔒 건축 모드: 잠금·전시 모드! 구경만 할 수 있어요.'
+          : `🗺️ 건축 모드: 플롯 모드! 내 플롯은 ${v54MyPlot() + 1}번 (${V54_PLOT_NAMES[v54MyPlot()]})이에요.`;
+        showToast(msg);
+      }
+    }
+    function v54SetBuildMode(mode) {
+      if (state.role !== 'teacher') return false;
+      v54ApplyBuildMode(mode, true);
+      if (isOnline && db && dbRef) {
+        dbSet(dbRef(db, `rooms/${state.roomId}/buildMode`), v54BuildMode).catch(() => {});
+        dbSet(dbRef(db, `rooms/${state.roomId}/buildLock`), v52BuildLock).catch(() => {});
+      } else {
+        v52BuildPersistLocal();
+        if (v52Channel) { try { v52Channel.postMessage({ type: 'v54_build_mode', sender: mySessionId, mode: v54BuildMode }); } catch (e) {} }
+      }
+      return true;
+    }
     function v52PlaceBlock() {
       if (!state.started || state.zone !== 'outdoor') return false;
-      if (v52BuildLock && state.role !== 'teacher') { showToast('🔒 선생님이 건축을 잠갔어요.'); return false; }
+      if (v54BuildMode === 'locked' && state.role !== 'teacher') { showToast('🔒 잠금·전시 모드예요. 구경만 할 수 있어요.'); return false; }
       const { ix, iz } = v52TargetCell();
       if (ix < 0 || iz < 0 || ix >= V52_BN || iz >= V52_BN) { showToast('🧱 건축 구역 안에서 앞을 보고 놓아 주세요.'); return false; }
+      if (v54BuildMode === 'plot' && state.role !== 'teacher' && v54PlotOfCell(ix, iz) !== v54EnsurePlotClaim()) {
+        const mp = v54MyPlot();
+        showToast(`🗺️ 여기는 친구 플롯이에요. 내 플롯 ${mp + 1}번 (${V54_PLOT_NAMES[mp]}) 안에서만 건축할 수 있어요.`);
+        return false;
+      }
+      if (v54BuildMode === 'shared' && state.role !== 'teacher') {
+        let mine = 0; v52Blocks.forEach(v => { if (v.by === mySessionId) mine++; });
+        if (mine >= V54_PERSONAL_CAP) { showToast('🧱 내 블록이 ' + V54_PERSONAL_CAP + '개 가득 찼어요. 몇 개 깨고 다시 놓아 보세요.'); return false; }
+      }
       if (v52Blocks.size >= V52_BMAX) { showToast('🧱 블록이 가득 찼어요! (최대 ' + V52_BMAX + '개)'); return false; }
       const h = v52StackHeight(ix, iz);
       if (h >= V52_BH) { showToast('🧱 더 높이 쌓을 수 없어요. (최대 ' + V52_BH + '층)'); return false; }
@@ -14532,7 +14694,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     }
     function v52BreakBlock() {
       if (!state.started || state.zone !== 'outdoor') return false;
-      if (v52BuildLock && state.role !== 'teacher') { showToast('🔒 선생님이 건축을 잠갔어요.'); return false; }
+      if (v54BuildMode === 'locked' && state.role !== 'teacher') { showToast('🔒 잠금·전시 모드예요. 구경만 할 수 있어요.'); return false; }
       const { ix, iz } = v52TargetCell();
       if (ix < 0 || iz < 0 || ix >= V52_BN || iz >= V52_BN) return false;
       const h = v52StackHeight(ix, iz);
@@ -14546,10 +14708,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       playSFX('kick');
       return true;
     }
-    function v52UpdateGmBuildBtn() {
-      const b = document.getElementById('btn-gm-build-lock');
-      if (b) b.textContent = v52BuildLock ? '🔓 건축 잠금 풀기' : '🔒 건축 잠그기';
-    }
+    function v52UpdateGmBuildBtn() { v54UpdateBuildModeUI(); }
     function v52RenderHotbar() {
       const wrap = document.getElementById('v52-hotbar-slots');
       if (!wrap) return;
@@ -14792,40 +14951,83 @@ Check your Browserslist config to be sure that your targets are set up correctly
         lines: ['화석 발굴, 나도 해보고 싶어!', '곤충 도감 다 채우면 보여줘!', '정문 앞 횡단보도는 꼭 손 들고 건너기!', '별똥별 보면 소원 빌 거야.'],
         wps: [[31, 8], [28, 11], [33, 5], [27, 8], [32, 12]] }
     ];
+    // V54: 주민을 몸통/머리/팔/다리/꼬리/귀로 분리해 걷기 애니메이션 적용
     function v52VillagerMesh(v) {
-      const specs = [
+      const root = new THREE.Group();
+      const rig = new THREE.Group();
+      root.add(rig);
+      const part = (specs, px, py, pz) => {
+        const pivot = new THREE.Group();
+        pivot.position.set(px, py, pz);
+        const m = v52MergedMesh(specs);
+        m.castShadow = true;
+        pivot.add(m);
+        rig.add(pivot);
+        return pivot;
+      };
+      // 몸통 + 배
+      const bodyMesh = v52MergedMesh([
         [0.72, 0.8, 0.55, v.body, 0, 0.62, 0],
-        [0.42, 0.55, 0.1, v.accent, 0, 0.58, 0.29],
-        [0.78, 0.72, 0.68, v.body, 0, 1.38, 0],
-        [0.4, 0.3, 0.22, v.accent, 0, 1.26, 0.4],
-        [0.11, 0.11, 0.06, 0x263238, -0.19, 1.48, 0.35],
-        [0.11, 0.11, 0.06, 0x263238, 0.19, 1.48, 0.35],
-        [0.13, 0.09, 0.06, 0x37474F, 0, 1.34, 0.52],
-        [0.2, 0.62, 0.2, v.body, -0.5, 0.72, 0],
-        [0.2, 0.62, 0.2, v.body, 0.5, 0.72, 0],
-        [0.26, 0.3, 0.34, v.body, -0.22, 0.15, 0.05],
-        [0.26, 0.3, 0.34, v.body, 0.22, 0.15, 0.05]
+        [0.42, 0.55, 0.1, v.accent, 0, 0.58, 0.29]
+      ]);
+      bodyMesh.castShadow = true;
+      rig.add(bodyMesh);
+      // 머리 (목 피벗 y=1.05 기준 상대좌표)
+      const headSpecs = [
+        [0.78, 0.72, 0.68, v.body, 0, 0.33, 0],
+        [0.4, 0.3, 0.22, v.accent, 0, 0.21, 0.4],
+        [0.11, 0.11, 0.06, 0x263238, -0.19, 0.43, 0.35],
+        [0.11, 0.11, 0.06, 0x263238, 0.19, 0.43, 0.35],
+        [0.13, 0.09, 0.06, 0x37474F, 0, 0.29, 0.52]
       ];
-      if (v.id === 'momo') {
-        specs.push([0.18, 0.72, 0.1, v.body, -0.22, 2.05, 0], [0.18, 0.72, 0.1, v.body, 0.22, 2.05, 0],
-          [0.09, 0.5, 0.05, v.accent, -0.22, 2.05, 0.06], [0.09, 0.5, 0.05, v.accent, 0.22, 2.05, 0.06],
-          [0.3, 0.3, 0.3, 0xFFFFFF, 0, 0.55, -0.4]);
-      } else if (v.id === 'duri') {
-        specs.push([0.3, 0.3, 0.14, v.body, -0.34, 1.82, 0], [0.3, 0.3, 0.14, v.body, 0.34, 1.82, 0],
-          [0.16, 0.16, 0.08, v.accent, -0.34, 1.82, 0.06], [0.16, 0.16, 0.08, v.accent, 0.34, 1.82, 0.06]);
-      } else {
-        specs.push([0.24, 0.5, 0.12, v.body, -0.3, 1.95, 0], [0.24, 0.5, 0.12, v.body, 0.3, 1.95, 0],
-          [0.34, 0.34, 0.85, v.body, 0, 0.62, -0.62], [0.36, 0.3, 0.3, 0xFFFFFF, 0, 0.66, -1.05]);
+      if (v.id === 'duri') {
+        headSpecs.push([0.3, 0.3, 0.14, v.body, -0.34, 0.77, 0], [0.3, 0.3, 0.14, v.body, 0.34, 0.77, 0],
+          [0.16, 0.16, 0.08, v.accent, -0.34, 0.77, 0.06], [0.16, 0.16, 0.08, v.accent, 0.34, 0.77, 0.06]);
+      } else if (v.id === 'rara') {
+        headSpecs.push([0.24, 0.5, 0.12, v.body, -0.3, 0.9, 0], [0.24, 0.5, 0.12, v.body, 0.3, 0.9, 0]);
       }
-      const mesh = v52MergedMesh(specs);
-      mesh.castShadow = true;
-      return mesh;
+      const head = part(headSpecs, 0, 1.05, 0);
+      // 모모 귀는 따로 흔들리게 분리
+      let earL = null, earR = null;
+      if (v.id === 'momo') {
+        const earSpecs = [[0.18, 0.72, 0.1, v.body, 0, 0.38, 0], [0.09, 0.5, 0.05, v.accent, 0, 0.38, 0.06]];
+        earL = new THREE.Group(); earL.position.set(-0.22, 0.62, 0);
+        const emL = v52MergedMesh(earSpecs); emL.castShadow = true; earL.add(emL); head.add(earL);
+        earR = new THREE.Group(); earR.position.set(0.22, 0.62, 0);
+        const emR = v52MergedMesh(earSpecs); emR.castShadow = true; earR.add(emR); head.add(earR);
+      }
+      // 팔 (어깨 피벗) / 다리 (엉덩이 피벗)
+      const armL = part([[0.2, 0.62, 0.2, v.body, 0, -0.28, 0]], -0.5, 1.0, 0);
+      const armR = part([[0.2, 0.62, 0.2, v.body, 0, -0.28, 0]], 0.5, 1.0, 0);
+      const legL = part([[0.26, 0.3, 0.34, v.body, 0, -0.17, 0]], -0.22, 0.32, 0.05);
+      const legR = part([[0.26, 0.3, 0.34, v.body, 0, -0.17, 0]], 0.22, 0.32, 0.05);
+      // 꼬리
+      let tail = null;
+      if (v.id === 'momo') tail = part([[0.3, 0.3, 0.3, 0xFFFFFF, 0, 0, -0.12]], 0, 0.55, -0.28);
+      else if (v.id === 'rara') tail = part([[0.34, 0.34, 0.85, v.body, 0, 0, -0.32], [0.36, 0.3, 0.3, 0xFFFFFF, 0, 0.04, -0.75]], 0, 0.62, -0.3);
+      // 발밑 그림자 (바운스와 무관하게 바닥 고정)
+      const shadow = new THREE.Mesh(
+        new THREE.CircleGeometry(0.58, 20),
+        new THREE.MeshBasicMaterial({ color: 0x1A2E1A, transparent: true, opacity: 0.22, depthWrite: false })
+      );
+      shadow.rotation.x = -Math.PI / 2;
+      shadow.position.y = 0.02;
+      shadow.scale.set(1, 0.78, 1);
+      root.add(shadow);
+      root.userData = { rig, head, armL, armR, legL, legR, tail, earL, earR, shadow };
+      return root;
     }
     function v52BuildVillagers() {
       V52_VILLAGERS.forEach((v, vi) => {
         const grp = new THREE.Group();
         grp.scale.set(1.45, 1.45, 1.45); // V53: 월드 스케일 대비 잘 보이게 확대
-        grp.add(v52VillagerMesh(v));
+        const villagerRig = v52VillagerMesh(v);
+        grp.add(villagerRig);
+        v.rig = villagerRig.userData;
+        v.walkPhase = vi * 1.7;
+        v.moveBlend = 0;
+        v.yaw = 0;
+        v.idlePhase = vi * 2.3;
         const start = v52W(v.wps[0][0], v.wps[0][1]);
         grp.position.copy(start);
         zoneGroups.outdoor.add(grp);
@@ -15289,6 +15491,11 @@ Check your Browserslist config to be sure that your targets are set up correctly
         if (!v.mesh) return;
         v.mesh.visible = outdoor;
         if (outdoor && state.started) {
+          // V54: 종별 걷기 애니메이션 (모모 깡충 / 두리 뒤뚱 / 라라 가벼운 발걸음)
+          const P = v.id === 'momo' ? { speed: 2.15, freq: 7.6, leg: 0.5, arm: 0.62, bounce: 0.24, roll: 0.03, pitch: 0.2, turn: 7 }
+            : v.id === 'duri' ? { speed: 1.25, freq: 5.0, leg: 0.55, arm: 0.42, bounce: 0.045, roll: 0.13, pitch: 0.03, turn: 4 }
+            : { speed: 1.9, freq: 8.6, leg: 0.72, arm: 0.58, bounce: 0.085, roll: 0.06, pitch: 0.06, turn: 6.5 };
+          let moving = false;
           if (v.wait > 0) {
             v.wait -= dt;
           } else {
@@ -15297,13 +15504,47 @@ Check your Browserslist config to be sure that your targets are set up correctly
             const d = Math.hypot(dx, dz);
             if (d < 0.4) { v.wpIdx = (v.wpIdx + 1) % v.wps.length; v.wait = 2.5 + Math.random() * 3; }
             else {
-              const sp = 1.7 * dt;
+              const sp = P.speed * dt;
               v.pos.x += dx / d * sp;
               v.pos.z += dz / d * sp;
-              v.mesh.rotation.y = Math.atan2(dx, dz);
+              const targetYaw = Math.atan2(dx, dz);
+              let diff = targetYaw - v.yaw;
+              while (diff > Math.PI) diff -= Math.PI * 2;
+              while (diff < -Math.PI) diff += Math.PI * 2;
+              v.yaw += diff * Math.min(1, dt * P.turn);
+              moving = true;
             }
           }
-          v.mesh.position.y = Math.abs(Math.sin(nowMs / 280 + v.phase)) * 0.12;
+          v.mesh.rotation.y = v.yaw;
+          v.mesh.position.y = 0; // 이름표·그림자는 바운스에 흔들리지 않게 고정
+          if (moving) v.walkPhase += dt * P.freq;
+          v.moveBlend += ((moving ? 1 : 0) - v.moveBlend) * Math.min(1, dt * 7);
+          const b = v.moveBlend, ph = v.walkPhase, sw = Math.sin(ph);
+          const R = v.rig;
+          if (R) {
+            const bounce = Math.abs(sw) * P.bounce * b;
+            R.rig.position.y = bounce;
+            R.rig.rotation.z = sw * P.roll * b;
+            R.rig.rotation.x = (v.id === 'momo' ? Math.abs(sw) : sw) * P.pitch * b;
+            R.rig.scale.y = 1 + 0.018 * Math.sin(nowMs / 450 + v.idlePhase) * (1 - b); // idle 숨쉬기
+            if (v.id === 'momo') { // 두 다리 함께 깡충
+              R.legL.rotation.x = R.legR.rotation.x = -Math.max(0, sw) * P.leg * b + Math.min(0, sw) * 0.18 * b;
+              R.armL.rotation.x = R.armR.rotation.x = -sw * P.arm * b;
+            } else { // 다리·팔 번갈아
+              R.legL.rotation.x = sw * P.leg * b;
+              R.legR.rotation.x = -sw * P.leg * b;
+              R.armL.rotation.x = -sw * P.arm * b;
+              R.armR.rotation.x = sw * P.arm * b;
+            }
+            // 머리: 걸을 땐 까딱, 멈추면 가끔 두리번
+            const look = Math.sin(nowMs / 1600 + v.idlePhase);
+            R.head.rotation.y = Math.sign(look) * Math.pow(Math.abs(look), 3) * 0.55 * (1 - b);
+            R.head.rotation.x = Math.sin(ph * 2) * 0.05 * b + Math.sin(nowMs / 900 + v.idlePhase) * 0.04 * (1 - b);
+            R.head.rotation.z = sw * P.roll * 0.6 * b;
+            if (R.earL) { const flop = -(0.08 + 0.38 * Math.abs(sw)) * b + Math.sin(nowMs / 700 + v.idlePhase) * 0.05 * (1 - b); R.earL.rotation.x = flop; R.earR.rotation.x = flop * 0.92; }
+            if (R.tail) R.tail.rotation.y = sw * 0.35 * b + Math.sin(nowMs / 500 + v.idlePhase) * 0.14 * (1 - b);
+            if (R.shadow) { const ss = 1 - bounce * 0.55; R.shadow.scale.set(ss, 0.78 * ss, 1); R.shadow.material.opacity = 0.22 - bounce * 0.22; }
+          }
         }
         if (v.labelEl) {
           // V53: 이름표를 머리 위(확대 반영)에, 화면 밖/뒤쪽이면 숨김
@@ -15349,7 +15590,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           if (valid) {
             const h = v52StackHeight(ix, iz);
             v52Highlight.position.set(V52_BX + ix + 0.5, V52_DECK + Math.min(h, V52_BH - 1) + 0.5, V52_BZ + iz + 0.5);
-            v52Highlight.material.color.setHex(v52BuildLock && state.role !== 'teacher' ? 0xEF4444 : 0x22C55E);
+            v52Highlight.material.color.setHex(v54CanBuildAt(ix, iz) ? 0x22C55E : 0xEF4444);
           }
         } else v52Highlight.visible = false;
       }
@@ -15398,17 +15639,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
       if (placeBtn) placeBtn.addEventListener('click', () => v52PlaceBlock());
       const breakBtn = document.getElementById('btn-v52-break');
       if (breakBtn) breakBtn.addEventListener('click', () => v52BreakBlock());
-      const lockBtn = document.getElementById('btn-gm-build-lock');
-      if (lockBtn) lockBtn.addEventListener('click', () => {
-        if (state.role !== 'teacher') return;
-        v52BuildLock = !v52BuildLock;
-        v52UpdateGmBuildBtn();
-        if (isOnline && db && dbRef) dbSet(dbRef(db, `rooms/${state.roomId}/buildLock`), v52BuildLock).catch(() => {});
-        else {
-          v52BuildPersistLocal();
-          if (v52Channel) { try { v52Channel.postMessage({ type: 'v52_build_lock', sender: mySessionId, locked: v52BuildLock }); } catch (e) {} }
-        }
-        showToast(v52BuildLock ? '🔒 건축을 잠갔습니다.' : '🔓 건축 잠금을 풀었습니다.');
+      ['shared', 'plot', 'locked'].forEach(m => {
+        const modeBtn = document.getElementById('btn-gm-mode-' + m);
+        if (modeBtn) modeBtn.addEventListener('click', () => v54SetBuildMode(m));
       });
       const clearBtn = document.getElementById('btn-gm-build-clear');
       if (clearBtn) clearBtn.addEventListener('click', () => {
@@ -15476,7 +15709,10 @@ Check your Browserslist config to be sure that your targets are set up correctly
         place: v52PlaceBlock, breakBlock: v52BreakBlock, mine: v52MineOre, dig: v52DigFossil,
         craft: v52Craft, catchBug: v52CatchBug, donate: v52DonateFossil, openVillager: v52OpenVillager,
         renderBag: v52RenderBag, blocks: v52Blocks, save: () => v52Save,
-        get lock() { return v52BuildLock; }, setLock: (v) => { v52BuildLock = !!v; v52UpdateGmBuildBtn(); },
+        get lock() { return v52BuildLock; }, setLock: (v) => { v54ApplyBuildMode(v ? 'locked' : 'shared', false); },
+        get buildMode() { return v54BuildMode; }, setBuildMode: v54SetBuildMode, applyBuildMode: v54ApplyBuildMode,
+        myPlot: v54MyPlot, ensurePlot: v54EnsurePlotClaim, plotOfCell: v54PlotOfCell,
+        plotBordersVisible: () => !!(v54PlotBorders && v54PlotBorders.visible),
         groundY: v52GroundY, targetCell: v52TargetCell, villagers: V52_VILLAGERS, bugs: v52Bugs, ores: V52_ORES,
         playerPos, setPlayerPos: (x, z, rotY) => { playerPos.set(x, 0, z); playerPos.y = v52GroundY(); if (typeof rotY === 'number' && playerMesh) playerMesh.rotation.y = rotY; },
         meshCount: () => { let n = 0; scene.traverse(o => { if (o.isMesh) n++; }); return { meshes: n, drawCalls: renderer.info.render.calls, triangles: renderer.info.render.triangles }; },
@@ -15485,6 +15721,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         stateRef: () => state
       };
       window.__v53 = window.__v52;
+      window.__v54 = window.__v52;
     }
     try { v52Init(); } catch (e) { console.warn('V52 init skipped:', e); }
 
