@@ -882,7 +882,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                 <span id="hud-zone-name" class="font-game text-xs sm:text-base text-slate-800 leading-tight">야외 운동장</span>
                 <span id="hud-room-tag" class="text-[10px] font-bold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-md">방 101</span>
                 <span id="hud-net-status" class="text-[10px] font-bold bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-md">연결 중</span>
-                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v52</span>
+                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v53</span>
               </div>
               <div class="text-[10px] sm:text-[11px] font-bold text-slate-500">
                 현재 구역 <span id="hud-zone-count" class="text-sky-600">1</span>명 / 방 전체 <span id="hud-total-count" class="text-emerald-600">1</span>명
@@ -1231,9 +1231,32 @@ Check your Browserslist config to be sure that your targets are set up correctly
       <button type="button" onclick="closeModal('modal-v52-bag')" aria-label="닫기"
         class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 font-bold text-lg flex items-center justify-center border border-slate-200">✕</button>
       <h2 class="font-game text-2xl text-emerald-800 mb-1">🧺 가방 · 도감 · 제작</h2>
-      <p class="text-xs text-slate-500 mb-3">광석을 캐고, 만들고, 모으는 재미! 건축 블록만 친구들과 공유돼요.</p>
+      <p class="text-xs text-slate-500 mb-1">퀴즈로 아이템을 얻고, 광석을 캐고, 만들고, 모으는 재미! 건축 블록만 친구들과 공유돼요.</p>
+      <p class="text-xs font-bold text-pink-600 mb-3">🏡 동물 주민은 정문 앞 광장에서 만날 수 있어요.</p>
       <div id="v52-bag-body"></div>
       <button type="button" onclick="closeModal('modal-v52-bag')" class="btn-voxel w-full py-2.5 rounded-xl bg-emerald-500 text-white font-game text-lg mt-4">닫기</button>
+    </div>
+  </div>
+
+  <!-- V53 퀴즈 보상 선택 모달 -->
+  <div id="modal-v53-reward" class="modal-backdrop">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 text-center shadow-2xl border-4 border-amber-400 relative max-h-[88dvh] overflow-y-auto">
+      <h2 class="font-game text-2xl text-amber-700 mb-1">🎁 퀴즈 보상!</h2>
+      <p id="v53-reward-sub" class="text-xs font-bold text-slate-500 mb-3">아이템 3개 중 1개를 골라 주세요.</p>
+      <div id="v53-reward-options" class="grid grid-cols-3 gap-2"></div>
+      <button type="button" id="btn-v53-reward-skip" class="btn-voxel w-full py-2 rounded-xl bg-slate-200 text-slate-600 font-game text-sm mt-3">받지 않기</button>
+    </div>
+  </div>
+
+  <!-- V53 이동 아이템 선택 모달 -->
+  <div id="modal-v53-move" class="modal-backdrop" onclick="if(event.target === this) closeModal('modal-v53-move')">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 text-center shadow-2xl border-4 border-sky-400 relative max-h-[88dvh] overflow-y-auto">
+      <h2 class="font-game text-2xl text-sky-700 mb-1">👟 속도 부츠 · 이동 티켓</h2>
+      <p class="text-xs text-slate-500 mb-3">어떻게 사용할까요? (1개 소모)</p>
+      <button type="button" id="btn-v53-speed" class="btn-voxel w-full py-3 rounded-2xl bg-sky-500 text-white font-game text-base mb-2">👟 속도 부츠 — 30초 빠르게 달리기</button>
+      <p class="font-game text-sm text-slate-600 mb-1.5">🎫 이동 티켓 — 구역으로 이동</p>
+      <div id="v53-zone-options" class="grid grid-cols-2 gap-1.5"></div>
+      <button type="button" onclick="closeModal('modal-v53-move')" class="btn-voxel w-full py-2 rounded-xl bg-slate-200 text-slate-600 font-game text-sm mt-3">취소</button>
     </div>
   </div>
 
@@ -1346,6 +1369,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         <p><b>탐험하기</b> — 본관·체육관·도서관 입구의 포털로 들어가면 교실과 특별실을 구경할 수 있어요.</p>
         <p id="guide-daily-text" class="bg-emerald-50 border border-emerald-300 rounded-xl px-3 py-2 font-bold text-emerald-900">오늘의 공동 미션을 준비 중이에요.</p>
         <p>노란 빛 기둥이 오늘 목표가 있는 곳을 알려줘요.</p>
+        <p class="bg-pink-50 border border-pink-300 rounded-xl px-3 py-2 font-bold text-pink-900">🏡 동물 주민 모모·두리·라라는 정문 앞 광장에서 돌아다녀요. 다가가서 E를 누르면 이야기할 수 있어요!</p>
       </div>
       <button type="button" id="btn-guide-close" class="btn-voxel w-full py-3 rounded-2xl bg-sky-500 hover:bg-sky-400 text-white font-game text-lg">탐험 시작하기!</button>
     </div>
@@ -1649,7 +1673,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
         class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 font-bold text-lg flex items-center justify-center border border-slate-200 transition-colors">✕</button>
       <div id="quiz-badge" class="inline-block bg-purple-100 text-purple-700 text-xs font-bold px-3 py-1 rounded-full mb-2">보물 퀴즈</div>
       <h2 id="quiz-question" class="font-game text-xl text-slate-800 mb-4 leading-snug">질문 내용</h2>
-      <div id="quiz-options" class="space-y-2.5 mb-4"></div>
+      <div id="quiz-options" class="space-y-2.5 mb-3"></div>
+      <button type="button" id="btn-v53-hint" class="btn-voxel w-full py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-amber-950 font-game text-base mb-2">💡 힌트권 사용 (오답 1개 지우기)</button>
       <button type="button" onclick="closeModal('modal-quiz')" class="btn-voxel w-full py-2 rounded-xl bg-slate-200 text-slate-700 font-game text-base">닫기</button>
     </div>
   </div>
@@ -2355,7 +2380,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
     let feverUntil = 0;
 
     function addStars(amount, reason = '') {
-      const mult = (feverActive && feverType === 'double_star' && amount > 0) ? 2 : 1;
+      let mult = (feverActive && feverType === 'double_star' && amount > 0) ? 2 : 1;
+      if (amount > 0 && window.__v53BoosterMult) mult *= window.__v53BoosterMult();
       const gained = amount * mult;
       state.stars += gained;
       const hudStars = document.getElementById('hud-stars');
@@ -11744,6 +11770,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     function completeMission(missionId, reward = 1) {
       if (state.completedMissions.has(missionId)) return;
       state.completedMissions.add(missionId);
+      if (window.__v53BoosterMult) reward = reward * window.__v53BoosterMult();
       state.stars += reward;
       document.getElementById('hud-stars').textContent = state.stars;
       saveProgress();
@@ -11772,6 +11799,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         btn.addEventListener('click', () => {
           if (idx === qData.ans) {
             closeModal('modal-quiz');
+            if (window.__v53QuizCorrect) window.__v53QuizCorrect('mission');
             if (state.completedMissions.has(quizId)) {
               showToast('⭕ 정답입니다! (이미 완료한 미션이에요)');
             } else {
@@ -11779,11 +11807,13 @@ Check your Browserslist config to be sure that your targets are set up correctly
             }
           } else {
             playSFX('wrong');
+            if (window.__v53QuizWrong) window.__v53QuizWrong();
             showToast('❌ 아쉬워요! 다시 한번 생각해 볼까요?');
           }
         });
         optsEl.appendChild(btn);
       });
+      if (window.__v53QuizOpened) window.__v53QuizOpened(qData);
       openModal('modal-quiz');
     }
 
@@ -11802,6 +11832,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         btn.addEventListener('click', () => {
           if (idx === qData.ans) {
             closeModal('modal-quiz');
+            if (window.__v53QuizCorrect) window.__v53QuizCorrect('treasure');
             state.treasureQuizCorrect = (state.treasureQuizCorrect || 0) + 1;
             const res = grantRandomTreasureItem('보물 퀴즈');
             playSFX('goal');
@@ -11829,11 +11860,13 @@ Check your Browserslist config to be sure that your targets are set up correctly
             }
           } else {
             playSFX('wrong');
+            if (window.__v53QuizWrong) window.__v53QuizWrong();
             showToast('❌ 아쉬워요! 다시 한번 생각해 볼까요?');
           }
         });
         optsEl.appendChild(btn);
       });
+      if (window.__v53QuizOpened) window.__v53QuizOpened(qData);
       openModal('modal-quiz');
     }
 
@@ -14209,12 +14242,17 @@ Check your Browserslist config to be sure that your targets are set up correctly
     // (건축만 방 공유 동기화, 나머지는 기기 로컬 저장)
     // =========================================================================
     const V52_SAVE_KEY = 'kyungwoon_v52_save_v1';
-    let v52Save = { mat: { wood: 0, stone: 0, gem: 0 }, unlocked: [], snack: 0, bugs: {}, fossilsOwned: [], fossilsDonated: [], hearts: {}, requests: {}, giftDay: {} };
+    let v52Save = { mat: { wood: 0, stone: 0, gem: 0 }, unlocked: [], snack: 0, bugs: {}, fossilsOwned: [], fossilsDonated: [], hearts: {}, requests: {}, giftDay: {}, items: {}, cards: {}, quizStreak: 0, quizRewardDay: '', quizRewardCount: 0, booster: 0 };
     try {
       const _raw52 = localStorage.getItem(V52_SAVE_KEY);
       if (_raw52) { const _d = JSON.parse(_raw52); if (_d && typeof _d === 'object') v52Save = Object.assign(v52Save, _d); }
     } catch (e) {}
     if (!v52Save.mat) v52Save.mat = { wood: 0, stone: 0, gem: 0 };
+    if (!v52Save.items) v52Save.items = {};
+    if (!v52Save.cards) v52Save.cards = {};
+    if (typeof v52Save.quizStreak !== 'number') v52Save.quizStreak = 0;
+    if (typeof v52Save.quizRewardCount !== 'number') v52Save.quizRewardCount = 0;
+    if (typeof v52Save.booster !== 'number') v52Save.booster = 0;
     function v52Persist() { try { localStorage.setItem(V52_SAVE_KEY, JSON.stringify(v52Save)); } catch (e) {} }
     function v52Today() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
     function v52Seed(str) { let h = 0; for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0; return h; }
@@ -14232,7 +14270,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
       { id: 'torch', name: '횃불', icon: '🔥', color: 0xFFB300, unlock: true },
       { id: 'fence', name: '울타리', icon: '🚧', color: 0xA9744F, unlock: true },
       { id: 'gemblock', name: '보석블록', icon: '💎', color: 0x4DD0E1, unlock: true },
-      { id: 'flowerpot', name: '꽃화분', icon: '🌸', color: 0xF48FB1, unlock: true }
+      { id: 'flowerpot', name: '꽃화분', icon: '🌸', color: 0xF48FB1, unlock: true },
+      { id: 'rainbow', name: '무지개', icon: '🌈', color: 0xAB47BC, unlock: true }
     ];
     const V52_RECIPES = [
       { id: 'torch', name: '횃불 블록 해금', icon: '🔥', cost: { wood: 2 }, unlock: 'torch' },
@@ -14330,6 +14369,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         if (bt.id === 'glass') { mat.transparent = true; mat.opacity = 0.65; }
         if (bt.id === 'torch') { mat.emissive = new THREE.Color(0xCC6600); }
         if (bt.id === 'gemblock') { mat.emissive = new THREE.Color(0x116677); }
+        if (bt.id === 'rainbow') { mat.emissive = new THREE.Color(0x551166); }
         const im = new THREE.InstancedMesh(blockGeo, mat, V52_BMAX);
         im.count = 0;
         im.frustumCulled = false;
@@ -14526,12 +14566,14 @@ Check your Browserslist config to be sure that your targets are set up correctly
     }
 
     // =====================================================================
-    // 2) 채광 (광석 바위 8곳, 개인 타이머) + 6) 화석 발굴 (5곳)
+    // 2) 채광 (광석 바위 12곳, 개인 타이머·작아졌다 회복) + 6) 화석 발굴 (5곳)
     // =====================================================================
     const V52_ORES = [
       { dx: -27, dz: -19, mat: 'wood' }, { dx: 24, dz: -19, mat: 'wood' }, { dx: -17, dz: 28, mat: 'wood' },
       { dx: -31, dz: 14, mat: 'stone' }, { dx: 36, dz: 16, mat: 'stone' }, { dx: -28, dz: -8, mat: 'stone' },
-      { dx: 39, dz: -16, mat: 'gem' }, { dx: -31, dz: 30, mat: 'gem' }
+      { dx: 39, dz: -16, mat: 'gem' }, { dx: -31, dz: 30, mat: 'gem' },
+      { dx: 6, dz: -24, mat: 'wood' }, { dx: -12, dz: -24, mat: 'stone' },
+      { dx: 18, dz: 24, mat: 'gem' }, { dx: 38, dz: 26, mat: 'wood' }
     ].map((o, i) => ({ ...o, idx: i, hits: 0, respawnAt: 0, pos: v52W(o.dx, o.dz) }));
     const V52_FOSSIL_SPOTS = [
       { dx: -18, dz: 12 }, { dx: 14, dz: 29 }, { dx: -6, dz: -13 }, { dx: 24, dz: 14 }, { dx: -30, dz: 24 }
@@ -14539,13 +14581,27 @@ Check your Browserslist config to be sure that your targets are set up correctly
     let v52OreMesh = null, v52OreDots = null, v52FossilMesh = null, v52FossilBone = null;
     const V52_MAT_COLOR = { wood: 0xA9744F, stone: 0x90A4AE, gem: 0x4DD0E1 };
     function v52OreMatrix(o, scaleMul) {
-      v52Dummy.position.set(o.pos.x, 0.75 * (scaleMul || 1), o.pos.z);
+      // V53: 캐고 나면 사라지지 않고 작아진 모습으로 남았다가 회복
+      const depleted = o.respawnAt > Date.now();
+      const base = depleted ? 0.45 : 1;
+      const s = base * (scaleMul || 1);
+      v52Dummy.position.set(o.pos.x, 0.75 * s, o.pos.z);
       v52Dummy.rotation.set(0, o.idx * 1.3, 0);
-      const s = (o.respawnAt > Date.now() ? 0.001 : 1) * (scaleMul || 1);
       v52Dummy.scale.set(s, s * 0.8, s);
       v52Dummy.updateMatrix();
       v52OreMesh.setMatrixAt(o.idx, v52Dummy.matrix);
       v52OreMesh.instanceMatrix.needsUpdate = true;
+      if (v52OreDots) {
+        for (let k = 0; k < 4; k++) {
+          const ang = k * 1.7 + o.idx;
+          v52Dummy.position.set(o.pos.x + Math.cos(ang) * 0.72 * s, (0.85 + (k % 2) * 0.45) * s, o.pos.z + Math.sin(ang) * 0.72 * s);
+          v52Dummy.rotation.set(0.4, ang, 0.2);
+          v52Dummy.scale.set(s, s, s);
+          v52Dummy.updateMatrix();
+          v52OreDots.setMatrixAt(o.idx * 4 + k, v52Dummy.matrix);
+        }
+        v52OreDots.instanceMatrix.needsUpdate = true;
+      }
     }
     function v52BuildOresAndFossils() {
       const g = zoneGroups.outdoor;
@@ -14635,13 +14691,13 @@ Check your Browserslist config to be sure that your targets are set up correctly
         return true;
       }
       o.hits = 0;
-      o.respawnAt = Date.now() + 60000;
+      o.respawnAt = Date.now() + 30000;
       v52OreMatrix(o, 1);
       const gain = o.mat === 'gem' ? 1 : 2;
       v52Save.mat[o.mat] = (v52Save.mat[o.mat] || 0) + gain;
       v52Persist();
       playSFX('chest');
-      showToast(`${V52_MAT[o.mat].icon} ${V52_MAT[o.mat].name} +${gain} 획득! (가방에서 확인)`);
+      showToast(`${V52_MAT[o.mat].icon} ${V52_MAT[o.mat].name} +${gain} 획득! 광석은 30초 뒤 다시 자라요.`);
       return true;
     }
     function v52DigFossil(idx) {
@@ -14728,13 +14784,13 @@ Check your Browserslist config to be sure that your targets are set up correctly
     const V52_VILLAGERS = [
       { id: 'momo', name: '모모', species: '토끼', icon: '🐰', body: 0xF5F0E6, accent: 0xF8BBD0,
         lines: ['오늘 학교 화단에 꽃이 활짝 폈어!', '건축 놀이터에서 집 짓는 거 봤어. 멋지더라!', '당근 케이크 먹고 싶다…', '도서관에서 그림책 읽는 게 제일 좋아.'],
-        wps: [[-10, 16], [2, 20], [12, 14], [4, 6], [-8, 8]] },
+        wps: [[29, -3], [31, 3], [27, 5], [30, -6], [26, -1]] },
       { id: 'duri', name: '두리', species: '곰', icon: '🐻', body: 0xA9744F, accent: 0xEFDECD,
         lines: ['운동장 한 바퀴 뛰면 기분이 좋아져!', '꿀보다 급식 푸딩이 더 좋아.', '광석 캐는 소리가 여기까지 들려!', '낮잠 자기 딱 좋은 날씨야.'],
-        wps: [[16, -12], [24, -4], [18, 8], [8, -6], [14, -14]] },
+        wps: [[25, 0], [26, -6], [21, -2], [25, 7], [20, 5]] },
       { id: 'rara', name: '라라', species: '여우', icon: '🦊', body: 0xE8833A, accent: 0xFFF3E0,
         lines: ['화석 발굴, 나도 해보고 싶어!', '곤충 도감 다 채우면 보여줘!', '정문 앞 횡단보도는 꼭 손 들고 건너기!', '별똥별 보면 소원 빌 거야.'],
-        wps: [[30, 12], [22, 18], [34, 20], [26, 6], [36, 2]] }
+        wps: [[31, 8], [28, 11], [33, 5], [27, 8], [32, 12]] }
     ];
     function v52VillagerMesh(v) {
       const specs = [
@@ -14768,6 +14824,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     function v52BuildVillagers() {
       V52_VILLAGERS.forEach((v, vi) => {
         const grp = new THREE.Group();
+        grp.scale.set(1.45, 1.45, 1.45); // V53: 월드 스케일 대비 잘 보이게 확대
         grp.add(v52VillagerMesh(v));
         const start = v52W(v.wps[0][0], v.wps[0][1]);
         grp.position.copy(start);
@@ -14779,13 +14836,13 @@ Check your Browserslist config to be sure that your targets are set up correctly
         v.phase = vi * 2.1;
         const lbl = document.createElement('div');
         lbl.className = 'player-label';
-        lbl.innerHTML = `<div style="background:rgba(255,255,255,.92);border:2px solid #F59E0B;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:800;color:#92400E">${v.icon} ${v.name}</div>`;
+        lbl.innerHTML = `<div style="background:rgba(255,255,255,.95);border:2px solid #F59E0B;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800;color:#92400E;white-space:nowrap">💬 ${v.icon} ${v.name}</div>`;
         labelsContainer.appendChild(lbl);
         v.labelEl = lbl;
         zoneInteractables.outdoor.push({
           type: 'v52_villager', villagerId: v.id,
           label: `[E] ${v.icon} ${v.name}(${v.species})와 이야기하기`,
-          pos: v.pos, radius: 3.4, alreadyScaled: true
+          pos: v.pos, radius: 4.2, alreadyScaled: true
         });
       });
     }
@@ -14895,6 +14952,240 @@ Check your Browserslist config to be sure that your targets are set up correctly
     }
 
     // =====================================================================
+    // V53) 가방 아이템 8종 + 퀴즈 보상 (3개 중 1개 선택)
+    // =====================================================================
+    const V53_ITEMS = [
+      { id: 'hint', name: '힌트권', icon: '💡', rarity: '일반', desc: '퀴즈에서 오답 1개 지우기' },
+      { id: 'pettoy', name: '펫 간식·장난감', icon: '🧸', rarity: '일반', desc: '주민·펫과 교감하기' },
+      { id: 'card', name: '퀴즈 카드', icon: '🃏', rarity: '일반', desc: '과목 카드 수집 (중복은 별로)' },
+      { id: 'booster', name: '별 부스터', icon: '🌟', rarity: '희귀', desc: '다음 별 보상 2배' },
+      { id: 'gift', name: '주민 선물 상자', icon: '🎁', rarity: '희귀', desc: '주민 호감도 +2' },
+      { id: 'move', name: '속도 부츠·이동 티켓', icon: '👟', rarity: '희귀', desc: '빠르게 달리기 또는 구역 이동' },
+      { id: 'quizblock', name: '무지개 블록', icon: '🌈', rarity: '전설', desc: '건축 핫바에 무지개 블록 해금' },
+      { id: 'fashion', name: '꾸미기 상자', icon: '👑', rarity: '전설', desc: '새 꾸미기 아이템 획득·착용' }
+    ];
+    const V53_RARITY_CLS = {
+      '일반': 'bg-slate-50 border-slate-300 text-slate-700',
+      '희귀': 'bg-sky-50 border-sky-400 text-sky-800',
+      '전설': 'bg-amber-50 border-amber-400 text-amber-800'
+    };
+    const V53_CARD_SUBJECTS = ['국어', '수학', '사회', '과학', '영어', '음악', '미술', '체육'];
+    const V53_QUIZ_DAILY_CAP = 10;
+    let v53CurrentQuiz = null, v53HintUsedFor = null;
+
+    function v53ItemCount(id) { return v52Save.items[id] || 0; }
+    function v53GrantItem(id, n) {
+      v52Save.items[id] = v53ItemCount(id) + (n || 1);
+      v52Persist();
+      return v52Save.items[id];
+    }
+    function v53ConsumeItem(id) {
+      if (v53ItemCount(id) <= 0) return false;
+      v52Save.items[id]--;
+      if (v52Save.items[id] <= 0) delete v52Save.items[id];
+      v52Persist();
+      return true;
+    }
+    function v53NearestVillager(maxDist) {
+      let best = null, bd = maxDist || 11;
+      V52_VILLAGERS.forEach(v => {
+        if (!v.pos) return;
+        const d = Math.hypot(playerPos.x - v.pos.x, playerPos.z - v.pos.z);
+        if (d < bd) { bd = d; best = v; }
+      });
+      return best;
+    }
+    function v53UseItem(id) {
+      if (v53ItemCount(id) <= 0) { showToast('🎒 아이템이 없어요. 퀴즈를 풀어 얻어 보세요!'); return false; }
+      if (id === 'hint') {
+        showToast('💡 힌트권은 퀴즈 화면에서 사용할 수 있어요.');
+        return false;
+      }
+      if (id === 'booster') {
+        if (v52Save.booster > 0) { showToast('🌟 별 부스터가 이미 켜져 있어요. 다음 별 보상이 2배예요!'); return false; }
+        v53ConsumeItem(id);
+        v52Save.booster = 1;
+        v52Persist();
+        playSFX('chest');
+        showToast('🌟 별 부스터 ON! 다음 별 보상이 2배가 돼요.');
+      } else if (id === 'gift' || id === 'pettoy') {
+        const v = v53NearestVillager(11);
+        if (!v && id === 'gift') { showToast('🎁 정문 앞 광장의 주민 가까이에서 선물해 주세요.'); return false; }
+        v53ConsumeItem(id);
+        if (v) {
+          const gain = id === 'gift' ? 2 : 1;
+          v52Save.hearts[v.id] = (v52Save.hearts[v.id] || 0) + gain;
+          v52Persist();
+          if (typeof spawnHearts === 'function') spawnHearts(v.pos, 12);
+          showToast(`${id === 'gift' ? '🎁' : '🧸'} ${v.name}가 정말 좋아해요! 호감도 +${gain}`);
+        } else {
+          if (typeof spawnHearts === 'function') spawnHearts(playerPos, 10);
+          showToast('🧸 펫과 신나게 놀았어요!');
+        }
+        playSFX('chest');
+      } else if (id === 'quizblock') {
+        v53ConsumeItem(id);
+        if (!v52Save.unlocked.includes('rainbow')) {
+          v52Save.unlocked.push('rainbow');
+          v52Persist();
+          v52RenderHotbar();
+          showToast('🌈 무지개 블록 해금! 건축 놀이터 핫바에서 골라 보세요.');
+        } else {
+          addStars(3, '무지개 블록 중복');
+          showToast('🌈 이미 해금된 블록이라 별로 바꿨어요.');
+        }
+        playSFX('chest');
+      } else if (id === 'fashion') {
+        const unowned = COSTUMES.filter(c => c.id !== 'none' && !state.unlockedCostumes.includes(c.id));
+        v53ConsumeItem(id);
+        if (unowned.length) {
+          const pick = pickWeightedTreasureItem(unowned);
+          state.unlockedCostumes.push(pick.id);
+          if (!Array.isArray(state.costumes)) state.costumes = [];
+          if (!state.costumes.includes(pick.id)) state.costumes.push(pick.id);
+          state.costume = pick.id;
+          if (playerMesh && playerMesh.userData && playerMesh.userData.costumeGroup) applyCostumeToGroup(playerMesh.userData.costumeGroup, state.costumes);
+          saveProgress();
+          if (typeof syncMyState === 'function') syncMyState(true);
+          showToast(`👑 [${pick.rarity}] ${pick.icon} ${pick.name} 획득 & 착용! 옷장에서 바꿀 수 있어요.`);
+        } else {
+          addStars(5, '꾸미기 상자 중복');
+          showToast('👑 꾸미기를 모두 모아서 별로 바꿨어요.');
+        }
+        playSFX('chest');
+      } else if (id === 'card') {
+        v53ConsumeItem(id);
+        const subj = V53_CARD_SUBJECTS[Math.floor(Math.random() * V53_CARD_SUBJECTS.length)];
+        if (v52Save.cards[subj]) {
+          addStars(2, '퀴즈 카드 중복');
+          showToast(`🃏 ${subj} 카드 중복! 별 ⭐ +2로 바꿨어요.`);
+        } else {
+          v52Save.cards[subj] = 1;
+          v52Persist();
+          showToast(`🃏 ${subj} 카드 획득! 수집 ${Object.keys(v52Save.cards).length}/${V53_CARD_SUBJECTS.length}`);
+        }
+        playSFX('chest');
+      } else if (id === 'move') {
+        closeModal('modal-v52-bag');
+        v53RenderZoneOptions();
+        openModal('modal-v53-move');
+        return true;
+      } else {
+        return false;
+      }
+      v52RenderBag();
+      return true;
+    }
+    function v53RenderZoneOptions() {
+      const el = document.getElementById('v53-zone-options');
+      if (!el) return;
+      const zones = [['outdoor', '🏫 야외 운동장'], ['classroom', '📝 대표 교실'], ['gym', '🏀 체육관'], ['library', '📚 도서관'], ['science', '🔬 과학실'], ['english', '🔤 영어실'], ['music', '🎵 음악실']];
+      el.innerHTML = zones.map(z =>
+        `<button type="button" data-zone="${z[0]}" class="btn-voxel py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-game text-sm border-2 border-sky-200">${z[1]}</button>`
+      ).join('');
+      el.querySelectorAll('[data-zone]').forEach(btn => btn.addEventListener('click', () => {
+        if (!v53ConsumeItem('move')) { showToast('🎒 이동 티켓이 없어요.'); return; }
+        closeModal('modal-v53-move');
+        playSFX('chest');
+        enterZone(btn.getAttribute('data-zone'));
+      }));
+    }
+    // 별 부스터: 다음 별 보상 1회에만 2배
+    window.__v53BoosterMult = function () {
+      if (v52Save.booster > 0) {
+        v52Save.booster = 0;
+        v52Persist();
+        return 2;
+      }
+      return 1;
+    };
+    // 퀴즈 훅: 힌트권 + 연속 정답 + 보상 선택
+    window.__v53QuizOpened = function (qData) {
+      v53CurrentQuiz = qData;
+      v53HintUsedFor = null;
+      const btn = document.getElementById('btn-v53-hint');
+      if (btn) btn.textContent = `💡 힌트권 사용 (보유 ${v53ItemCount('hint')}개 · 오답 1개 지우기)`;
+    };
+    window.__v53QuizWrong = function () {
+      v52Save.quizStreak = 0;
+      v52Persist();
+    };
+    window.__v53QuizCorrect = function (source) {
+      v52Save.quizStreak = (v52Save.quizStreak || 0) + 1;
+      const today = v52Today();
+      if (v52Save.quizRewardDay !== today) { v52Save.quizRewardDay = today; v52Save.quizRewardCount = 0; }
+      v52Persist();
+      if (v52Save.quizRewardCount >= V53_QUIZ_DAILY_CAP) {
+        setTimeout(() => showToast(`🎁 오늘 퀴즈 아이템 보상 ${V53_QUIZ_DAILY_CAP}개를 모두 받았어요. 내일 또 만나요!`), 500);
+        return;
+      }
+      setTimeout(() => v53OpenRewardChoice(source), 650);
+    };
+    function v53RollRewardOptions() {
+      const streak = v52Save.quizStreak || 0;
+      const legendP = Math.min(0.30, 0.06 + streak * 0.03);
+      const rareP = Math.min(0.55, 0.28 + streak * 0.04);
+      const picked = [];
+      let guard = 0;
+      while (picked.length < 3 && guard++ < 60) {
+        const roll = Math.random();
+        const rarity = roll < legendP ? '전설' : (roll < legendP + rareP ? '희귀' : '일반');
+        const pool = V53_ITEMS.filter(it => it.rarity === rarity && !picked.includes(it.id));
+        if (!pool.length) continue;
+        picked.push(pool[Math.floor(Math.random() * pool.length)].id);
+      }
+      return picked;
+    }
+    function v53OpenRewardChoice(source) {
+      const options = v53RollRewardOptions();
+      const sub = document.getElementById('v53-reward-sub');
+      if (sub) sub.textContent = `연속 정답 ${v52Save.quizStreak}회! 아이템 3개 중 1개를 골라 주세요. (오늘 ${v52Save.quizRewardCount}/${V53_QUIZ_DAILY_CAP})`;
+      const el = document.getElementById('v53-reward-options');
+      if (!el) return;
+      el.innerHTML = options.map(id => {
+        const it = V53_ITEMS.find(x => x.id === id);
+        return `<button type="button" data-reward="${it.id}" class="btn-voxel rounded-2xl border-[3px] px-2 py-3 ${V53_RARITY_CLS[it.rarity]}">
+          <span class="block text-[10px] font-black">${it.rarity}</span>
+          <span class="block text-3xl my-1">${it.icon}</span>
+          <span class="block font-game text-xs leading-tight">${it.name}</span>
+          <span class="block text-[10px] mt-1 leading-tight opacity-80">${it.desc}</span>
+        </button>`;
+      }).join('');
+      el.querySelectorAll('[data-reward]').forEach(btn => btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-reward');
+        const it = V53_ITEMS.find(x => x.id === id);
+        v53GrantItem(id, 1);
+        v52Save.quizRewardCount++;
+        v52Persist();
+        closeModal('modal-v53-reward');
+        playSFX('chest');
+        if (typeof spawnConfetti === 'function') spawnConfetti(playerPos, 20);
+        showToast(`${it.icon} ${it.name} 획득! 가방에서 사용할 수 있어요.`);
+      }));
+      openModal('modal-v53-reward');
+    }
+    function v53UseHint() {
+      if (!v53CurrentQuiz) return false;
+      if (v53HintUsedFor === v53CurrentQuiz) { showToast('💡 이 문제에는 이미 힌트권을 썼어요.'); return false; }
+      if (v53ItemCount('hint') <= 0) { showToast('💡 힌트권이 없어요. 퀴즈를 풀어 가방에 모아 보세요!'); return false; }
+      const opts = document.querySelectorAll('#quiz-options > button');
+      const wrong = [];
+      opts.forEach((btn, idx) => { if (idx !== v53CurrentQuiz.ans && !btn.disabled) wrong.push(btn); });
+      if (!wrong.length) return false;
+      v53ConsumeItem('hint');
+      v53HintUsedFor = v53CurrentQuiz;
+      const target = wrong[Math.floor(Math.random() * wrong.length)];
+      target.disabled = true;
+      target.style.opacity = '0.35';
+      target.style.textDecoration = 'line-through';
+      const btn = document.getElementById('btn-v53-hint');
+      if (btn) btn.textContent = `💡 힌트권 사용 완료 (보유 ${v53ItemCount('hint')}개)`;
+      playSFX('pickup');
+      showToast('💡 오답 하나를 지웠어요!');
+      return true;
+    }
+
+    // =====================================================================
     // 가방·도감·제작 모달
     // =====================================================================
     function v52RenderBag() {
@@ -14921,10 +15212,26 @@ Check your Browserslist config to be sure that your targets are set up correctly
         const donated = v52Save.fossilsDonated.filter(x => x === f.id).length;
         return `<div class="bg-amber-50 border-2 border-amber-200 rounded-2xl py-2"><div class="text-2xl">${f.icon}</div><div class="font-game text-xs">${f.name}</div><div class="text-xs font-bold text-amber-700">보유 ${owned} · 전시 ${donated}</div></div>`;
       }).join('');
+      const itemHtml = V53_ITEMS.map(it => {
+        const n = v53ItemCount(it.id);
+        return `<button type="button" data-item="${it.id}" class="btn-voxel rounded-2xl border-2 px-1.5 py-2 ${V53_RARITY_CLS[it.rarity]} ${n > 0 ? '' : 'opacity-40'}">
+          <span class="block text-[9px] font-black">${it.rarity}</span>
+          <span class="block text-2xl leading-tight">${it.icon}</span>
+          <span class="block font-game text-[11px] leading-tight">${it.name}</span>
+          <span class="block text-[10px] font-bold mt-0.5">${n > 0 ? n + '개 · 눌러서 사용' : '없음'}</span>
+        </button>`;
+      }).join('');
+      const cardHtml = V53_CARD_SUBJECTS.map(subj =>
+        `<span class="rounded-xl border-2 px-1 py-1.5 text-center font-game text-[11px] ${v52Save.cards[subj] ? 'bg-purple-100 border-purple-400 text-purple-800' : 'bg-slate-50 border-slate-200 text-slate-400'}">🃏 ${subj}${v52Save.cards[subj] ? ' ✓' : ''}</span>`
+      ).join('');
       const villagerHtml = V52_VILLAGERS.map(v =>
         `<div class="flex items-center gap-2 bg-pink-50 border-2 border-pink-200 rounded-2xl px-3 py-2"><span class="text-2xl">${v.icon}</span><span class="font-game text-sm flex-1 text-left">${v.name} (${v.species})</span><span class="text-sm">${'❤️'.repeat(Math.min(5, v52Save.hearts[v.id] || 0)) || '🤍'} ${v52Save.hearts[v.id] || 0}</span></div>`
       ).join('');
       el.innerHTML = `
+        <p class="font-game text-left text-purple-800 mt-1 mb-1.5">🎒 아이템 (퀴즈 보상 · 연속 정답 ${v52Save.quizStreak}회${v52Save.booster > 0 ? ' · 🌟 부스터 ON' : ''})</p>
+        <div class="grid grid-cols-4 gap-2 mb-2">${itemHtml}</div>
+        <p class="font-game text-left text-purple-800 mb-1.5">🃏 퀴즈 카드 수집 ${Object.keys(v52Save.cards).length}/${V53_CARD_SUBJECTS.length}</p>
+        <div class="grid grid-cols-4 gap-1.5 mb-3">${cardHtml}</div>
         <p class="font-game text-left text-amber-800 mt-1 mb-1.5">🧺 재료 (펫 간식 🍪 ${v52Save.snack}개)</p>
         <div class="grid grid-cols-3 gap-2 mb-3">${matHtml}</div>
         <p class="font-game text-left text-emerald-800 mb-1.5">🔨 제작</p>
@@ -14936,6 +15243,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         <p class="font-game text-left text-pink-800 mb-1.5">🏡 동물 주민 호감도</p>
         <div class="space-y-1.5">${villagerHtml}</div>`;
       el.querySelectorAll('[data-recipe]').forEach(btn => btn.addEventListener('click', () => v52Craft(btn.getAttribute('data-recipe'))));
+      el.querySelectorAll('[data-item]').forEach(btn => btn.addEventListener('click', () => v53UseItem(btn.getAttribute('data-item'))));
     }
     function v52Craft(recipeId) {
       const r = V52_RECIPES.find(x => x.id === recipeId);
@@ -14997,7 +15305,19 @@ Check your Browserslist config to be sure that your targets are set up correctly
           }
           v.mesh.position.y = Math.abs(Math.sin(nowMs / 280 + v.phase)) * 0.12;
         }
-        if (v.labelEl) projectLabel(v.pos, v.labelEl, outdoor && state.started);
+        if (v.labelEl) {
+          // V53: 이름표를 머리 위(확대 반영)에, 화면 밖/뒤쪽이면 숨김
+          const showLbl = outdoor && state.started && Math.hypot(playerPos.x - v.pos.x, playerPos.z - v.pos.z) < 60;
+          if (!showLbl) { v.labelEl.style.display = 'none'; }
+          else {
+            _projVec.set(v.pos.x, v.pos.y + 3.9, v.pos.z).project(camera);
+            if (_projVec.z > 1 || _projVec.x < -1.05 || _projVec.x > 1.05 || _projVec.y < -1.05 || _projVec.y > 1.05) v.labelEl.style.display = 'none';
+            else {
+              v.labelEl.style.display = 'block';
+              v.labelEl.style.transform = `translate3d(${Math.round((_projVec.x * 0.5 + 0.5) * window.innerWidth)}px, ${Math.round((-_projVec.y * 0.5 + 0.5) * window.innerHeight)}px, 0) translate(-50%, -100%)`;
+            }
+          }
+        }
       });
       // 곤충 비행
       v52Bugs.forEach(bug => {
@@ -15058,6 +15378,20 @@ Check your Browserslist config to be sure that your targets are set up correctly
       v52BuildBugs();
       v52RenderHotbar();
       v52SubscribeBuild();
+      const hintBtn = document.getElementById('btn-v53-hint');
+      if (hintBtn) hintBtn.addEventListener('click', () => v53UseHint());
+      const rewardSkip = document.getElementById('btn-v53-reward-skip');
+      if (rewardSkip) rewardSkip.addEventListener('click', () => closeModal('modal-v53-reward'));
+      const speedBtn = document.getElementById('btn-v53-speed');
+      if (speedBtn) speedBtn.addEventListener('click', () => {
+        if (!v53ConsumeItem('move')) { showToast('🎒 속도 부츠가 없어요.'); return; }
+        state.buffType = 'speed';
+        state.buffUntil = Date.now() + 30000;
+        closeModal('modal-v53-move');
+        playSFX('boost');
+        if (typeof spawnConfetti === 'function') spawnConfetti(playerPos, 16);
+        showToast('👟 속도 부츠! 30초 동안 빠르게 달려요.');
+      });
       const bagBtn = document.getElementById('btn-open-bag');
       if (bagBtn) bagBtn.addEventListener('click', () => { v52RenderBag(); openModal('modal-v52-bag'); });
       const placeBtn = document.getElementById('btn-v52-place');
@@ -15145,8 +15479,12 @@ Check your Browserslist config to be sure that your targets are set up correctly
         get lock() { return v52BuildLock; }, setLock: (v) => { v52BuildLock = !!v; v52UpdateGmBuildBtn(); },
         groundY: v52GroundY, targetCell: v52TargetCell, villagers: V52_VILLAGERS, bugs: v52Bugs, ores: V52_ORES,
         playerPos, setPlayerPos: (x, z, rotY) => { playerPos.set(x, 0, z); playerPos.y = v52GroundY(); if (typeof rotY === 'number' && playerMesh) playerMesh.rotation.y = rotY; },
-        meshCount: () => { let n = 0; scene.traverse(o => { if (o.isMesh) n++; }); return { meshes: n, drawCalls: renderer.info.render.calls, triangles: renderer.info.render.triangles }; }
+        meshCount: () => { let n = 0; scene.traverse(o => { if (o.isMesh) n++; }); return { meshes: n, drawCalls: renderer.info.render.calls, triangles: renderer.info.render.triangles }; },
+        items: V53_ITEMS, itemCount: v53ItemCount, grantItem: v53GrantItem, useItem: v53UseItem,
+        useHint: v53UseHint, openReward: v53OpenRewardChoice, nearestVillager: v53NearestVillager,
+        stateRef: () => state
       };
+      window.__v53 = window.__v52;
     }
     try { v52Init(); } catch (e) { console.warn('V52 init skipped:', e); }
 
