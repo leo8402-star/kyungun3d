@@ -882,7 +882,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                 <span id="hud-zone-name" class="font-game text-xs sm:text-base text-slate-800 leading-tight">야외 운동장</span>
                 <span id="hud-room-tag" class="text-[10px] font-bold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-md">방 101</span>
                 <span id="hud-net-status" class="text-[10px] font-bold bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-md">연결 중</span>
-                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v55</span>
+                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v56</span>
               </div>
               <div class="text-[10px] sm:text-[11px] font-bold text-slate-500">
                 현재 구역 <span id="hud-zone-count" class="text-sky-600">1</span>명 / 방 전체 <span id="hud-total-count" class="text-emerald-600">1</span>명
@@ -3991,7 +3991,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     let fpLastY = 0;
     let fpPointerId = null;
     // V55: '1인칭 시점' 라벨은 그대로, 실제 카메라는 등뒤(오버숄더) 체이스 캠
-    const _fpCamLook = { x: 0, y: 0, z: 0, init: false };
+    const _fpCamLook = { x: 0, y: 0, z: 0, init: false, dist: 0 };
 
     function getFirstPersonEyeHeight() {
       const baseH = (state.role === 'teacher') ? 1.75 * 1.35 : 1.72;
@@ -4021,6 +4021,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           playerMesh.visible = true; // V55 등뒤 시점: 캐릭터 뒷모습이 보여야 함
         }
         _fpCamLook.init = false;
+        _fpCamLook.dist = 0;
         fpPitch = 0;
         if (typeof projectLabel === 'function' && typeof myLabelEl !== 'undefined') {
           projectLabel(playerPos, myLabelEl, false);
@@ -13598,7 +13599,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         setHiddenIfChanged('interact-prompt', true);
       }
 
-      // Camera Follow: V55 '1인칭 시점' = 등뒤 오버숄더 체이스 캠 vs 3rd-Person Smooth Orbit
+      // Camera Follow: V56 '1인칭 시점' = GTA식 등뒤 체이스 캠(멀리·높이서 내려다봄) vs 3rd-Person Smooth Orbit
       if (firstPersonMode) {
         const fx = -Math.sin(fpYaw), fz = -Math.cos(fpYaw);
         const rx = Math.cos(fpYaw), rz = -Math.sin(fpYaw);
@@ -13615,38 +13616,66 @@ Check your Browserslist config to be sure that your targets are set up correctly
             playerMesh.rotation.y += dRot * Math.min(1, dt * 10);
           }
         }
-        const shoulder = 1.0 * scFp; // 살짝 옆으로 비켜 캐릭터가 화면 중앙을 가리지 않게
-        const distFp = (state.zone === 'outdoor' ? 6.8 : 5.0) * scFp;
+        const shoulder = 0.35 * scFp; // V56: 옆 오프셋을 줄여 캐릭터가 화면 아래쪽 중앙 부근에 오게
+        // V56 GTA식: 거리를 크게 벌려 캐릭터가 화면 높이의 1/4 이하로 작게 보이게.
+        // 속도 부츠로 달릴 때는 살짝 더 뒤로 빠져 속도감을 준다(부드럽게 보간).
+        const speedPull = (moving && state.buffType === 'speed' && state.buffUntil > Date.now())
+          ? (state.zone === 'outdoor' ? 1.8 : 0.9) : 0;
+        const distTarget = ((state.zone === 'outdoor' ? 11.5 : 6.4) + speedPull) * scFp; // 실내는 방 크기에 맞춰 6.4
+        if (!_fpCamLook.dist) _fpCamLook.dist = distTarget;
+        _fpCamLook.dist += (distTarget - _fpCamLook.dist) * Math.min(1, dt * 3.5);
+        const distFp = _fpCamLook.dist;
         const horizFp = distFp * Math.cos(fpPitch * 0.55);
         const anchorX = playerPos.x + rx * shoulder;
         const anchorZ = playerPos.z + rz * shoulder;
         const anchorY = playerPos.y + 1.55 * scFp;
         let desX = anchorX - fx * horizFp;
         let desZ = anchorZ - fz * horizFp;
-        let desY = playerPos.y + Math.max(0.75, 2.55 - Math.sin(fpPitch) * 1.9) * scFp;
-        // 벽·건물 충돌 시 거리 축소(풀인): 앵커에서 원하는 위치까지 행진하며 충돌 지점 앞에서 멈춤
+        let desY = playerPos.y + Math.max(1.0, (state.zone === 'outdoor' ? 4.9 : 3.1) - Math.sin(fpPitch) * 2.8) * scFp; // V56: 높이 올려 살짝 내려다보는 각도
+        // 벽·건물 충돌 시 풀인 + 옆으로 비키기: 정면 뒤가 막히면 ±각도 후보 중
+        // 가장 멀리 확보되는 위치를 골라 실내에서도 카메라가 캐릭터에 붙지 않게 한다.
         if (typeof checkCollision === 'function') {
-          let prevX = anchorX, prevZ = anchorZ, prevY = anchorY;
-          for (let t = 0.12; t <= 1.001; t += 0.06) {
-            const px = anchorX + (desX - anchorX) * t;
-            const pz = anchorZ + (desZ - anchorZ) * t;
-            const py = anchorY + (desY - anchorY) * t;
-            if (checkCollision(state.zone, px, pz)) {
-              desX = prevX; desZ = prevZ; desY = Math.max(prevY, playerPos.y + 0.9 * scFp);
-              break;
+          const march = (tx, tz) => {
+            let prevX = anchorX, prevZ = anchorZ, prevY = anchorY, clear = 0;
+            for (let t = 0.08; t <= 1.001; t += 0.03) {
+              const px = anchorX + (tx - anchorX) * t;
+              const pz = anchorZ + (tz - anchorZ) * t;
+              const py = anchorY + (desY - anchorY) * t;
+              if (checkCollision(state.zone, px, pz)) break;
+              prevX = px; prevZ = pz; prevY = py; clear = t;
             }
-            prevX = px; prevZ = pz; prevY = py;
+            return { x: prevX, z: prevZ, y: Math.max(prevY, playerPos.y + 0.9 * scFp), clear };
+          };
+          let best = march(desX, desZ);
+          if (best.clear < 0.98) {
+            const bx = desX - anchorX, bz = desZ - anchorZ;
+            for (const ang of [0.4, -0.4, 0.8, -0.8]) {
+              const ca = Math.cos(ang), sa = Math.sin(ang);
+              const cand = march(anchorX + bx * ca - bz * sa, anchorZ + bx * sa + bz * ca);
+              // 각도가 클수록 약간 감점해 정면 뒤를 우선
+              if (cand.clear - Math.abs(ang) * 0.18 > best.clear) best = cand;
+              if (best.clear >= 0.98) break;
+            }
           }
+          desX = best.x; desZ = best.z; desY = best.y;
         }
         _tmpTargetCam.set(desX, desY, desZ);
-        camera.position.lerp(_tmpTargetCam, _fpCamLook.init ? 0.22 : 0.35);
-        const lookTX = playerPos.x + rx * shoulder + fx * 7;
-        const lookTZ = playerPos.z + rz * shoulder + fz * 7;
-        const lookTY = playerPos.y + (1.45 + Math.sin(fpPitch) * 5) * scFp;
+        if (_fpCamLook.zone !== state.zone) { // 구역 이동 시 벽을 가로질러 날아오지 않게 즉시 스냅
+          _fpCamLook.zone = state.zone;
+          if (playerMesh) fpYaw = playerMesh.rotation.y + Math.PI; // 입장 방향 기준으로 등뒤 정렬
+          _fpCamLook.init = false;
+          _fpCamLook.dist = 0;
+          camera.position.copy(_tmpTargetCam);
+        }
+        camera.position.lerp(_tmpTargetCam, _fpCamLook.init ? 0.16 : 0.35); // V56: 부드러운 추종
+        const lookFwd = state.zone === 'outdoor' ? 7 : 4.2; // 캐릭터가 프레임 안에 남게 시선을 캐릭터 쪽으로 당김
+        const lookTX = playerPos.x + rx * shoulder + fx * lookFwd;
+        const lookTZ = playerPos.z + rz * shoulder + fz * lookFwd;
+        const lookTY = playerPos.y + (1.15 + Math.sin(fpPitch) * 6) * scFp;
         if (!_fpCamLook.init) { _fpCamLook.x = lookTX; _fpCamLook.y = lookTY; _fpCamLook.z = lookTZ; _fpCamLook.init = true; }
-        _fpCamLook.x += (lookTX - _fpCamLook.x) * 0.3;
-        _fpCamLook.y += (lookTY - _fpCamLook.y) * 0.3;
-        _fpCamLook.z += (lookTZ - _fpCamLook.z) * 0.3;
+        _fpCamLook.x += (lookTX - _fpCamLook.x) * 0.22;
+        _fpCamLook.y += (lookTY - _fpCamLook.y) * 0.22;
+        _fpCamLook.z += (lookTZ - _fpCamLook.z) * 0.22;
         camera.lookAt(_fpCamLook.x, _fpCamLook.y, _fpCamLook.z);
         projectLabel(playerPos, myLabelEl, true);
       } else {
@@ -13658,6 +13687,14 @@ Check your Browserslist config to be sure that your targets are set up correctly
         camera.position.lerp(_tmpTargetCam, 0.08);
         camera.lookAt(playerPos.x, playerPos.y + (effSz === 'mini' ? 0.7 : 1.2), playerPos.z - 1);
         projectLabel(playerPos, myLabelEl, true);
+      }
+      // V56: 1인칭(등뒤) 모드에서만 FOV를 넓혀 개방감 확보, 전환 시 부드럽게 복귀
+      {
+        const targetFov = firstPersonMode ? 54 : 48;
+        if (Math.abs(camera.fov - targetFov) > 0.02) {
+          camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 5);
+          camera.updateProjectionMatrix();
+        }
       }
       // V49: Decaying ground-quake camera shake & shockwave/dust cleanup
       if (window._quakeShakeTimer > 0) {
@@ -15765,6 +15802,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       window.__v53 = window.__v52;
       window.__v54 = window.__v52;
       window.__v55 = window.__v52;
+      window.__v56 = window.__v52;
     }
     try { v52Init(); } catch (e) { console.warn('V52 init skipped:', e); }
 
