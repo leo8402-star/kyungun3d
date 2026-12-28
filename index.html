@@ -882,7 +882,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                 <span id="hud-zone-name" class="font-game text-xs sm:text-base text-slate-800 leading-tight">야외 운동장</span>
                 <span id="hud-room-tag" class="text-[10px] font-bold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-md">방 101</span>
                 <span id="hud-net-status" class="text-[10px] font-bold bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-md">연결 중</span>
-                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v57</span>
+                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v58</span>
               </div>
               <div class="text-[10px] sm:text-[11px] font-bold text-slate-500">
                 현재 구역 <span id="hud-zone-count" class="text-sky-600">1</span>명 / 방 전체 <span id="hud-total-count" class="text-emerald-600">1</span>명
@@ -1084,6 +1084,13 @@ Check your Browserslist config to be sure that your targets are set up correctly
       </div>
     </div>
 
+    <!-- V58 랜덤 인카운터 방향 배너 -->
+    <div id="v58-enc-banner" class="hidden fixed top-24 left-1/2 -translate-x-1/2 z-40 pointer-events-none">
+      <div class="bg-amber-400/95 text-amber-950 font-game text-sm px-4 py-2 rounded-full border-2 border-white shadow-xl flex items-center gap-2">
+        <span id="v58-enc-arrow" style="display:inline-block">⬆️</span><span id="v58-enc-text">✨ 인카운터</span>
+      </div>
+    </div>
+
     <!-- Center-Bottom Interaction Prompt -->
     <div id="interact-prompt" class="hidden fixed bottom-36 sm:bottom-28 left-1/2 -translate-x-1/2 pointer-events-auto">
       <button id="btn-interact-prompt" type="button" class="btn-voxel bg-emerald-500 hover:bg-emerald-400 text-white px-5 py-2.5 rounded-full font-game text-base sm:text-lg border-2 border-white shadow-xl flex items-center gap-2 animate-bounce">
@@ -1233,7 +1240,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 font-bold text-lg flex items-center justify-center border border-slate-200">✕</button>
       <h2 class="font-game text-2xl text-emerald-800 mb-1">🧺 가방 · 도감 · 제작</h2>
       <p class="text-xs text-slate-500 mb-1">퀴즈로 아이템을 얻고, 광석을 캐고, 만들고, 모으는 재미! 건축 블록만 친구들과 공유돼요.</p>
-      <p class="text-xs font-bold text-pink-600 mb-3">🏡 동물 주민은 정문 앞 광장에서 만날 수 있어요.</p>
+      <p class="text-xs font-bold text-pink-600 mb-3">🏡 동물 주민은 운동장 곳곳에 흩어져 있어요. 모모는 서쪽 트랙, 두리는 정문·화단 쪽, 라라는 건축 놀이터·동쪽에서 만나요.</p>
       <div id="v52-bag-body"></div>
       <button type="button" onclick="closeModal('modal-v52-bag')" class="btn-voxel w-full py-2.5 rounded-xl bg-emerald-500 text-white font-game text-lg mt-4">닫기</button>
     </div>
@@ -1258,6 +1265,19 @@ Check your Browserslist config to be sure that your targets are set up correctly
       <p class="font-game text-sm text-slate-600 mb-1.5">🎫 이동 티켓 — 구역으로 이동</p>
       <div id="v53-zone-options" class="grid grid-cols-2 gap-1.5"></div>
       <button type="button" onclick="closeModal('modal-v53-move')" class="btn-voxel w-full py-2 rounded-xl bg-slate-200 text-slate-600 font-game text-sm mt-3">취소</button>
+    </div>
+  </div>
+
+  <!-- V58 랜덤 인카운터 모달 -->
+  <div id="modal-v58-encounter" class="modal-backdrop" onclick="if(event.target === this) closeModal('modal-v58-encounter')">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 sm:p-6 text-center shadow-2xl border-4 border-amber-400 relative">
+      <button type="button" onclick="closeModal('modal-v58-encounter')" aria-label="닫기"
+        class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-600 font-bold text-lg flex items-center justify-center border border-slate-200">✕</button>
+      <div id="v58-enc-icon" class="text-5xl mb-1">✨</div>
+      <h2 id="v58-enc-title" class="font-game text-2xl text-amber-700 mb-1">인카운터</h2>
+      <p id="v58-enc-desc" class="text-sm font-bold text-slate-600 mb-4"></p>
+      <div id="v58-enc-options" class="space-y-2"></div>
+      <button type="button" onclick="closeModal('modal-v58-encounter')" class="btn-voxel w-full py-2 rounded-xl bg-slate-200 text-slate-700 font-game text-sm mt-3">나중에 하기</button>
     </div>
   </div>
 
@@ -1370,7 +1390,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         <p><b>탐험하기</b> — 본관·체육관·도서관 입구의 포털로 들어가면 교실과 특별실을 구경할 수 있어요.</p>
         <p id="guide-daily-text" class="bg-emerald-50 border border-emerald-300 rounded-xl px-3 py-2 font-bold text-emerald-900">오늘의 공동 미션을 준비 중이에요.</p>
         <p>노란 빛 기둥이 오늘 목표가 있는 곳을 알려줘요.</p>
-        <p class="bg-pink-50 border border-pink-300 rounded-xl px-3 py-2 font-bold text-pink-900">🏡 동물 주민 모모·두리·라라는 정문 앞 광장에서 돌아다녀요. 다가가서 E를 누르면 이야기할 수 있어요!</p>
+        <p class="bg-pink-50 border border-pink-300 rounded-xl px-3 py-2 font-bold text-pink-900">🏡 동물 주민은 운동장 곳곳에 흩어져 돌아다녀요. 모모는 서쪽 트랙, 두리는 정문·화단 쪽(가까워요!), 라라는 건축 놀이터·동쪽이에요. 다가가서 E를 누르면 이야기할 수 있어요!</p>
       </div>
       <button type="button" id="btn-guide-close" class="btn-voxel w-full py-3 rounded-2xl bg-sky-500 hover:bg-sky-400 text-white font-game text-lg">탐험 시작하기!</button>
     </div>
@@ -1623,6 +1643,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
             <button id="btn-gm-mode-plot" type="button" class="btn-voxel py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-white font-game text-xs">🗺️ 플롯 모드</button>
             <button id="btn-gm-mode-locked" type="button" class="btn-voxel py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-white font-game text-xs">🔒 잠금·전시</button>
           </div>
+          <button id="btn-gm-encounter" type="button" class="btn-voxel w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-white font-game text-xs mt-1.5">✨ 랜덤 인카운터 켜짐 (끄기)</button>
           <button id="btn-gm-build-clear" type="button" class="btn-voxel w-full py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-game text-xs mt-1.5">🧱 건축 블록 전체 치우기</button>
         </div>
       </div>
@@ -3030,7 +3051,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
               if (typeof p.red === 'number') state.soccerScore.red = p.red;
               if (typeof outdoorSoccerBall !== 'undefined' && outdoorSoccerBall && typeof p.x === 'number' && typeof p.z === 'number') {
                 outdoorSoccerBall.position.x = p.x;
-                outdoorSoccerBall.position.y = 0.45;
+                outdoorSoccerBall.position.y = soccerRestY(p.x, p.z);
                 outdoorSoccerBall.position.z = p.z;
                 if (p.reset && typeof outdoorBallVel !== 'undefined' && outdoorBallVel) outdoorBallVel.set(0, 0, 0);
               }
@@ -3448,7 +3469,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
               if (typeof d.soccer.red === 'number') state.soccerScore.red = d.soccer.red;
               if (typeof outdoorSoccerBall !== 'undefined' && outdoorSoccerBall && typeof d.soccer.x === 'number' && typeof d.soccer.z === 'number') {
                 outdoorSoccerBall.position.x = d.soccer.x;
-                outdoorSoccerBall.position.y = 0.45;
+                outdoorSoccerBall.position.y = soccerRestY(d.soccer.x, d.soccer.z);
                 outdoorSoccerBall.position.z = d.soccer.z;
                 if (d.soccer.reset && typeof outdoorBallVel !== 'undefined' && outdoorBallVel) outdoorBallVel.set(0, 0, 0);
               }
@@ -5991,6 +6012,18 @@ Check your Browserslist config to be sure that your targets are set up correctly
     let trashItems = [];
     let outdoorSoccerBall = null;
     const outdoorBallVel = new THREE.Vector3(0, 0, 0);
+    // V58: 공 정지 높이 = 바닥 상판 + 반지름 (축구공 반지름 0.55, 운동장 상판 0.24)
+    const SOCCER_BALL_R = 0.55;
+    function soccerGroundTopY(x, z) {
+      const dx = x / OUTDOOR_SCALE, dz = z / OUTDOOR_SCALE;
+      if (Math.abs(dx) <= 26.5 && dz >= -15.25 && dz <= 19.25) return 0.24; // 운동장 상판
+      const pave = (dx >= -40 && dx <= 48 && dz >= -30 && dz <= -14) ||
+        (dx >= 26 && dx <= 41.5 && dz >= -25 && dz <= 29) ||
+        (dx >= -36 && dx <= -22 && dz >= -21 && dz <= 37) ||
+        (dx >= -35 && dx <= 39 && dz >= 20 && dz <= 30);
+      return pave ? 0.15 : 0;
+    }
+    function soccerRestY(x, z) { return soccerGroundTopY(x, z) + SOCCER_BALL_R; }
     let outdoorGoalCooldown = 0;
     let outdoorGoalCooldownSec = 0;
     let soccerGoalLock = false;
@@ -6126,7 +6159,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         new THREE.SphereGeometry(0.55, 16, 12),
         new THREE.MeshLambertMaterial({ map: oBallTex })
       );
-      outdoorSoccerBall.position.set(0, 0.55, 2.0 * OUTDOOR_SCALE);
+      outdoorSoccerBall.position.set(0, soccerRestY(0, 2.0 * OUTDOOR_SCALE), 2.0 * OUTDOOR_SCALE);
       outdoorSoccerBall.castShadow = true;
       zoneGroups.outdoor.add(outdoorSoccerBall);
 
@@ -7187,12 +7220,13 @@ Check your Browserslist config to be sure that your targets are set up correctly
     // =========================================================================
     let gymBall = null;
     const gymBallVel = new THREE.Vector3(0, 0, 0);
+    const GYM_BALL_REST_Y = 0.98; // V58: 반지름 0.85 + 체육관 바닥 상판 0.13
     let goalCooldown = 0;
 
     function resetGymBall() {
       if (gymResetTimeout) { clearTimeout(gymResetTimeout); gymResetTimeout = null; }
       if (!gymBall) return;
-      gymBall.position.set(0, 0.85, 1.5);
+      gymBall.position.set(0, GYM_BALL_REST_Y, 1.5);
       gymBallVel.set(0, 0, 0);
       gymBallHeld = false;
       gymBallHolderId = null;
@@ -7301,7 +7335,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         new THREE.MeshLambertMaterial({ map: ballTex })
       );
       gymBall.castShadow = true;
-      gymBall.position.set(0, 0.85, 1.5);
+      gymBall.position.set(0, GYM_BALL_REST_Y, 1.5);
       g.add(gymBall);
 
       // Exit Portal (Clearly visible near south entrance)
@@ -10015,7 +10049,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
     function resetOutdoorBall() {
       if (!outdoorSoccerBall) return;
-      outdoorSoccerBall.position.set(0, 0.45, 2.0 * OUTDOOR_SCALE);
+      outdoorSoccerBall.position.set(0, soccerRestY(0, 2.0 * OUTDOOR_SCALE), 2.0 * OUTDOOR_SCALE);
       outdoorBallVel.set(0, 0, 0);
     }
 
@@ -11197,7 +11231,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         if (typeof soccerGoalLock !== 'undefined') soccerGoalLock = false;
         if (typeof outdoorGoalCooldownSec !== 'undefined') outdoorGoalCooldownSec = 0;
         if (typeof gymBall !== 'undefined' && gymBall) {
-          gymBall.position.set(0, 0.85, 1.5);
+          gymBall.position.set(0, GYM_BALL_REST_Y, 1.5);
           if (typeof gymBallVel !== 'undefined' && gymBallVel) gymBallVel.set(0, 0, 0);
         }
       }
@@ -11229,7 +11263,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     function handleGMAction(p, broadcast = true) {
       if (!p || !p.action) return;
       if (broadcast) {
-        broadcastRoomEvent('gm_action', { action: p.action, ts: Date.now() });
+        broadcastRoomEvent('gm_action', { action: p.action, enabled: p.enabled, ts: Date.now() });
       }
       if (p.action === 'bell') {
         playSFX('bell');
@@ -11255,6 +11289,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
       } else if (p.action === 'tag_toggle') {
         if (state.tagActive) stopTagMode(false);
         else startTagMode(false);
+      } else if (p.action === 'encounter_toggle') {
+        if (window.__v58SetEncounterEnabled) window.__v58SetEncounterEnabled(!!p.enabled);
       } else if (p.action === 'fever') {
         triggerFeverEvent(p.feverType || 'double_star', p.seconds || 30, false);
       }
@@ -13478,7 +13514,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           gymBall.position.z = playerPos.z + rightZ;
           gymBallBounce += dt * 12.0;
           const h = Math.abs(Math.sin(gymBallBounce)) * 0.85;
-          gymBall.position.y = Math.max(0.55, playerPos.y * 0.45 + 0.55 + h);
+          gymBall.position.y = Math.max(GYM_BALL_REST_Y, playerPos.y * 0.45 + GYM_BALL_REST_Y + h);
           gymBall.rotation.x += dt * 4.5;
           if (h < 0.08 && gymBallDribbleCd <= 0 && playerPos.y < 0.25) {
             gymBallDribbleCd = 0.24;
@@ -13488,7 +13524,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           gymBall.position.x = gymRedBotPos.x + Math.cos(gymRedBot.rotation.y) * 0.72;
           gymBall.position.z = gymRedBotPos.z - Math.sin(gymRedBot.rotation.y) * 0.72;
           gymBallBounce += dt * 10;
-          gymBall.position.y = 0.55 + Math.abs(Math.sin(gymBallBounce)) * 0.72;
+          gymBall.position.y = GYM_BALL_REST_Y + Math.abs(Math.sin(gymBallBounce)) * 0.72;
         } else {
           gymBall.position.x += gymBallVel.x * dtScale;
           gymBall.position.z += gymBallVel.z * dtScale;
@@ -13498,8 +13534,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
           gymBall.rotation.x += gymBallVel.z * 0.65 * dtScale;
 
           // Court floor bounce with restitution
-          if (gymBall.position.y < 0.55) {
-            gymBall.position.y = 0.55;
+          if (gymBall.position.y < GYM_BALL_REST_Y) {
+            gymBall.position.y = GYM_BALL_REST_Y;
             if (Math.abs(gymBallVel.y) > 0.04) {
               gymBallVel.y *= -0.68;
               playSFX('kick');
@@ -14136,6 +14172,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           }
           outdoorSoccerBall.position.x += outdoorBallVel.x;
           outdoorSoccerBall.position.z += outdoorBallVel.z;
+          outdoorSoccerBall.position.y = soccerRestY(outdoorSoccerBall.position.x, outdoorSoccerBall.position.z); // V58: 굴러도 땅 위에 얹힘
           outdoorSoccerBall.rotation.z -= outdoorBallVel.x * 0.65;
           outdoorSoccerBall.rotation.x += outdoorBallVel.z * 0.65;
           outdoorBallVel.multiplyScalar(0.96);
@@ -14167,7 +14204,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
               if (scoredTeam === 'red') state.soccerScore.red++;
               else state.soccerScore.blue++;
               // Reset ball immediately to center with zero velocity
-              outdoorSoccerBall.position.set(0, 0.45, 2.0 * OUTDOOR_SCALE);
+              outdoorSoccerBall.position.set(0, soccerRestY(0, 2.0 * OUTDOOR_SCALE), 2.0 * OUTDOOR_SCALE);
               outdoorBallVel.set(0, 0, 0);
               updateScoreboardUI();
               state.goalsScored++;
@@ -15022,13 +15059,13 @@ Check your Browserslist config to be sure that your targets are set up correctly
     const V52_VILLAGERS = [
       { id: 'momo', name: '모모', species: '토끼', icon: '🐰', body: 0xF5F0E6, accent: 0xF8BBD0,
         lines: ['오늘 학교 화단에 꽃이 활짝 폈어!', '건축 놀이터에서 집 짓는 거 봤어. 멋지더라!', '당근 케이크 먹고 싶다…', '도서관에서 그림책 읽는 게 제일 좋아.'],
-        wps: [[29, -3], [31, 3], [27, 5], [30, -6], [26, -1]] },
+        home: '서쪽 트랙', wps: [[-24, 12], [-29, 2], [-22, -4], [-27, 18], [-18, 8]], visits: [[0, 20], [24, -10]] },
       { id: 'duri', name: '두리', species: '곰', icon: '🐻', body: 0xA9744F, accent: 0xEFDECD,
         lines: ['운동장 한 바퀴 뛰면 기분이 좋아져!', '꿀보다 급식 푸딩이 더 좋아.', '광석 캐는 소리가 여기까지 들려!', '낮잠 자기 딱 좋은 날씨야.'],
-        wps: [[25, 0], [26, -6], [21, -2], [25, 7], [20, 5]] },
+        home: '정문·화단 쪽', wps: [[30, 8], [36, 16], [28, 22], [38, 10], [32, 14]], visits: [[-22, 8], [36, -10]] },
       { id: 'rara', name: '라라', species: '여우', icon: '🦊', body: 0xE8833A, accent: 0xFFF3E0,
         lines: ['화석 발굴, 나도 해보고 싶어!', '곤충 도감 다 채우면 보여줘!', '정문 앞 횡단보도는 꼭 손 들고 건너기!', '별똥별 보면 소원 빌 거야.'],
-        wps: [[31, 8], [28, 11], [33, 5], [27, 8], [32, 12]] }
+        home: '건축 놀이터·동쪽', wps: [[24, -11], [36, -10], [42, -18], [42, -6], [30, -9]], visits: [[-24, 12], [32, 14]] }
     ];
     // V54: 주민을 몸통/머리/팔/다리/꼬리/귀로 분리해 걷기 애니메이션 적용
     function v52VillagerMesh(v) {
@@ -15291,7 +15328,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         showToast('🌟 별 부스터 ON! 다음 별 보상이 2배가 돼요.');
       } else if (id === 'gift' || id === 'pettoy') {
         const v = v53NearestVillager(11);
-        if (!v && id === 'gift') { showToast('🎁 정문 앞 광장의 주민 가까이에서 선물해 주세요.'); return false; }
+        if (!v && id === 'gift') { showToast('🎁 주민 가까이에서 선물해 주세요. (모모 서쪽 트랙 · 두리 정문 쪽 · 라라 동쪽)'); return false; }
         v53ConsumeItem(id);
         if (v) {
           const gain = id === 'gift' ? 2 : 1;
@@ -15543,6 +15580,243 @@ Check your Browserslist config to be sure that your targets are set up correctly
     }
 
     // =====================================================================
+    // V58) 랜덤 인카운터 (야외 개인 이벤트, 로컬)
+    // =====================================================================
+    const V58_ENC_TYPES = {
+      treasure: { icon: '✨', name: '반짝이는 보물', label: '[E] ✨ 반짝이는 보물 열기' },
+      bugs: { icon: '🦋', name: '곤충 무리', label: '[E] 🦋 곤충 무리 잡기' },
+      fairy: { icon: '🧚', name: '퀴즈 요정', label: '[E] 🧚 퀴즈 요정과 이야기하기' },
+      villager: { icon: '🐾', name: '주민 인사', label: '[E] 🐾 주민 인사 받기' },
+      lucky: { icon: '🎁', name: '행운 상자', label: '[E] 🎁 행운 상자 열기' }
+    };
+    const V58_FAIRY_QUIZ = [
+      { q: '7 + 8 = ?', opts: ['14', '15', '16'], ans: 1 },
+      { q: '식물이 자라는 데 꼭 필요한 것은?', opts: ['햇빛과 물', '텔레비전', '자동차'], ans: 0 },
+      { q: '다음 중 포유류는?', opts: ['상어', '고래', '문어'], ans: 1 },
+      { q: '1시간은 몇 분일까요?', opts: ['30분', '60분', '100분'], ans: 1 },
+      { q: '무지개 색깔은 몇 가지로 말하나요?', opts: ['5가지', '7가지', '9가지'], ans: 1 },
+      { q: '지구에서 가장 큰 바다는?', opts: ['태평양', '대서양', '인도양'], ans: 0 }
+    ];
+    const V58_ENC_DAILY_CAP = 8;
+    let v58EncEnabled = true;
+    try { v58EncEnabled = localStorage.getItem('kyungwoon_v58_enc') !== 'off'; } catch (e) {}
+    const v58Enc = { active: false, type: null, pos: new THREE.Vector3(0, 0, 0), expiresAt: 0, nextAt: Date.now() + 40000, moved: 0, lastX: null, lastZ: null, villager: null, quiz: null, group: null, core: null, ring: null, pillar: null, bugSwarm: null, item: null };
+    function v58EncCooldown() { v58Enc.nextAt = Date.now() + 45000 + Math.random() * 45000; v58Enc.moved = 0; }
+    function v58EncBanner(show, text) {
+      const el = document.getElementById('v58-enc-banner');
+      if (!el) return;
+      el.classList.toggle('hidden', !show);
+      if (show && text) { const t = document.getElementById('v58-enc-text'); if (t) t.textContent = text; }
+    }
+    function v58BuildEncounter() {
+      const grp = new THREE.Group();
+      const ring = new THREE.Mesh(new THREE.RingGeometry(1.5, 1.95, 32),
+        new THREE.MeshBasicMaterial({ color: 0xFACC15, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false }));
+      ring.rotation.x = -Math.PI / 2; ring.position.y = 0.32;
+      grp.add(ring);
+      const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.9, 7, 14, 1, true),
+        new THREE.MeshBasicMaterial({ color: 0xFDE68A, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false }));
+      pillar.position.y = 3.5;
+      grp.add(pillar);
+      const core = v52MergedMesh([[0.85, 0.85, 0.85, 0xF59E0B, 0, 0, 0, Math.PI / 4]], true);
+      core.position.y = 1.5;
+      grp.add(core);
+      const swarm = new THREE.Group();
+      for (let i = 0; i < 3; i++) {
+        const b = v52MergedMesh([[0.34, 0.05, 0.3, [0xFDD835, 0x29B6F6, 0xF48FB1][i], 0, 0, 0]], true);
+        b.position.set(Math.cos(i * 2.1) * 1.1, 1.6 + i * 0.35, Math.sin(i * 2.1) * 1.1);
+        swarm.add(b);
+      }
+      grp.add(swarm);
+      grp.visible = false;
+      zoneGroups.outdoor.add(grp);
+      v58Enc.group = grp; v58Enc.core = core; v58Enc.ring = ring; v58Enc.pillar = pillar; v58Enc.bugSwarm = swarm;
+      v58Enc.item = { type: 'v52_encounter', label: '[E] ✨ 인카운터', pos: v58Enc.pos, radius: 4.4, alreadyScaled: true };
+      zoneInteractables.outdoor.push(v58Enc.item);
+    }
+    function v58EncTodayCount() {
+      if (v52Save.encDay !== v52Today()) { v52Save.encDay = v52Today(); v52Save.encCount = 0; }
+      return v52Save.encCount || 0;
+    }
+    function v58SpawnEncounter(forceType) {
+      if (v58Enc.active || state.zone !== 'outdoor') return false;
+      const types = Object.keys(V58_ENC_TYPES);
+      const type = forceType && V58_ENC_TYPES[forceType] ? forceType : types[Math.floor(Math.random() * types.length)];
+      v58Enc.type = type;
+      v58Enc.villager = null;
+      if (type === 'villager') {
+        let best = null, bd = 1e9;
+        V52_VILLAGERS.forEach(v => { if (v.pos) { const d = Math.hypot(playerPos.x - v.pos.x, playerPos.z - v.pos.z); if (d < bd) { bd = d; best = v; } } });
+        if (!best) return false;
+        v58Enc.villager = best;
+        best.encounterRun = true; best.encounterArrived = false; best.wait = 0;
+        v58Enc.pos.copy(best.pos);
+      } else {
+        let placed = false;
+        for (let i = 0; i < 16 && !placed; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const dist = 15 + Math.random() * 10;
+          const x = Math.max(-58, Math.min(62, playerPos.x + Math.cos(ang) * dist));
+          const z = Math.max(-36, Math.min(46, playerPos.z + Math.sin(ang) * dist));
+          if (typeof checkCollision === 'function' && checkCollision('outdoor', x, z)) continue;
+          v58Enc.pos.set(x, 0, z);
+          placed = true;
+        }
+        if (!placed) v58Enc.pos.set(playerPos.x + 14, 0, playerPos.z);
+      }
+      v58Enc.active = true;
+      v58Enc.expiresAt = Date.now() + 75000;
+      if (v58Enc.group) {
+        v58Enc.group.visible = true;
+        v58Enc.group.position.copy(v58Enc.pos);
+        if (v58Enc.bugSwarm) v58Enc.bugSwarm.visible = type === 'bugs';
+        if (v58Enc.core) v58Enc.core.visible = type !== 'bugs' && type !== 'villager';
+        if (v58Enc.pillar) v58Enc.pillar.visible = type !== 'villager';
+      }
+      if (v58Enc.item) v58Enc.item.label = V58_ENC_TYPES[type].label;
+      const meta = V58_ENC_TYPES[type];
+      showToast(type === 'villager'
+        ? `🐾 ${v58Enc.villager.name}가 이쪽으로 달려오고 있어요!`
+        : `${meta.icon} 근처에 ${meta.name}이(가) 나타났어요! 빛나는 곳을 찾아가 보세요.`);
+      playSFX('chest');
+      v58EncBanner(true);
+      return true;
+    }
+    function v58EndEncounter(resolved) {
+      if (v58Enc.villager) { v58Enc.villager.encounterRun = false; v58Enc.villager.encounterArrived = false; v58Enc.villager.wait = 1.5; }
+      v58Enc.active = false; v58Enc.type = null; v58Enc.villager = null; v58Enc.quiz = null;
+      if (v58Enc.group) v58Enc.group.visible = false;
+      v58EncBanner(false);
+      if (resolved) { v52Save.encCount = v58EncTodayCount() + 1; v52Persist(); }
+      v58EncCooldown();
+    }
+    function v58EncModal(icon, title, desc, buttons) {
+      document.getElementById('v58-enc-icon').textContent = icon;
+      document.getElementById('v58-enc-title').textContent = title;
+      document.getElementById('v58-enc-desc').textContent = desc;
+      const box = document.getElementById('v58-enc-options');
+      box.innerHTML = '';
+      buttons.forEach(b => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-voxel w-full py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-amber-950 font-game text-base';
+        btn.textContent = b.label;
+        btn.addEventListener('click', b.onClick);
+        box.appendChild(btn);
+      });
+      openModal('modal-v58-encounter');
+    }
+    function v58EncRewardItem() {
+      const pool = ['hint', 'pettoy', 'card', 'hint', 'pettoy', 'booster', 'gift', 'move'];
+      const id = pool[Math.floor(Math.random() * pool.length)];
+      v53GrantItem(id, 1);
+      const it = V53_ITEMS.find(x => x.id === id);
+      return it ? `${it.icon} ${it.name}` : id;
+    }
+    function v58OpenEncounter() {
+      if (!v58Enc.active) return false;
+      const type = v58Enc.type;
+      const finish = (msg) => {
+        closeModal('modal-v58-encounter');
+        if (typeof spawnConfetti === 'function') spawnConfetti(v58Enc.pos, 22);
+        playSFX('chest');
+        showToast(msg);
+        v58EndEncounter(true);
+      };
+      if (type === 'treasure') {
+        v58EncModal('✨', '반짝이는 보물!', '땅속에서 반짝이는 상자를 찾았어요. 열어 볼까요?', [
+          { label: '✨ 보물 열기', onClick: () => {
+            const mat = ['wood', 'stone', 'gem'][Math.floor(Math.random() * 3)];
+            const n = mat === 'gem' ? 1 : 2;
+            v52Save.mat[mat] = (v52Save.mat[mat] || 0) + n; v52Persist();
+            addStars(2, '반짝이는 보물 발견');
+            finish(`✨ 보물 발견! ${V52_MAT[mat].icon} ${V52_MAT[mat].name} +${n}, 별 +2`);
+          } }
+        ]);
+      } else if (type === 'bugs') {
+        v58EncModal('🦋', '곤충 무리 출현!', '곤충들이 한곳에 모여 날고 있어요. 살금살금 다가가 잡아 볼까요?', [
+          { label: '🥅 곤충 잡기', onClick: () => {
+            const sp = V52_BUGS[Math.floor(Math.random() * V52_BUGS.length)];
+            v52Save.bugs[sp.id] = (v52Save.bugs[sp.id] || 0) + 1; v52Persist();
+            addStars(1, '곤충 무리 인카운터');
+            finish(`${sp.icon} ${sp.name} 잡았다! 도감 ${v52Save.bugs[sp.id]}마리, 별 +1`);
+          } }
+        ]);
+      } else if (type === 'fairy') {
+        if (!v58Enc.quiz) v58Enc.quiz = V58_FAIRY_QUIZ[Math.floor(Math.random() * V58_FAIRY_QUIZ.length)];
+        const q = v58Enc.quiz;
+        v58EncModal('🧚', '퀴즈 요정', '“문제를 맞히면 선물을 줄게!”  ' + q.q,
+          q.opts.map((opt, i) => ({ label: opt, onClick: () => {
+            if (i === q.ans) { const got = v58EncRewardItem(); finish(`🧚 정답! 요정의 선물 ${got} 획득!`); }
+            else finish(`🧚 아쉬워요! 정답은 “${q.opts[q.ans]}”였어요. 다음에 또 만나요!`);
+          } })));
+      } else if (type === 'villager') {
+        const v = v58Enc.villager;
+        v58EncModal('🐾', `${v.icon} ${v.name}의 인사`, `“안녕! 운동장 곳곳을 돌아다니다가 너를 보고 달려왔어!”`, [
+          { label: '👋 인사하고 선물 받기', onClick: () => {
+            v52Save.hearts[v.id] = (v52Save.hearts[v.id] || 0) + 1;
+            v52Save.snack = (v52Save.snack || 0) + 1; v52Persist();
+            if (typeof spawnHearts === 'function') spawnHearts(v.pos, 12);
+            finish(`🐾 ${v.name}와 인사했어요! 호감도 +1, 🍪 펫 간식 +1`);
+          } }
+        ]);
+      } else if (type === 'lucky') {
+        v58EncModal('🎁', '행운 상자!', '어디선가 행운 상자가 나타났어요. 열어 볼까요?', [
+          { label: '🎁 상자 열기', onClick: () => { const got = v58EncRewardItem(); finish(`🎁 행운 상자에서 ${got} 획득!`); } }
+        ]);
+      }
+      return true;
+    }
+    function v58SetEncounterEnabled(on, announce) {
+      v58EncEnabled = !!on;
+      try { localStorage.setItem('kyungwoon_v58_enc', on ? 'on' : 'off'); } catch (e) {}
+      const btn = document.getElementById('btn-gm-encounter');
+      if (btn) btn.textContent = on ? '✨ 랜덤 인카운터 켜짐 (끄기)' : '✨ 랜덤 인카운터 꺼짐 (켜기)';
+      if (!on && v58Enc.active) v58EndEncounter(false);
+      if (announce) showToast(on ? '✨ 랜덤 인카운터가 켜졌어요.' : '✨ 랜덤 인카운터가 꺼졌어요. (수업 집중 모드)');
+    }
+    window.__v58SetEncounterEnabled = (on) => v58SetEncounterEnabled(on, true);
+    function v58EncounterTick(nowMs) {
+      const now = Date.now(); // v52Tick의 nowMs는 rAF 타임스탬프라 만료/쿨다운은 Date.now() 기준
+      const outdoor = state.zone === 'outdoor';
+      if (v58Enc.active) {
+        if (!outdoor || !v58EncEnabled) { v58EndEncounter(false); return; }
+        if (v58Enc.type === 'villager' && v58Enc.villager) v58Enc.pos.copy(v58Enc.villager.pos);
+        if (v58Enc.group) {
+          v58Enc.group.position.copy(v58Enc.pos);
+          const t = nowMs / 1000;
+          if (v58Enc.core) { v58Enc.core.rotation.y = t * 1.6; v58Enc.core.position.y = 1.5 + Math.sin(t * 2.6) * 0.25; }
+          if (v58Enc.ring) { const sc = 1 + Math.sin(t * 3.2) * 0.12; v58Enc.ring.scale.set(sc, sc, 1); }
+          if (v58Enc.bugSwarm) v58Enc.bugSwarm.rotation.y = t * 1.8;
+        }
+        const dx = v58Enc.pos.x - playerPos.x, dz = v58Enc.pos.z - playerPos.z;
+        const dist = Math.hypot(dx, dz);
+        const meta = V58_ENC_TYPES[v58Enc.type];
+        // 방향 화살표: 카메라 앞방향 기준 상대 방위
+        const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd);
+        const rel = Math.atan2(dx, dz) - Math.atan2(fwd.x, fwd.z);
+        const arrow = document.getElementById('v58-enc-arrow');
+        if (arrow) arrow.style.transform = `rotate(${(-rel * 180 / Math.PI).toFixed(0)}deg)`;
+        const remain = Math.max(0, Math.ceil((v58Enc.expiresAt - now) / 1000));
+        v58EncBanner(true, `${meta.icon} ${meta.name} · ${Math.max(0, Math.round(dist))}m · ${remain}초`);
+        if (now > v58Enc.expiresAt) {
+          showToast(`${meta.icon} ${meta.name}이(가) 사라졌어요. 다음 기회를 노려 보세요!`);
+          v58EndEncounter(false);
+        }
+        return;
+      }
+      v58EncBanner(false);
+      if (!v58EncEnabled || !outdoor || !state.started) return;
+      if (v58Enc.lastX === null) { v58Enc.lastX = playerPos.x; v58Enc.lastZ = playerPos.z; }
+      v58Enc.moved += Math.hypot(playerPos.x - v58Enc.lastX, playerPos.z - v58Enc.lastZ);
+      v58Enc.lastX = playerPos.x; v58Enc.lastZ = playerPos.z;
+      if (now >= v58Enc.nextAt && v58Enc.moved >= 18 && v58EncTodayCount() < V58_ENC_DAILY_CAP &&
+          !document.querySelector('.modal-backdrop.is-open')) {
+        v58SpawnEncounter();
+      }
+    }
+
+    // =====================================================================
     // 상호작용 라우팅 + 틱
     // =====================================================================
     function v52HandleInteract(item) {
@@ -15552,6 +15826,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       else if (item.type === 'v52_villager') v52OpenVillager(item.villagerId);
       else if (item.type === 'v52_bug') v52CatchBug(item.bugIdx);
       else if (item.type === 'v52_museum') v52DonateFossil();
+      else if (item.type === 'v52_encounter') v58OpenEncounter();
       else if (item.type === 'v52_build') showToast('🧱 아래 핫바에서 블록을 고르고 [B] 놓기 · [N] 깨기!');
       return true;
     }
@@ -15575,15 +15850,26 @@ Check your Browserslist config to be sure that your targets are set up correctly
             : v.id === 'duri' ? { speed: 1.25, freq: 5.0, leg: 0.55, arm: 0.42, bounce: 0.045, roll: 0.13, pitch: 0.03, turn: 4 }
             : { speed: 1.9, freq: 8.6, leg: 0.72, arm: 0.58, bounce: 0.085, roll: 0.06, pitch: 0.06, turn: 6.5 };
           let moving = false;
-          if (v.wait > 0) {
+          if (v.wait > 0 && !v.encounterRun) {
             v.wait -= dt;
           } else {
-            const wp = v52W(v.wps[v.wpIdx][0], v.wps[v.wpIdx][1]);
+            // V58: 인카운터면 플레이어에게 달려오고, 평소엔 담당 구역 배회 + 가끔 다른 구역 방문
+            const wp = v.encounterRun ? { x: playerPos.x, z: playerPos.z }
+              : v.tripTarget ? v52W(v.tripTarget[0], v.tripTarget[1])
+              : v52W(v.wps[v.wpIdx][0], v.wps[v.wpIdx][1]);
             const dx = wp.x - v.pos.x, dz = wp.z - v.pos.z;
             const d = Math.hypot(dx, dz);
-            if (d < 0.4) { v.wpIdx = (v.wpIdx + 1) % v.wps.length; v.wait = 2.5 + Math.random() * 3; }
+            if (d < (v.encounterRun ? 3.4 : 0.4)) {
+              if (v.encounterRun) { v.encounterArrived = true; }
+              else if (v.tripTarget) { v.tripTarget = null; v.wait = 4 + Math.random() * 4; }
+              else {
+                v.wpIdx = (v.wpIdx + 1) % v.wps.length;
+                v.wait = 2.5 + Math.random() * 3;
+                if (v.visits && Math.random() < 0.12) { v.tripTarget = v.visits[Math.floor(Math.random() * v.visits.length)]; v.wait = 0; }
+              }
+            }
             else {
-              const sp = P.speed * dt;
+              const sp = P.speed * (v.encounterRun ? 2.3 : 1) * dt;
               v.pos.x += dx / d * sp;
               v.pos.z += dz / d * sp;
               const targetYaw = Math.atan2(dx, dz);
@@ -15639,6 +15925,21 @@ Check your Browserslist config to be sure that your targets are set up correctly
           }
         }
       });
+      // V58: 주민끼리 최소 간격 유지 (몰려다니지 않게)
+      if (outdoor) {
+        for (let i = 0; i < V52_VILLAGERS.length; i++) for (let j = i + 1; j < V52_VILLAGERS.length; j++) {
+          const a = V52_VILLAGERS[i], b = V52_VILLAGERS[j];
+          if (!a.pos || !b.pos) continue;
+          let dx = b.pos.x - a.pos.x, dz = b.pos.z - a.pos.z;
+          let d = Math.hypot(dx, dz);
+          if (d < 7) {
+            if (d < 0.01) { dx = 1; dz = 0; d = 1; }
+            const push = (7 - d) / 2;
+            a.pos.x -= dx / d * push; a.pos.z -= dz / d * push;
+            b.pos.x += dx / d * push; b.pos.z += dz / d * push;
+          }
+        }
+      }
       // 곤충 비행
       v52Bugs.forEach(bug => {
         const alive = bug.respawnAt <= Date.now();
@@ -15685,6 +15986,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         }
         if (Math.abs(playerPos.y - gy) <= 0.05) v52PrevSafe.copy(playerPos);
       }
+      v58EncounterTick(nowMs);
     }
 
     // =====================================================================
@@ -15696,6 +15998,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
       v52BuildMuseum();
       v52BuildVillagers();
       v52BuildBugs();
+      v58BuildEncounter();
+      v58SetEncounterEnabled(v58EncEnabled, false);
       v52RenderHotbar();
       v52SubscribeBuild();
       const hintBtn = document.getElementById('btn-v53-hint');
@@ -15721,6 +16025,13 @@ Check your Browserslist config to be sure that your targets are set up correctly
       ['shared', 'plot', 'locked'].forEach(m => {
         const modeBtn = document.getElementById('btn-gm-mode-' + m);
         if (modeBtn) modeBtn.addEventListener('click', () => v54SetBuildMode(m));
+      });
+      const encBtn = document.getElementById('btn-gm-encounter');
+      if (encBtn) encBtn.addEventListener('click', () => {
+        if (state.role !== 'teacher') return;
+        const next = !v58EncEnabled;
+        closeModal('modal-gm');
+        handleGMAction({ action: 'encounter_toggle', enabled: next }, true);
       });
       const clearBtn = document.getElementById('btn-gm-build-clear');
       if (clearBtn) clearBtn.addEventListener('click', () => {
@@ -15797,13 +16108,22 @@ Check your Browserslist config to be sure that your targets are set up correctly
         meshCount: () => { let n = 0; scene.traverse(o => { if (o.isMesh) n++; }); return { meshes: n, drawCalls: renderer.info.render.calls, triangles: renderer.info.render.triangles }; },
         items: V53_ITEMS, itemCount: v53ItemCount, grantItem: v53GrantItem, useItem: v53UseItem,
         useHint: v53UseHint, openReward: v53OpenRewardChoice, nearestVillager: v53NearestVillager,
-        stateRef: () => state
+        stateRef: () => state,
+        forceEncounter: (t) => v58SpawnEncounter(t),
+        encounterState: () => ({ active: v58Enc.active, type: v58Enc.type, enabled: v58EncEnabled, pos: { x: v58Enc.pos.x, z: v58Enc.pos.z }, expiresAt: v58Enc.expiresAt, nextAt: v58Enc.nextAt, todayCount: v58EncTodayCount() }),
+        endEncounter: (r) => v58EndEncounter(!!r),
+        setEncounterEnabled: (on) => v58SetEncounterEnabled(on, false),
+        openEncounter: v58OpenEncounter,
+        balls: () => ({ soccer: outdoorSoccerBall ? { x: outdoorSoccerBall.position.x, y: outdoorSoccerBall.position.y, z: outdoorSoccerBall.position.z, restY: soccerRestY(outdoorSoccerBall.position.x, outdoorSoccerBall.position.z) } : null,
+          gym: gymBall ? { x: gymBall.position.x, y: gymBall.position.y, z: gymBall.position.z, restY: GYM_BALL_REST_Y } : null }),
+        resetSoccer: resetOutdoorBall, resetGym: resetGymBall
       };
       window.__v53 = window.__v52;
       window.__v54 = window.__v52;
       window.__v55 = window.__v52;
       window.__v56 = window.__v52;
       window.__v57 = window.__v52;
+      window.__v58 = window.__v52;
     }
     try { v52Init(); } catch (e) { console.warn('V52 init skipped:', e); }
 
