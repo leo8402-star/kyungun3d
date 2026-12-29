@@ -310,7 +310,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         max-width: 94vw !important;
       }
       #toast-box {
-        top: max(70px, calc(env(safe-area-inset-top) + 64px)) !important;
+        top: calc(var(--kw-hud-bottom, 80px) + 8px) !important;
         max-width: 90vw !important;
         width: max-content !important;
         text-align: center !important;
@@ -631,6 +631,17 @@ Check your Browserslist config to be sure that your targets are set up correctly
     .v52-slot-icon { font-size: 20px; line-height: 1.1; }
     .v52-slot-name { font-size: 10px; font-weight: 800; color: #334155; line-height: 1.1; }
     .v52-act { min-width: 64px; min-height: 52px; border-radius: 12px; font-weight: 800; font-size: 14px; cursor: pointer; border: 2px solid rgba(255,255,255,.35); }
+
+    /* V63 HUD 겹침 방지: 하단 동적 요소 자리 분리 */
+    /* 슛 게이지가 떠 있으면 상호작용 프롬프트는 그 위로 */
+    body:has(#hud-shot-gauge:not(.hidden)) #interact-prompt { bottom: 248px !important; }
+    @media (max-width: 639px) {
+      body:has(#hud-shot-gauge:not(.hidden)) #interact-prompt { bottom: calc(292px + env(safe-area-inset-bottom)) !important; }
+    }
+    /* 선생님 퀵바가 떠 있으면 건축 핫바는 그 위로 */
+    body.in-game.is-teacher:has(#teacher-power-bar:not(.hidden)) #v52-hotbar { bottom: 80px; }
+    /* 배너 슬롯 안 배너는 화면 폭 안에서 줄바꿈 */
+    #hud-banner-slot > div > div { max-width: 94vw; text-align: center; }
   </style>
   <script>
     (function () {
@@ -882,7 +893,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                 <span id="hud-zone-name" class="font-game text-xs sm:text-base text-slate-800 leading-tight">야외 운동장</span>
                 <span id="hud-room-tag" class="text-[10px] font-bold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-md">방 101</span>
                 <span id="hud-net-status" class="text-[10px] font-bold bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-md">연결 중</span>
-                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v62</span>
+                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v63</span>
               </div>
               <div class="text-[10px] sm:text-[11px] font-bold text-slate-500">
                 현재 구역 <span id="hud-zone-count" class="text-sky-600">1</span>명 / 방 전체 <span id="hud-total-count" class="text-emerald-600">1</span>명
@@ -1085,23 +1096,24 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <div id="piano-mini-keys" class="grid grid-cols-8 gap-1"></div>
         </div>
       </div>
-    </div>
-
-    <!-- V58 랜덤 인카운터 방향 배너 -->
-    <div id="v58-enc-banner" class="hidden fixed top-24 left-1/2 -translate-x-1/2 z-40 pointer-events-none">
-      <div class="bg-amber-400/95 text-amber-950 font-game text-sm px-4 py-2 rounded-full border-2 border-white shadow-xl flex items-center gap-2">
-        <span id="v58-enc-arrow" style="display:inline-block">⬆️</span><span id="v58-enc-text">✨ 인카운터</span>
+      <!-- V63 배너 전용 슬롯: 점수 바 아래에 흐름 배치되어 메뉴/점수 바와 겹치지 않음 -->
+      <div id="hud-banner-slot" class="flex flex-col items-center gap-1.5 w-full pointer-events-none">
+        <div id="v58-enc-banner" class="hidden pointer-events-none max-w-[94vw]">
+              <div class="bg-amber-400/95 text-amber-950 font-game text-sm px-4 py-2 rounded-full border-2 border-white shadow-xl flex items-center gap-2">
+                <span id="v58-enc-arrow" style="display:inline-block">⬆️</span><span id="v58-enc-text">✨ 인카운터</span>
+              </div>
+            </div>
+        <div id="v60-guide-banner" class="hidden pointer-events-none max-w-[94vw]">
+              <div class="bg-green-600/95 text-white font-game text-sm px-4 py-2 rounded-full border-2 border-white shadow-xl flex items-center gap-2">
+                <span id="v60-guide-arrow" style="display:inline-block">⬆️</span><span id="v60-guide-text">🌳 경운공원</span>
+              </div>
+            </div>
       </div>
     </div>
 
-    <!-- V60 경운공원 방향 안내 배너 -->
-    <div id="v60-guide-banner" class="hidden fixed top-36 left-1/2 -translate-x-1/2 z-40 pointer-events-none">
-      <div class="bg-green-600/95 text-white font-game text-sm px-4 py-2 rounded-full border-2 border-white shadow-xl flex items-center gap-2">
-        <span id="v60-guide-arrow" style="display:inline-block">⬆️</span><span id="v60-guide-text">🌳 경운공원</span>
-      </div>
-    </div>
-    <!-- V60 동네 미니맵 -->
-    <div id="v60-minimap" class="hidden fixed top-24 right-2.5 sm:right-3 z-40 pointer-events-auto">
+    
+        <!-- V60 동네 미니맵 -->
+    <div id="v60-minimap" class="hidden fixed right-2.5 sm:right-3 z-40 pointer-events-auto" style="top:calc(var(--kw-hud-bottom,96px) + 8px)">
       <div class="bg-white/95 rounded-2xl border-2 border-green-500 shadow-xl p-1.5">
         <div class="flex items-center justify-between px-1 pb-1">
           <span class="font-game text-xs text-green-800">🗺️ 우리 동네</span>
@@ -1323,7 +1335,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     </div>
   </div>
 
-  <div id="toast-box" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[60] bg-slate-800 text-white px-5 py-2.5 rounded-full shadow-xl font-bold text-sm border-2 border-amber-400"></div>
+  <div id="toast-box" style="top:calc(var(--kw-hud-bottom,80px) + 8px)" class="hidden fixed left-1/2 -translate-x-1/2 z-[60] max-w-[94vw] text-center bg-slate-800 text-white px-5 py-2.5 rounded-full shadow-xl font-bold text-sm border-2 border-amber-400"></div>
 
   <!-- Room Number & Connected Roster Popup Modal -->
   <div id="modal-room" class="modal-backdrop" onclick="if(event.target === this) closeModal('modal-room')">
@@ -12382,7 +12394,27 @@ Check your Browserslist config to be sure that your targets are set up correctly
       }
     });
 
+
+    // V63: 토스트/미니맵이 실제 HUD 스택 높이 아래에 뜨도록 CSS 변수 동기화 (겹침 방지)
+    (function(){
+      const stack=document.getElementById('hud-top-stack');
+      const hud=document.getElementById('hud-container');
+      if(!stack||!hud) return;
+      const sync=()=>{
+        if(hud.classList.contains('hidden')){document.documentElement.style.setProperty('--kw-hud-bottom','80px');return;}
+        const r=stack.getBoundingClientRect();
+        document.documentElement.style.setProperty('--kw-hud-bottom',Math.round(r.bottom)+'px');
+      };
+      if(window.ResizeObserver) new ResizeObserver(sync).observe(stack);
+      new MutationObserver(sync).observe(hud,{attributes:true,attributeFilter:['class']});
+      window.addEventListener('resize',sync);
+      window.__kwSyncHudBottom=sync;
+      setInterval(sync,400);
+      sync();
+    })();
+
     function showToast(msg) {
+      if(window.__kwSyncHudBottom) window.__kwSyncHudBottom();
       const box = document.getElementById('toast-box');
       if (!box) return;
       box.textContent = msg;
