@@ -904,7 +904,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                 <span id="hud-zone-name" class="font-game text-xs sm:text-base text-slate-800 leading-tight">야외 운동장</span>
                 <span id="hud-room-tag" class="text-[10px] font-bold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-md">방 101</span>
                 <span id="hud-net-status" class="text-[10px] font-bold bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-md">연결 중</span>
-                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v71</span>
+                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v72</span>
               </div>
               <div class="text-[10px] sm:text-[11px] font-bold text-slate-500">
                 현재 구역 <span id="hud-zone-count" class="text-sky-600">1</span>명 / 방 전체 <span id="hud-total-count" class="text-emerald-600">1</span>명
@@ -3857,8 +3857,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
       if (!mesh || !mesh.userData) return;
       const ud = mesh.userData;
       const isT = !!ud.isTeacher;
-      const baseX = isT ? 1.34 : 1.0;
-      const baseY = isT ? 1.35 : 1.0;
+      const baseX = isT ? 1.50 : 1.12; // V72: 캐릭터 크기 약 12% 확대
+      const baseY = isT ? 1.51 : 1.12;
       const mul = getSizeMultiplier(sizeMode || 'normal');
       mesh.scale.set(baseX * mul, baseY * mul, baseX * mul);
       const showO = !!isOrangutan && !!ud.orangutanGroup;
@@ -4206,7 +4206,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     const _fpCamLook = { x: 0, y: 0, z: 0, init: false, dist: 0 };
 
     function getFirstPersonEyeHeight() {
-      const baseH = (state.role === 'teacher') ? 1.75 * 1.35 : 1.72;
+      const baseH = (state.role === 'teacher') ? 1.75 * 1.51 : 1.72 * 1.12; // V72
       const effSz = typeof getEffectiveSizeMode === 'function' ? getEffectiveSizeMode() : 'normal';
       const sc = effSz === 'giant' ? 1.85 : (effSz === 'mini' ? 0.55 : 1.0);
       return playerPos.y + baseH * sc;
@@ -4477,27 +4477,27 @@ Check your Browserslist config to be sure that your targets are set up correctly
         makeBox(0.72, 0.07, 0.42, 0x1D4ED8, 0, 2.04, 0.58, costumeGroup);
         makeBox(0.16, 0.12, 0.16, 0xFACC15, 0, 2.56, 0, costumeGroup);
       } else if (costumeId === 'bag') {
-        makeBox(0.70, 0.76, 0.30, 0xF59E0B, 0, 0.96, -0.58, costumeGroup);
-        makeBox(0.50, 0.30, 0.1, 0xFEF08A, 0, 0.84, -0.75, costumeGroup);
-        makeBox(0.24, 0.12, 0.12, 0xB45309, 0, 1.40, -0.58, costumeGroup);
+        makeBox(0.70, 0.76, 0.30, 0xF59E0B, 0, 0.96, -0.63, costumeGroup);
+        makeBox(0.50, 0.30, 0.1, 0xFEF08A, 0, 0.84, -0.80, costumeGroup);
+        makeBox(0.24, 0.12, 0.12, 0xB45309, 0, 1.40, -0.63, costumeGroup);
       } else if (costumeId === 'crown') {
-        makeBox(0.72, 0.22, 0.72, 0xFACC15, 0, 2.16, 0, costumeGroup);
-        [[-0.3, -0.3], [0.3, -0.3], [-0.3, 0.3], [0.3, 0.3], [0, 0.34]].forEach(([px, pz]) => {
+        makeBox(0.72, 0.22, 0.84, 0xFACC15, 0, 2.16, 0, costumeGroup);
+        [[-0.3, -0.36], [0.3, -0.36], [-0.3, 0.36], [0.3, 0.36], [0, 0.40]].forEach(([px, pz]) => {
           makeBox(0.16, 0.26, 0.16, 0xEAB308, px, 2.36, pz, costumeGroup);
         });
-        makeBox(0.18, 0.18, 0.12, 0xEF4444, 0, 2.18, 0.38, costumeGroup);
+        makeBox(0.18, 0.18, 0.12, 0xEF4444, 0, 2.18, 0.44, costumeGroup);
       } else if (costumeId === 'sunglasses') {
         [-0.18, 0.18].forEach((gx) => {
           const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.05, 18),
             new THREE.MeshStandardMaterial({ color: 0x0F172A, roughness: 0.35, flatShading: true }));
-          lens.rotation.x = Math.PI / 2; lens.position.set(gx, 1.79, 0.42); costumeGroup.add(lens);
+          lens.rotation.x = Math.PI / 2; lens.position.set(gx, 1.79, 0.47); costumeGroup.add(lens);
           const rim = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.025, 6, 18),
             new THREE.MeshStandardMaterial({ color: 0xFACC15, roughness: 0.5, flatShading: true }));
-          rim.position.set(gx, 1.79, 0.43); costumeGroup.add(rim);
+          rim.position.set(gx, 1.79, 0.48); costumeGroup.add(rim);
         });
-        makeBox(0.10, 0.05, 0.06, 0xFACC15, 0, 1.82, 0.44, costumeGroup);
-        makeBox(0.05, 0.05, 0.52, 0x0F172A, -0.42, 1.82, 0.16, costumeGroup);
-        makeBox(0.05, 0.05, 0.52, 0x0F172A, 0.42, 1.82, 0.16, costumeGroup);
+        makeBox(0.10, 0.05, 0.06, 0xFACC15, 0, 1.82, 0.49, costumeGroup);
+        makeBox(0.05, 0.05, 0.72, 0x0F172A, -0.42, 1.82, 0.10, costumeGroup);
+        makeBox(0.05, 0.05, 0.72, 0x0F172A, 0.42, 1.82, 0.10, costumeGroup);
       } else if (costumeId === 'bunny') {
         makeBox(0.92, 0.12, 0.18, 0xF472B6, 0, 2.15, 0, costumeGroup);
         makeBox(0.2, 0.62, 0.16, 0xFFFFFF, -0.24, 2.48, 0, costumeGroup);
@@ -4505,9 +4505,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
         makeBox(0.2, 0.62, 0.16, 0xFFFFFF, 0.24, 2.48, 0, costumeGroup);
         makeBox(0.1, 0.44, 0.06, 0xFBCFE8, 0.24, 2.46, 0.07, costumeGroup);
       } else if (costumeId === 'cape') {
-        makeBox(0.96, 1.05, 0.1, 0x4F46E5, 0, 0.9, -0.34, costumeGroup);
-        makeBox(0.22, 0.22, 0.08, 0xFACC15, 0, 1.02, -0.4, costumeGroup);
-        makeBox(0.96, 0.14, 0.16, 0xF59E0B, 0, 1.38, -0.32, costumeGroup);
+        makeBox(0.96, 1.05, 0.1, 0x4F46E5, 0, 0.9, -0.50, costumeGroup);
+        makeBox(0.22, 0.22, 0.08, 0xFACC15, 0, 1.02, -0.56, costumeGroup);
+        makeBox(0.96, 0.14, 0.16, 0xF59E0B, 0, 1.38, -0.48, costumeGroup);
       } else if (costumeId === 'halo') {
         const halo = new THREE.Mesh(
           new THREE.TorusGeometry(0.38, 0.06, 8, 20),
@@ -4531,17 +4531,17 @@ Check your Browserslist config to be sure that your targets are set up correctly
         makeBox(0.32, 0.22, 0.12, 0xF43F5E, 0.22, 2.24, 0.14, costumeGroup);
         makeBox(0.14, 0.14, 0.14, 0xFDE047, 0, 2.24, 0.18, costumeGroup);
       } else if (costumeId === 'super_badge') {
-        makeBox(0.26, 0.26, 0.08, 0xFACC15, 0.2, 1.18, 0.30, costumeGroup);
-        makeBox(0.14, 0.14, 0.1, 0xEF4444, 0.2, 1.18, 0.33, costumeGroup);
+        makeBox(0.26, 0.26, 0.08, 0xFACC15, 0.2, 1.18, 0.37, costumeGroup);
+        makeBox(0.14, 0.14, 0.1, 0xEF4444, 0.2, 1.18, 0.40, costumeGroup);
       } else if (costumeId === 'explorer_pack') {
-        makeBox(0.72, 0.80, 0.34, 0x92400E, 0, 0.98, -0.60, costumeGroup);
-        makeBox(0.54, 0.26, 0.1, 0xD97706, 0, 1.14, -0.79, costumeGroup);
-        makeBox(0.22, 0.22, 0.08, 0x38BDF8, 0, 0.80, -0.79, costumeGroup);
+        makeBox(0.72, 0.80, 0.34, 0x92400E, 0, 0.98, -0.63, costumeGroup);
+        makeBox(0.54, 0.26, 0.1, 0xD97706, 0, 1.14, -0.82, costumeGroup);
+        makeBox(0.22, 0.22, 0.08, 0x38BDF8, 0, 0.80, -0.82, costumeGroup);
       } else if (costumeId === 'sneakers') {
-        makeBox(0.27, 0.15, 0.42, 0xEF4444, -0.17, 0.09, 0.08, costumeGroup);
-        makeBox(0.27, 0.15, 0.42, 0x3B82F6, 0.17, 0.09, 0.08, costumeGroup);
-        makeBox(0.29, 0.06, 0.44, 0xFFFFFF, -0.17, 0.03, 0.08, costumeGroup);
-        makeBox(0.29, 0.06, 0.44, 0xFFFFFF, 0.17, 0.03, 0.08, costumeGroup);
+        makeBox(0.27, 0.15, 0.48, 0xEF4444, -0.17, 0.09, 0.05, costumeGroup);
+        makeBox(0.27, 0.15, 0.48, 0x3B82F6, 0.17, 0.09, 0.05, costumeGroup);
+        makeBox(0.29, 0.06, 0.50, 0xFFFFFF, -0.17, 0.03, 0.05, costumeGroup);
+        makeBox(0.29, 0.06, 0.50, 0xFFFFFF, 0.17, 0.03, 0.05, costumeGroup);
         makeBox(0.10, 0.16, 0.10, 0xFDE047, -0.17, 0.20, -0.10, costumeGroup);
         makeBox(0.10, 0.16, 0.10, 0xFDE047, 0.17, 0.20, -0.10, costumeGroup);
       } else if (costumeId === 'chef_hat') {
@@ -4568,36 +4568,36 @@ Check your Browserslist config to be sure that your targets are set up correctly
         rCols.forEach((col, i) => {
           makeBox(0.96 - i * 0.04, 0.08, 0.84 - i * 0.04, col, 0, 1.48 - i * 0.07, 0, costumeGroup);
         });
-        makeBox(0.22, 0.56, 0.12, 0xEC4899, 0.24, 1.15, 0.42, costumeGroup);
+        makeBox(0.22, 0.56, 0.12, 0xEC4899, 0.24, 1.15, 0.48, costumeGroup);
       } else if (costumeId === 'gold_glasses') {
         [-0.18, 0.18].forEach((gx) => {
           const rim = new THREE.Mesh(new THREE.TorusGeometry(0.165, 0.028, 6, 18),
             new THREE.MeshStandardMaterial({ color: 0xFACC15, roughness: 0.4, metalness: 0.35, flatShading: true }));
-          rim.position.set(gx, 1.79, 0.43); costumeGroup.add(rim);
+          rim.position.set(gx, 1.79, 0.48); costumeGroup.add(rim);
         });
-        makeBox(0.10, 0.05, 0.06, 0xEAB308, 0, 1.82, 0.44, costumeGroup);
-        makeBox(0.05, 0.05, 0.52, 0xEAB308, -0.42, 1.82, 0.16, costumeGroup);
-        makeBox(0.05, 0.05, 0.52, 0xEAB308, 0.42, 1.82, 0.16, costumeGroup);
+        makeBox(0.10, 0.05, 0.06, 0xEAB308, 0, 1.82, 0.49, costumeGroup);
+        makeBox(0.05, 0.05, 0.72, 0xEAB308, -0.42, 1.82, 0.10, costumeGroup);
+        makeBox(0.05, 0.05, 0.72, 0xEAB308, 0.42, 1.82, 0.10, costumeGroup);
       } else if (costumeId === 'flower_crown') {
         const fCols = [0xF472B6, 0xFDE047, 0xFFFFFF, 0xFB7185, 0xA78BFA];
         for (let i = 0; i < 6; i++) {
           const ang = (i / 6) * Math.PI * 2;
-          makeBox(0.2, 0.2, 0.2, fCols[i % fCols.length], Math.cos(ang) * 0.42, 2.08, Math.sin(ang) * 0.42, costumeGroup);
+          makeBox(0.2, 0.2, 0.2, fCols[i % fCols.length], Math.cos(ang) * 0.42, 2.08, Math.sin(ang) * 0.48, costumeGroup);
         }
       } else if (costumeId === 'pirate_hat') {
         makeBox(1.16, 0.26, 0.88, 0x0F172A, 0, 2.1, 0, costumeGroup);
         makeBox(0.92, 0.22, 0.52, 0x1E293B, 0, 2.28, 0, costumeGroup);
         makeBox(0.2, 0.2, 0.08, 0xF8FAFC, 0, 2.16, 0.46, costumeGroup);
       } else if (costumeId === 'angel_wings') {
-        makeBox(0.95, 0.3, 0.1, 0xFFFFFF, -0.68, 1.24, -0.38, costumeGroup);
-        makeBox(0.7, 0.24, 0.1, 0xE0F2FE, -0.62, 0.96, -0.38, costumeGroup);
-        makeBox(0.95, 0.3, 0.1, 0xFFFFFF, 0.68, 1.24, -0.38, costumeGroup);
-        makeBox(0.7, 0.24, 0.1, 0xE0F2FE, 0.62, 0.96, -0.38, costumeGroup);
+        makeBox(0.95, 0.3, 0.1, 0xFFFFFF, -0.68, 1.24, -0.48, costumeGroup);
+        makeBox(0.7, 0.24, 0.1, 0xE0F2FE, -0.62, 0.96, -0.48, costumeGroup);
+        makeBox(0.95, 0.3, 0.1, 0xFFFFFF, 0.68, 1.24, -0.48, costumeGroup);
+        makeBox(0.7, 0.24, 0.1, 0xE0F2FE, 0.62, 0.96, -0.48, costumeGroup);
       } else if (costumeId === 'jetpack') {
-        makeBox(0.3, 0.78, 0.28, 0x94A3B8, -0.22, 1.02, -0.44, costumeGroup);
-        makeBox(0.3, 0.78, 0.28, 0x94A3B8, 0.22, 1.02, -0.44, costumeGroup);
-        makeBox(0.2, 0.22, 0.2, 0xF97316, -0.22, 0.54, -0.44, costumeGroup);
-        makeBox(0.2, 0.22, 0.2, 0xF97316, 0.22, 0.54, -0.44, costumeGroup);
+        makeBox(0.3, 0.78, 0.28, 0x94A3B8, -0.22, 1.02, -0.56, costumeGroup);
+        makeBox(0.3, 0.78, 0.28, 0x94A3B8, 0.22, 1.02, -0.56, costumeGroup);
+        makeBox(0.2, 0.22, 0.2, 0xF97316, -0.22, 0.54, -0.56, costumeGroup);
+        makeBox(0.2, 0.22, 0.2, 0xF97316, 0.22, 0.54, -0.56, costumeGroup);
       } else if (costumeId === 'sparkle_aura') {
         const aura = new THREE.Mesh(
           new THREE.TorusGeometry(0.92, 0.06, 8, 24),
@@ -4627,6 +4627,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     function createVoxelOrangutanGroup(makeBoxFn) {
       const grp = new THREE.Group();
       grp.visible = false;
+      grp.scale.setScalar(1 / 1.12); // V72: 변신 크기는 기존 그대로
       const furMain = 0xC2410C;   // Warm reddish-orange fur
       const furDark = 0x9A3412;   // Deeper orange-brown fur
       const furLight = 0xB45309;  // Amber-brown fur accent
@@ -4943,7 +4944,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       const t = buildMonkeyTemplate();
       const grp = new THREE.Group();
       grp.visible = false;
-      grp.scale.setScalar(1.15);
+      grp.scale.setScalar(1.15 / 1.12); // V72: 변신 크기는 기존 그대로
       const parts = {};
       ['body', 'lArm', 'rArm', 'lLeg', 'rLeg', 'head'].forEach((part) => {
         const pivot = new THREE.Group();
@@ -5161,6 +5162,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
         if (/^(Head|Face|Ear|Eye|Hair|Mouth|Nose)/.test(name)) return 'head';
         return 'body';
       };
+      // V72: 몸 납작함 개선 — 부위별 앞뒤 두께 배율 (몸통·팔다리 위주, 머리는 살짝만)
+      const PART_DEPTH = { body: 1.45, lArm: 1.55, rArm: 1.55, lLeg: 1.30, rLeg: 1.30, head: 1.15 };
       const buckets = {};
       (gltf.nodes || []).forEach((node) => {
         if (node.mesh === undefined) return;
@@ -5189,9 +5192,10 @@ Check your Browserslist config to be sure that your targets are set up correctly
           for (let i = 0; i < count; i++) {
             const vi = (idx ? idx[i] : i) * 3;
             const rp = rotV(pos[vi] * ns[0], pos[vi + 1] * ns[1], pos[vi + 2] * ns[2]);
-            bucket.pos.push(rp[0] + nt[0] - pv[0], rp[1] + nt[1] - pv[1], rp[2] + nt[2] - pv[2]);
+            bucket.pos.push(rp[0] + nt[0] - pv[0], rp[1] + nt[1] - pv[1], (rp[2] + nt[2] - pv[2]) * PART_DEPTH[part]);
             if (nor) {
               const rn = rotV(nor[vi], nor[vi + 1], nor[vi + 2]);
+              rn[2] /= PART_DEPTH[part]; // V72: 두께 스케일에 맞춘 노멀 보정
               const il = 1 / (Math.hypot(rn[0], rn[1], rn[2]) || 1);
               bucket.nor.push(rn[0] * il, rn[1] * il, rn[2] * il);
             }
@@ -5286,7 +5290,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
         heroAuraRing.position.set(0, 0.08, 0);
         heroGroup.add(heroAuraRing);
         bodyGroup.add(heroGroup);
-        root.scale.set(1.34, 1.35, 1.34);
+        root.scale.set(1.50, 1.51, 1.50);
+      } else {
+        root.scale.setScalar(1.12); // V72
       }
       const _o = createVoxelOrangutanGroup(makeBox);
       bodyGroup.add(_o.group);
@@ -5454,7 +5460,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
         const _oTeacher = createVoxelOrangutanGroup(makeBox);
         bodyGroup.add(_oTeacher.group);
-        root.scale.set(1.34, 1.35, 1.34);
+        root.scale.set(1.50, 1.51, 1.50);
         root.userData = { bodyGroup, costumeGroup, isTeacher: true, heroGroup, heroCapePivot, heroAuraRing, orangutanGroup: _oTeacher.group, orangutanParts: _oTeacher.parts, leftArmPivot, rightArmPivot, leftLegPivot, rightLegPivot, headGroup };
         return root;
       }
@@ -12657,7 +12663,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         }
         return;
       }
-      const yOff = (labelEl.dataset && labelEl.dataset.role === 'teacher') ? 3.72 : 2.65;
+      const yOff = (labelEl.dataset && labelEl.dataset.role === 'teacher') ? 4.18 : 2.95; // V72: 커진 키 반영
       _projVec.set(worldPos.x, worldPos.y + yOff, worldPos.z);
       _projVec.project(camera);
       if (_projVec.z > 1) {
@@ -14640,17 +14646,17 @@ Check your Browserslist config to be sure that your targets are set up correctly
         // 속도 부츠로 달릴 때는 살짝 더 뒤로 빠져 속도감을 준다(부드럽게 보간).
         const speedPull = (moving && state.buffType === 'speed' && state.buffUntil > Date.now())
           ? (state.zone === 'outdoor' ? 2.4 : 1.1) : 0;
-        const distTarget = ((state.zone === 'outdoor' ? 16.8 : 8.0) + speedPull) * scFp; // V57: 야외 11.5→16.8, 실내 6.4→8.0 (벽 풀인 유지)
+        const distTarget = ((state.zone === 'outdoor' ? 17.6 : 8.4) + speedPull) * scFp; // V72: 커진 캐릭터만큼 살짝 뒤로 // V57: 야외 11.5→16.8, 실내 6.4→8.0 (벽 풀인 유지)
         if (!_fpCamLook.dist) _fpCamLook.dist = distTarget;
         _fpCamLook.dist += (distTarget - _fpCamLook.dist) * Math.min(1, dt * 3.5);
         const distFp = _fpCamLook.dist;
         const horizFp = distFp * Math.cos(fpPitch * 0.55);
         const anchorX = playerPos.x + rx * shoulder;
         const anchorZ = playerPos.z + rz * shoulder;
-        const anchorY = playerPos.y + 1.55 * scFp;
+        const anchorY = playerPos.y + 1.70 * scFp;
         let desX = anchorX - fx * horizFp;
         let desZ = anchorZ - fz * horizFp;
-        let desY = playerPos.y + Math.max(1.0, (state.zone === 'outdoor' ? 7.2 : 3.7) - Math.sin(fpPitch) * 3.4) * scFp; // V57: 거리 비례해 높이 올려 내려다보는 각도 유지·강화
+        let desY = playerPos.y + Math.max(1.0, (state.zone === 'outdoor' ? 7.5 : 3.85) - Math.sin(fpPitch) * 3.4) * scFp; // V57: 거리 비례해 높이 올려 내려다보는 각도 유지·강화
         // 벽·건물 충돌 시 풀인 + 옆으로 비키기: 정면 뒤가 막히면 ±각도 후보 중
         // 가장 멀리 확보되는 위치를 골라 실내에서도 카메라가 캐릭터에 붙지 않게 한다.
         if (typeof checkCollision === 'function') {
