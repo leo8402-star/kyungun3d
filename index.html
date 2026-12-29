@@ -882,7 +882,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                 <span id="hud-zone-name" class="font-game text-xs sm:text-base text-slate-800 leading-tight">야외 운동장</span>
                 <span id="hud-room-tag" class="text-[10px] font-bold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-md">방 101</span>
                 <span id="hud-net-status" class="text-[10px] font-bold bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-md">연결 중</span>
-                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v61</span>
+                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v62</span>
               </div>
               <div class="text-[10px] sm:text-[11px] font-bold text-slate-500">
                 현재 구역 <span id="hud-zone-count" class="text-sky-600">1</span>명 / 방 전체 <span id="hud-total-count" class="text-emerald-600">1</span>명
@@ -8495,7 +8495,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       const g = zoneGroups.outdoor.children.find(c => c.name === 'outdoorCampusScaled15x') || zoneGroups.outdoor;
 
       // --- 먼 산·건물 실루엣 ---
-      [[-105,-72,42,30,0x7FA8C9],[-58,-98,48,36,0x8FB4D4],[28,-102,52,34,0x7FA8C9],[96,-58,40,27,0x93B8D6],[-108,28,38,25,0x8FB4D4]].forEach(([mx,mz,mr,mh,col]) => {
+      [[-105,-72,42,30,0x7FA8C9],[-58,-98,48,36,0x8FB4D4],[28,-102,52,34,0x7FA8C9],[128,-118,46,32,0x93B8D6],[-108,28,38,25,0x8FB4D4]].forEach(([mx,mz,mr,mh,col]) => {
         const mt = new THREE.Mesh(new THREE.ConeGeometry(mr, mh, 7), new THREE.MeshLambertMaterial({ color: col }));
         mt.position.set(mx, mh / 2 - 1, mz);
         mt.rotation.y = mx * 0.05;
@@ -8505,7 +8505,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         cap.rotation.y = mx * 0.05;
         g.add(cap);
       });
-      [[86,-38,16,22],[90,-12,14,30],[88,18,15,25],[84,44,14,19],[-30,72,20,24],[8,76,24,30],[46,72,18,21],[-72,58,16,18]].forEach(([bx,bz,bw,bh], i) => {
+      [[84,-84,16,22],[112,-88,14,30],[150,-84,15,25],[84,44,14,19],[-30,72,20,24],[8,76,24,30],[46,72,18,21],[-72,58,16,18]].forEach(([bx,bz,bw,bh], i) => {
         makeBox(bw, bh, bw * 0.8, i % 2 ? 0xB9CBD9 : 0xA9BFD2, bx, bh / 2 - 0.5, bz, g, false, false);
         makeBox(bw * 0.7, 1.2, bw * 0.55, 0x8FA9BE, bx, bh + 0.1, bz, g, false, false);
       });
@@ -16378,7 +16378,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     // V61: 카메라와 플레이어 사이를 가리는 건물·나무 반투명 페이드 (레지스트리는 buildOutdoorZone 앞)
     function v61SegHitsBox(ax, ay, az, bx, by, bz, o) {
       let t0 = 0, t1 = 1;
-      const axes = [[ax, bx - ax, o.minX, o.maxX], [ay, by - ay, 0, o.maxY], [az, bz - az, o.minZ, o.maxZ]];
+      const axes = [[ax, bx - ax, o.minX + 0.3, o.maxX - 0.3], [ay, by - ay, 0, o.maxY], [az, bz - az, o.minZ + 0.3, o.maxZ - 0.3]]; // V62: 판정 범위 축소
       for (const [p, d, lo, hi] of axes) {
         if (Math.abs(d) < 1e-6) { if (p < lo || p > hi) return false; }
         else {
@@ -16388,8 +16388,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
           if (t0 > t1) return false;
         }
       }
-      return t1 > 0.04 && t0 < 0.94;
+      return t1 > 0.06 && t0 < 0.92;
     }
+    window.__v62Debug = () => ({ scene, camera, occluders: v61Occluders.map(o => ({ b: [o.minX, o.maxX, o.minZ, o.maxZ], op: Math.round(o.opacity * 100) / 100 })) });
     function v61UpdateOccluders(dt) {
       if (!v61Occluders.length) return;
       const active = state.zone === 'outdoor' && state.started;
@@ -16400,7 +16401,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         let target = 1;
         if (active) {
           const playerInside = px > o.minX - 0.6 && px < o.maxX + 0.6 && pz > o.minZ - 0.6 && pz < o.maxZ + 0.6;
-          if (!playerInside && v61SegHitsBox(cx, cy, cz, px, py, pz, o)) target = 0.27;
+          if (!playerInside && v61SegHitsBox(cx, cy, cz, px, py, pz, o)) target = 0.10; // V62: 훨씬 투명하게
         }
         if (Math.abs(o.opacity - target) < 0.004 && o.opacity === target) return;
         o.opacity += (target - o.opacity) * k;
@@ -16409,7 +16410,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         o.mats.forEach(m => {
           if (m.transparent !== faded) { m.transparent = faded; m.needsUpdate = true; }
           m.opacity = o.opacity;
-          m.depthWrite = !faded;
+          m.depthWrite = true; // V62: 겹친 투명 면 알파 누적 방지 (가장 가까운 면만 남음)
         });
       });
     }
@@ -16430,6 +16431,226 @@ Check your Browserslist config to be sure that your targets are set up correctly
       parent.add(mesh);
       if (seasonal) { if (!v60.canopyMats) v60.canopyMats = []; v60.canopyMats.push(mesh.material); }
       return mesh;
+    }
+
+
+    // V62: 경운공원 디테일 강화 (전부 병합 박스 스펙, 메시·드로우콜 증가 없음)
+    function v62ParkDetail(box) {
+      const R = (n) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+      // ---- 산책로 포장 패턴: 십자/둘레 길 타일 줄무늬 + 가장자리 점선 ----
+      for (let x = 110; x <= 142; x += 2.0) {
+        box(1.7, 0.05, 2.3, (Math.round(x) % 4 === 0) ? 0xDFC795 : 0xEFE0B8, x, 0.155, -29);
+        box(1.7, 0.05, 2.3, (Math.round(x) % 4 === 0) ? 0xEFE0B8 : 0xDFC795, x, 0.155, -49.2);
+        box(1.7, 0.05, 2.3, (Math.round(x) % 4 === 0) ? 0xDFC795 : 0xEFE0B8, x, 0.155, -14.8);
+      }
+      for (let z = -48; z <= -16; z += 2.0) {
+        box(2.3, 0.05, 1.7, (Math.round(z) % 4 === 0) ? 0xEFE0B8 : 0xDFC795, 126, 0.155, z);
+        box(2.3, 0.05, 1.7, (Math.round(z) % 4 === 0) ? 0xDFC795 : 0xEFE0B8, 108.8, 0.155, z);
+        box(2.3, 0.05, 1.7, (Math.round(z) % 4 === 0) ? 0xEFE0B8 : 0xDFC795, 143.2, 0.155, z);
+      }
+      // 입구 앞 포장 앞마당 + 환영 매트 패턴
+      box(7.5, 0.1, 11, 0xD8D2C4, 102.2, 0.03, -29);
+      for (let i = 0; i < 5; i++) box(0.9, 0.06, 9.6, i % 2 ? 0xC9BFA8 : 0xE4DCC8, 99.4 + i * 1.4, 0.1, -29);
+      box(3.4, 0.07, 5.6, 0x15803D, 107.6, 0.13, -29);
+      box(2.8, 0.08, 4.8, 0xFDE68A, 107.6, 0.14, -29);
+      // 입구 아치 꽃 장식
+      for (let i = 0; i < 9; i++) box(0.42, 0.42, 0.42, [0xF9A8D4, 0xFDE047, 0xFCA5A5, 0xFFFFFF][i % 4], 106, 5.25, -32.2 + i * 0.8);
+      // ---- 잔디 질감: 풀 포기 + 들꽃 + 떨어진 잎/돌멩이 (길·놀이터·연못 회피) ----
+      const flowerCols = [0xF9A8D4, 0xFDE047, 0xFFFFFF, 0xC4B5FD, 0xFCA5A5];
+      let placed = 0;
+      for (let i = 0; i < 420 && placed < 230; i++) {
+        const x = 107.5 + R(i + 1) * 37, z = -51 + R(i + 500) * 38;
+        if (Math.abs(z + 29) < 2.2 || Math.abs(x - 126) < 2.2 || Math.abs(z + 49.2) < 2 || Math.abs(z + 14.8) < 2) continue;
+        if (Math.abs(x - 108.8) < 2 || Math.abs(x - 143.2) < 2) continue;
+        if (x > 116.5 && x < 135.5 && z > -39.5 && z < -24.5) continue; // 놀이터
+        if (Math.hypot(x - 140, (z + 45) * 1.4) < 6) continue; // 연못
+        if (x > 133 && x < 145 && z > -25 && z < -14) continue; // 피크닉
+        placed++;
+        const k = i % 5;
+        if (k === 0) { box(0.34, 0.34, 0.34, flowerCols[i % 5], x, 0.32, z, R(i) * 3); box(0.1, 0.3, 0.1, 0x2F7D3A, x, 0.15, z); }
+        else if (k === 1) box(0.5, 0.42, 0.5, [0x3E9B4F, 0x35793B, 0x43A047][i % 3], x, 0.24, z, R(i) * 3);
+        else if (k === 2) box(0.55, 0.06, 0.55, [0xF9A8D4, 0xFDBA74, 0xFDE68A][i % 3], x, 0.13, z, R(i) * 3);
+        else if (k === 3) box(0.34, 0.2, 0.3, 0xB6BEC9, x, 0.16, z, R(i) * 3);
+        else { box(0.16, 0.55, 0.16, 0x2F7D3A, x, 0.3, z, 0, 0.35); box(0.16, 0.55, 0.16, 0x3E9B4F, x + 0.2, 0.3, z, 0, -0.35); }
+      }
+      // 나무 그늘 (수관 아래 어두운 잔디)
+      [[110,-50],[116,-50.5],[122,-50],[130,-50.5],[136,-50],[144,-50],[110,-13.8],[118,-13.8],[134,-13.8],[144,-13.8],
+       [108.5,-40],[108.5,-20],[144.5,-38],[144.5,-24],[115,-42],[133,-42],[115,-22],[133,-22],[120,-38.5],[132,-38.5],[118,-44]
+      ].forEach(([tx, tz], i) => {
+        const r = (i === 20) ? 4.6 : 3.1;
+        box(r, 0.05, r * 0.82, 0x5E9A4C, tx + 0.7, 0.115, tz + 0.5, 0.5);
+        box(r * 0.7, 0.05, r * 0.6, 0x548C44, tx + 0.7, 0.12, tz + 0.5, -0.4);
+        // 나무 밑동 돌 테두리 + 떨어진 잎
+        for (let a = 0; a < 6; a++) box(0.36, 0.24, 0.36, 0x9AA5B1, tx + Math.cos(a) * 0.95, 0.18, tz + Math.sin(a) * 0.95, a);
+        box(0.6, 0.06, 0.6, 0xF9A8D4, tx + 1.6, 0.13, tz + 1.2, i);
+        box(0.5, 0.06, 0.5, 0xFDBA74, tx - 1.4, 0.13, tz - 1.0, i * 2);
+      });
+      // 새집 (느티나무 + 입구 나무)
+      [[118.9, -43.4], [109.3, -19.3]].forEach(([bx, bz]) => {
+        box(0.7, 0.85, 0.7, 0xB45309, bx, 3.1, bz);
+        box(0.9, 0.16, 0.9, 0x92400E, bx, 3.6, bz, 0.4);
+        box(0.3, 0.3, 0.1, 0x451A03, bx, 3.2, bz + 0.36);
+        box(0.5, 0.09, 0.09, 0x78350F, bx, 2.85, bz + 0.45);
+      });
+      // ---- 놀이터 디테일 ----
+      // 미끄럼틀 계단 난간 + 플랫폼 난간살 + 지붕 장식
+      [-0.95, 0.95].forEach(dx => {
+        box(0.1, 0.1, 3.4, 0xF59E0B, 121 + dx, 2.5, -36.35, 0, -0.62);
+        for (let st = 0; st < 5; st++) box(0.09, 0.95, 0.09, 0xFBBF24, 121 + dx, 0.95 + st * 0.44, -36.9 + st * 0.28);
+      });
+      for (let i = 0; i < 6; i++) {
+        box(0.08, 0.95, 0.08, 0x93C5FD, 119.8, 3.3, -36.1 + i * 0.44);
+        box(0.08, 0.95, 0.08, 0x93C5FD, 122.2, 3.3, -36.1 + i * 0.44);
+      }
+      box(0.5, 0.7, 0.5, 0xFDE047, 121, 6.05, -35, 0.4);
+      box(1.7, 0.12, 0.9, 0x1D4ED8, 121, 0.32, -28.2); // 미끄럼틀 착지 패드
+      // 그네 프레임 발판·캡 + 고정 그네 체인 링크
+      [[127.8], [132.2]].forEach(([fx]) => {
+        box(0.85, 0.16, 0.85, 0x991B1B, fx, 0.24, -35);
+        box(0.42, 0.3, 0.42, 0xFACC15, fx, 3.95, -35);
+      });
+      [130.6, 131.4].forEach(cx => { for (let i = 0; i < 7; i++) box(0.13, 0.3, 0.13, i % 2 ? 0x94A3B8 : 0xCBD5E1, cx, 1.25 + i * 0.36, -35, i * 0.8); });
+      box(1.25, 0.1, 0.62, 0x059669, 131, 0.82, -35);
+      // 시소 손잡이 + 발 받침 + 받침대 보강
+      [-2.2, 2.2].forEach(dx => {
+        box(0.09, 0.55, 0.09, 0x475569, 126 + dx * 0.82, 1.25, -27.5);
+        box(0.09, 0.09, 0.75, 0x334155, 126 + dx * 0.82, 1.55, -27.5);
+        box(0.7, 0.09, 0.5, 0x64748B, 126 + dx, 0.42, -27.5);
+      });
+      box(1.1, 0.22, 1.1, 0x334155, 126, 0.2, -27.5);
+      // 스프링 흔들말 + 모래놀이 도구 + 안전매트 테두리/이음선
+      box(0.55, 0.5, 0.55, 0x475569, 118.6, 0.4, -29.6);
+      box(1.15, 0.5, 0.55, 0xF472B6, 118.6, 1.05, -29.6);
+      box(0.45, 0.55, 0.45, 0xEC4899, 118.15, 1.45, -29.6);
+      box(0.09, 0.4, 0.09, 0x334155, 118.35, 1.35, -29.25);
+      box(0.09, 0.4, 0.09, 0x334155, 118.35, 1.35, -29.95);
+      [[123.8, -37.6, 0xEF4444], [124.5, -37.2, 0x3B82F6], [123.4, -36.8, 0xF59E0B]].forEach(([bx, bz, c]) => {
+        box(0.55, 0.5, 0.55, c, bx, 0.42, bz, 0.4);
+        box(0.65, 0.1, 0.65, 0xF8FAFC, bx, 0.7, bz, 0.4);
+      });
+      [[121, -32.6, 6.4, 8.6], [130, -35, 6.6, 4.4], [126, -27.5, 6.4, 3.2]].forEach(([mx, mz, w, d]) => {
+        box(w + 0.25, 0.05, 0.28, 0xF8FAFC, mx, 0.22, mz - d / 2);
+        box(w + 0.25, 0.05, 0.28, 0xF8FAFC, mx, 0.22, mz + d / 2);
+        box(0.28, 0.05, d + 0.25, 0xF8FAFC, mx - w / 2, 0.22, mz);
+        box(0.28, 0.05, d + 0.25, 0xF8FAFC, mx + w / 2, 0.22, mz);
+        for (let i = 1; i < 4; i++) box(0.09, 0.05, d, 0xE2E8F0, mx - w / 2 + i * w / 4, 0.225, mz);
+      });
+      // ---- 운동기구 디테일 ----
+      // 고무 매트 + 이음선 (기구별)
+      [[112, -16.5], [116.5, -16.5], [112, -20], [116.5, -20]].forEach(([mx, mz]) => {
+        box(4.3, 0.07, 2.9, 0x64748B, mx, 0.14, mz);
+        box(4.3, 0.08, 0.14, 0xF8FAFC, mx, 0.15, mz - 1.45);
+        box(4.3, 0.08, 0.14, 0xF8FAFC, mx, 0.15, mz + 1.45);
+        for (let i = 1; i < 4; i++) box(0.1, 0.08, 2.9, 0x475569, mx - 2.15 + i * 1.07, 0.15, mz);
+      });
+      // 평행봉 끝 캡 + 받침판
+      [-0.55, 0.55].forEach(dz => {
+        [-1.75, 1.75].forEach(dx => box(0.22, 0.22, 0.22, 0xEF4444, 112 + dx, 1.55, -16.5 + dz));
+        [-1.5, 1.5].forEach(dx => box(0.6, 0.12, 0.6, 0x334155, 112 + dx, 0.22, -16.5 + dz));
+      });
+      // 철봉 그립 + 받침판
+      [-0.8, 0.8].forEach(dx => box(0.55, 0.18, 0.18, 0x1F2937, 116.5 + dx, 2.45, -16.5));
+      [115.2, 117.8].forEach(fx => box(0.7, 0.12, 0.7, 0x334155, fx, 0.22, -16.5));
+      // 허리 돌리기 손잡이 그립 + 발판 미끄럼 방지 줄
+      [-0.62, 0.62].forEach(dx => box(0.34, 0.16, 0.16, 0x1F2937, 112 + dx, 1.35, -20.75));
+      // 걷기 기구 손잡이 그립
+      [-0.7, 0.7].forEach(dx => box(0.4, 0.16, 0.16, 0x1F2937, 116.5 + dx, 1.45, -20.8));
+      // 기구 안내판 (작은 흰 판 + 기둥)
+      [[110.2, -14.9], [118.3, -14.9], [110.2, -21.6], [118.3, -21.6]].forEach(([sx, sz]) => {
+        box(0.12, 1.15, 0.12, 0x475569, sx, 0.58, sz);
+        box(0.95, 0.7, 0.09, 0xF8FAFC, sx, 1.45, sz);
+        box(0.8, 0.14, 0.11, 0x0F766E, sx, 1.68, sz);
+        box(0.8, 0.1, 0.11, 0x94A3B8, sx, 1.42, sz);
+        box(0.8, 0.1, 0.11, 0xCBD5E1, sx, 1.24, sz);
+      });
+      // ---- 벤치 팔걸이/등받이 살 + 가로등 갓 ----
+      [[114, -27.2], [138, -27.2], [114, -30.8], [138, -30.8], [124.4, -44], [127.6, -20]].forEach(([bx, bz]) => {
+        const dir = bz < -29 ? -1 : 1;
+        [-1.22, 1.22].forEach(dx => {
+          box(0.12, 0.5, 0.12, 0x334155, bx + dx, 0.85, bz + dir * 0.3);
+          box(0.14, 0.1, 0.85, 0x92400E, bx + dx, 1.12, bz);
+        });
+        box(2.6, 0.16, 0.12, 0xB45309, bx, 1.32, bz + dir * 0.38);
+        box(2.6, 0.1, 0.7, 0xD97706, bx, 0.52, bz);
+      });
+      [[110, -47], [126, -47], [142, -47], [110, -17], [126, -17], [142, -17]].forEach(([lx, lz]) => {
+        box(0.85, 0.16, 0.85, 0x334155, lx, 4.42, lz, 0.4);
+        box(0.5, 0.14, 0.5, 0x475569, lx, 0.16, lz);
+      });
+      // ---- 울타리(헤지) 윗단 밝은 트림 + 나무 울타리 레일 ----
+      box(0.98, 0.22, 19.4, 0x3E9B4F, 106, 1.22, -42.3);
+      box(0.98, 0.22, 13.4, 0x3E9B4F, 106, 1.22, -18.7);
+      box(40.6, 0.22, 0.98, 0x3E9B4F, 126, 1.22, -52);
+      box(40.6, 0.22, 0.98, 0x3E9B4F, 126, 1.22, -12);
+      box(0.98, 0.22, 40.6, 0x3E9B4F, 146, 1.22, -32);
+      for (let x = 108; x <= 144; x += 3.0) {
+        box(0.16, 0.95, 0.16, 0xA9744F, x, 0.48, -50.9);
+        box(0.16, 0.95, 0.16, 0xA9744F, x, 0.48, -13.1);
+      }
+      box(38, 0.12, 0.12, 0xC9A06C, 126, 0.82, -50.9);
+      box(38, 0.12, 0.12, 0xC9A06C, 126, 0.82, -13.1);
+      // ---- 연못 물결/수련/갈대/돌/오리 날개 ----
+      for (let ring = 0; ring < 3; ring++) {
+        const rr = 1.1 + ring * 0.95;
+        for (let i = 0; i < 10; i++) {
+          const a = i / 10 * Math.PI * 2 + ring * 0.5;
+          box(0.62, 0.05, 0.16, 0xBAE6FD, 140 + Math.cos(a) * rr * 1.25, 0.3, -45 + Math.sin(a) * rr * 0.85, -a);
+        }
+      }
+      [[137.6, -46.2], [142.6, -43.8], [140.8, -46.6]].forEach(([lx, lz], i) => {
+        box(0.85, 0.07, 0.85, 0x2F9E5F, lx, 0.3, lz, i * 0.7);
+        box(0.34, 0.22, 0.34, 0xF9A8D4, lx + 0.2, 0.42, lz, i);
+      });
+      for (let i = 0; i < 14; i++) {
+        const a = i / 14 * Math.PI * 2 + 0.3;
+        const rx = 140 + Math.cos(a) * 4.75, rz = -45 + Math.sin(a) * 3.35;
+        if (i % 3 === 0) { box(0.09, 1.5, 0.09, 0x2F7D3A, rx, 0.85, rz, 0, 0.12); box(0.2, 0.55, 0.2, 0x92400E, rx + 0.1, 1.75, rz); }
+        else box(0.55 + R(i) * 0.4, 0.38, 0.5, [0x9AA5B1, 0xB6BEC9, 0x8A94A3][i % 3], rx, 0.22, rz, a);
+      }
+      [[138.6, -44.4], [141.4, -45.8]].forEach(([dx, dz]) => {
+        box(0.14, 0.3, 0.6, 0xE2E8F0, dx - 0.38, 0.55, dz);
+        box(0.14, 0.3, 0.6, 0xE2E8F0, dx + 0.38, 0.55, dz);
+        box(0.4, 0.28, 0.3, 0xF8FAFC, dx, 0.72, dz - 0.55, 0, -0.5);
+      });
+      // 징검다리 (연못 앞 산책로에서)
+      for (let i = 0; i < 4; i++) box(1.0, 0.14, 0.8, 0xC9BFA8, 134.6 + i * 1.15, 0.16, -41.6 + i * 0.35, i * 0.4);
+      // ---- 정자 지붕 기와 줄/기둥 받침/난간/등 ----
+      for (let i = 0; i < 7; i++) box(7.7, 0.1, 0.32, 0x2F574B, 137, 4.06, -43.2 + i * 1.07);
+      [[-2.6, -2.6], [2.6, -2.6], [-2.6, 2.6], [2.6, 2.6]].forEach(([dx, dz]) => {
+        box(0.72, 0.4, 0.72, 0x9AA5B1, 137 + dx, 0.5, -40 + dz);
+        box(0.62, 0.3, 0.62, 0x6D4C2F, 137 + dx, 3.45, -40 + dz);
+      });
+      box(5.2, 0.12, 0.12, 0xA9744F, 137, 1.5, -42.6);
+      box(5.2, 0.12, 0.12, 0xA9744F, 137, 1.5, -37.4);
+      box(0.12, 0.12, 5.2, 0xA9744F, 134.4, 1.5, -40);
+      box(0.12, 0.12, 5.2, 0xA9744F, 139.6, 1.5, -40);
+      for (let i = 0; i < 9; i++) {
+        box(0.09, 0.75, 0.09, 0xC9A06C, 134.8 + i * 0.55, 1.12, -42.6);
+        box(0.09, 0.75, 0.09, 0xC9A06C, 134.8 + i * 0.55, 1.12, -37.4);
+      }
+      box(0.55, 0.7, 0.55, 0xFDE047, 137, 3.15, -40, 0.4);
+      box(0.09, 0.5, 0.09, 0x78350F, 137, 3.7, -40);
+      // ---- 화단 꽃 색상 변주 (기존 화단 위에 덧꽃) ----
+      [[112, -46], [120, -46], [136, -46], [112, -18], [120, -18], [140, -18]].forEach(([fx, fz], fi) => {
+        for (let k = 0; k < 7; k++) {
+          box(0.3, 0.3, 0.3, flowerCols[(fi + k) % 5], fx - 2.0 + k * 0.67, 1.02, fz + (k % 2 ? 0.42 : -0.42), k);
+          box(0.42, 0.3, 0.42, 0x2F7D3A, fx - 2.0 + k * 0.67, 0.72, fz + (k % 2 ? -0.45 : 0.45));
+        }
+        box(4.7, 0.12, 0.3, 0x6D4C2F, fx, 0.48, fz - 0.95);
+        box(4.7, 0.12, 0.3, 0x6D4C2F, fx, 0.48, fz + 0.95);
+      });
+      // ---- 소품: 쓰레기통, 자전거 거치대(공원), 안내 지도판 프레임 ----
+      [[109.2, -31.8], [124.8, -27.6], [142.2, -30.5]].forEach(([tx, tz]) => {
+        box(0.62, 0.95, 0.62, 0x2F7D3A, tx, 0.58, tz);
+        box(0.72, 0.14, 0.72, 0x1E5631, tx, 1.12, tz);
+        box(0.4, 0.3, 0.08, 0xF8FAFC, tx, 0.75, tz + 0.33);
+      });
+      for (let i = 0; i < 4; i++) {
+        box(0.09, 0.8, 0.09, 0x64748B, 104.2, 0.4, -20.5 + i * 0.85);
+        box(0.09, 0.09, 0.85, 0x64748B, 104.2, 0.82, -20.1 + i * 0.85);
+      }
+      box(3.5, 0.18, 0.24, 0x6D4C2F, 109.9, 3.05, -25.2);
+      box(3.5, 0.18, 0.24, 0x6D4C2F, 109.9, 1.35, -25.2);
     }
 
     // V61: 골목·공원 디테일 + 배경 건물 (전부 병합 스펙)
@@ -16542,8 +16763,10 @@ Check your Browserslist config to be sure that your targets are set up correctly
       const bgCols = [0xD8CDB8, 0xCFC4B0, 0xE2D8C8, 0xD3BBA6, 0xC9CFD6];
       const bgRoofs = [0x8A6D5C, 0x6E7B8B, 0x9C6644];
       const bgRows = { north: [], east: [] };
+      const bgNorthUnits = []; // V62: 북쪽 배경 건물은 건물별로 페이드 (줄 전체가 한꺼번에 투명해져 공원이 하늘색으로 보이던 문제)
       function bgBuilding(cx, cz, w, h, d, i, row) {
-        if (setSpecs) setSpecs(bgRows[row]);
+        const unit = row === 'north' ? [] : null;
+        if (setSpecs) setSpecs(unit || bgRows[row]);
         box(w, h, d, bgCols[i % bgCols.length], cx, h / 2, cz);
         box(w + 0.6, 0.6, d + 0.6, bgRoofs[i % bgRoofs.length], cx, h + 0.3, cz);
         const cols = Math.max(2, Math.floor(w / 2.8)), rows = Math.max(2, Math.floor(h / 3));
@@ -16552,6 +16775,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           box(1.1, 1.3, 0.14, (i + r + c) % 5 === 0 ? 0xFDE68A : 0x6B87A3,
             cx - w / 2 + (c + 0.5) * (w / cols), 1.8 + r * 2.9, cz + d / 2 + 0.08);
         }
+        if (unit) bgNorthUnits.push({ specs: unit, cx, cz, w, h, d });
         if (setSpecs) setSpecs(getS());
       }
       // 공원 북쪽 줄
@@ -16559,8 +16783,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
       // 공원 동쪽 줄 (서쪽 면 창문은 생략, 실루엣 위주)
       [[158, -44, 11, 12], [159, -28, 11, 10], [158, -13, 11, 13]].forEach(([x, z, w, h], i) => bgBuilding(x, z, w, h, 10, i + 2, 'east'));
       if (setSpecs) {
-        v61RegisterOccluder([v60SpecsMesh(bgRows.north, g)], 96, 159, -68, -55, 14.5);
-        v61RegisterOccluder([v60SpecsMesh(bgRows.east, g)], 152, 165, -50, -7, 14.5);
+        bgNorthUnits.forEach(u => v61RegisterOccluder([v60SpecsMesh(u.specs, g)],
+          u.cx - u.w / 2, u.cx + u.w / 2, u.cz - u.d / 2, u.cz + u.d / 2, u.h + 1));
+        v60SpecsMesh(bgRows.east, g); // 동쪽 배경은 페이드 대상 아님 (카메라가 그 뒤로 갈 일이 없음)
       }
       // 먼 언덕 + 배경 나무 무리
       box(90, 3.2, 14, 0x6FA85E, 126, 0.8, -74);
@@ -16585,9 +16810,12 @@ Check your Browserslist config to be sure that your targets are set up correctly
       v60.canopyMats = [];
 
       // 확장 지면 (기존 지면보다 살짝 아래로 겹침 방지)
-      const extGround = new THREE.Mesh(new THREE.BoxGeometry(196, 0.4, 176),
-        new THREE.MeshLambertMaterial({ map: makeGrassTexture(52, 46) }));
-      extGround.position.set(82, -0.27, -18);
+      // V62: 지면 커버리지 수치 검증 — 공원 x105.3~146.7/z-52.7~-11.3, 골목 x44~106/z-42~2,
+      // 학원 사이 길 x58~104/z-6.6~-1.6, 연결로 x98.9~103.1/z-29.5~-3.5 를 모두 덮도록
+      // 확장 지면을 x-60~200, z-128~92 (260x220) 한 장으로 키움. 윗면 y=-0.07, 공원 잔디 윗면 0.08.
+      const extGround = new THREE.Mesh(new THREE.BoxGeometry(260, 0.4, 220),
+        new THREE.MeshLambertMaterial({ map: makeGrassTexture(68, 58) }));
+      extGround.position.set(70, -0.27, -18);
       extGround.receiveShadow = true;
       g.add(extGround);
       // 공원 잔디 (연한 초록) + 잔디 깎기 줄무늬
@@ -16938,8 +17166,12 @@ Check your Browserslist config to be sure that your targets are set up correctly
         // 가지 디테일
         box(0.22, 1.5, 0.22, 0x6D4C2F, tx + 0.55 * sc, 2.6 * sc, tz, 0, 0.5);
         box(0.22, 1.5, 0.22, 0x6D4C2F, tx - 0.55 * sc, 2.6 * sc, tz, 0, -0.5);
-        const canopyMesh = v61CanopyMesh(target, g, inPark);
-        v61RegisterOccluder([canopyMesh], tx - 2.3 * sc, tx + 2.3 * sc, tz - 2.3 * sc, tz + 2.3 * sc, 6.1 * sc);
+        if (inPark) {
+          const canopyMesh = v61CanopyMesh(target, g, inPark);
+          v61RegisterOccluder([canopyMesh], tx - 2.3 * sc, tx + 2.3 * sc, tz - 2.3 * sc, tz + 2.3 * sc, 6.1 * sc);
+        } else {
+          target.forEach(t => box(t[0], t[1], t[2], t[3], t[4], t[5], t[6], t[7], t[8])); // V62: 골목 나무는 병합 (메시 절감)
+        }
         if (inPark) addBoxCollider('outdoor', tx, tz, 1.0, 1.0);
       });
       // 큰 느티나무 (자연 관찰 포인트)
@@ -16952,6 +17184,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       addBoxCollider('outdoor', 118, -44, 1.4, 1.4);
 
       v61DetailSpecs(box, v60Sign, g, (arr) => { curSpecs = arr; }, () => S);
+      curSpecs = S; v62ParkDetail(box); // V62 공원 디테일 (병합 스펙에 합류)
       v60SpecsMesh(S, g);
       v60ApplySeason(v60Save.season || 'spring', true);
 
