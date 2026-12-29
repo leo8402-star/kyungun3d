@@ -893,7 +893,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                 <span id="hud-zone-name" class="font-game text-xs sm:text-base text-slate-800 leading-tight">야외 운동장</span>
                 <span id="hud-room-tag" class="text-[10px] font-bold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-md">방 101</span>
                 <span id="hud-net-status" class="text-[10px] font-bold bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-md">연결 중</span>
-                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v64</span>
+                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v65</span>
               </div>
               <div class="text-[10px] sm:text-[11px] font-bold text-slate-500">
                 현재 구역 <span id="hud-zone-count" class="text-sky-600">1</span>명 / 방 전체 <span id="hud-total-count" class="text-emerald-600">1</span>명
@@ -977,6 +977,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <button id="btn-v60-map" type="button" title="동네 지도 (골목길·경운공원)" class="btn-voxel bg-green-100 hover:bg-green-200 text-green-900 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-2xl font-bold text-xs sm:text-sm border-2 border-green-500 shrink-0">
             🗺️ 동네지도
           </button>
+          <button id="btn-monkey-transform" type="button" title="원숭이 변신 (첫 1회 무료 10초, 이후 보물 퀴즈 보상)" class="btn-voxel bg-orange-100 hover:bg-orange-200 text-orange-900 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-2xl font-bold text-xs sm:text-sm border-2 border-orange-400 shrink-0">🐵 원숭이 무료 체험 10초</button>
           <button id="btn-open-info" type="button" class="btn-voxel bg-white/90 hover:bg-white text-slate-700 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-2xl font-bold text-xs sm:text-sm border-2 border-slate-300 shrink-0">
             ℹ️ 정보/문의
           </button>
@@ -1174,7 +1175,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       <button id="tbar-freeze" type="button" title="시간 멈추기/재개 (T)" class="btn-voxel whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded-xl bg-cyan-500 text-slate-950 font-game text-[11px] sm:text-xs">⏸ 정지</button>
       <button id="tbar-size" type="button" title="거인↔꼬마 크기 변신 (Z)" class="btn-voxel whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded-xl bg-purple-500 text-white font-game text-[11px] sm:text-xs">📏 크기</button>
       <button id="tbar-starrain" type="button" title="황금 별비 축제 (R)" class="btn-voxel whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded-xl bg-amber-400 text-amber-950 font-game text-[11px] sm:text-xs">🌟 별비</button>
-      <button id="tbar-orangutan" type="button" title="오랑우탄 상시 변신 ON/OFF (G)" class="btn-voxel whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-game text-[11px] sm:text-xs">🦧 오랑우탄</button>
+      <button id="tbar-orangutan" type="button" title="원숭이 상시 변신 ON/OFF (G)" class="btn-voxel whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-game text-[11px] sm:text-xs">🐵 원숭이</button>
       <button id="tbar-chat-mute" type="button" title="학생 채팅 허용/금지 토글" class="btn-voxel whitespace-nowrap shrink-0 px-2.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-game text-[11px] sm:text-xs">💬 채팅 허용 중</button>
     </div>
 
@@ -1646,10 +1647,10 @@ Check your Browserslist config to be sure that your targets are set up correctly
             <button id="btn-gm-starrain" type="button" class="btn-voxel py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-white font-game text-xs">🌟 황금 별비 축제</button>
             <button id="btn-gm-summon" type="button" class="btn-voxel py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-game text-xs">📣 학생 전원 소환</button>
             <button id="btn-gm-dance" type="button" class="btn-voxel py-2.5 rounded-xl bg-fuchsia-500 hover:bg-fuchsia-400 text-white font-game text-xs">💃 깜짝 댄스 파티</button>
-            <button id="btn-gm-orangutan" type="button" class="btn-voxel py-2.5 rounded-xl bg-amber-700 hover:bg-amber-600 text-white font-game text-xs col-span-2">🦧 오랑우탄 변신 ON/OFF</button>
+            <button id="btn-gm-orangutan" type="button" class="btn-voxel py-2.5 rounded-xl bg-amber-700 hover:bg-amber-600 text-white font-game text-xs col-span-2">🐵 원숭이 변신 ON/OFF</button>
           </div>
           <p class="hidden sm:block text-[10px] font-semibold text-slate-500 bg-slate-100 rounded-xl px-2 py-1.5 mb-1.5 leading-relaxed">
-            ⌨️ <b>단축키:</b> [H] 변신 · [G] 오랑우탄 · [V] 비행 · [T] 정지 · [Z] 크기 · [X] 초스피드 · [R] 별비 · [M] 소환 · [Y] 날씨 · [P] 댄스 · [U] GM
+            ⌨️ <b>단축키:</b> [H] 변신 · [G] 원숭이 · [V] 비행 · [T] 정지 · [Z] 크기 · [X] 초스피드 · [R] 별비 · [M] 소환 · [Y] 날씨 · [P] 댄스 · [U] GM
           </p>
           <p class="text-[10px] font-bold text-slate-500 mb-1">🌈 학교 전체 날씨 마법</p>
           <div class="grid grid-cols-4 gap-1">
@@ -1723,6 +1724,10 @@ Check your Browserslist config to be sure that your targets are set up correctly
         <button id="btn-reward-orangutan" type="button" class="btn-voxel w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-amber-700 to-orange-600 hover:from-amber-600 hover:to-orange-500 text-white font-game text-base border-2 border-amber-200 flex items-center justify-between shadow-lg">
           <span>🦧 오랑우탄 변신 (2분)</span>
           <span class="text-xs bg-white/25 px-2 py-0.5 rounded-full">정글의 왕</span>
+        </button>
+        <button id="btn-reward-monkey" type="button" class="btn-voxel w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-white font-game text-base border-2 border-amber-200 flex items-center justify-between shadow-lg">
+          <span>🐵 원숭이 변신 (2분)</span>
+          <span class="text-xs bg-white/25 px-2 py-0.5 rounded-full">방패 별 원숭이</span>
         </button>
       </div>
     </div>
@@ -3642,8 +3647,56 @@ Check your Browserslist config to be sure that your targets are set up correctly
     }
 
     function isEffectiveOrangutan() {
-      if (rewardPower.type === 'orangutan' && Date.now() < rewardPower.until) return true;
-      return state.role === 'teacher' && !!teacherPowers.orangutanMode;
+      // V65: 선생님 오랑우탄 변신은 원숭이 변신으로 교체됨 (퀴즈 보상 오랑우탄은 그대로)
+      return rewardPower.type === 'orangutan' && Date.now() < rewardPower.until;
+    }
+
+    // V65: 원숭이 변신 — 일반 유저 첫 1회 무료 10초, 이후 퀴즈 보상(2분). 선생님은 상시 토글.
+    const monkeyTrial = { until: 0 };
+    function monkeyFreeUsed() {
+      try { return localStorage.getItem('kw_monkey_free_v65') === '1'; } catch (e) { return false; }
+    }
+    function isEffectiveMonkey() {
+      if (state.role === 'teacher' && teacherPowers.orangutanMode) return true;
+      if (rewardPower.type === 'monkey' && Date.now() < rewardPower.until) return true;
+      return Date.now() < monkeyTrial.until;
+    }
+    function monkeyRemainingSec() {
+      let until = 0;
+      if (rewardPower.type === 'monkey') until = Math.max(until, rewardPower.until);
+      until = Math.max(until, monkeyTrial.until);
+      return Math.max(0, Math.ceil((until - Date.now()) / 1000));
+    }
+    function updateMonkeyButton() {
+      const btn = document.getElementById('btn-monkey-transform');
+      if (!btn) return;
+      const isTeacher = state.role === 'teacher';
+      btn.classList.toggle('hidden', isTeacher);
+      if (isTeacher) return;
+      if (monkeyTrial.until && Date.now() >= monkeyTrial.until) {
+        monkeyTrial.until = 0;
+        showToast('🐵 무료 체험이 끝나 원래 모습으로 돌아왔어요! 다음 변신은 보물 퀴즈 보상에서 골라요.');
+        if (typeof syncMyState === 'function') syncMyState(true);
+      }
+      const rem = monkeyRemainingSec();
+      const label = rem > 0 ? `🐵 원숭이 변신 중 ${rem}s`
+        : (!monkeyFreeUsed() ? '🐵 원숭이 무료 체험 10초' : '🐵 원숭이 (퀴즈 보상)');
+      if (btn.textContent !== label) btn.textContent = label;
+    }
+    function tryMonkeyTransform() {
+      if (state.role === 'teacher') return;
+      if (isEffectiveMonkey()) { showToast(`🐵 이미 원숭이로 변신 중이에요! (${monkeyRemainingSec()}초 남음)`); return; }
+      if (!monkeyFreeUsed()) {
+        try { localStorage.setItem('kw_monkey_free_v65', '1'); } catch (e) {}
+        monkeyTrial.until = Date.now() + 10000;
+        playHeroSFX('transform');
+        if (typeof spawnConfetti === 'function') spawnConfetti(playerPos, 24);
+        showToast('🐵 원숭이 변신 무료 체험! 10초 동안 방패 별 원숭이!');
+        updateMonkeyButton();
+        if (typeof syncMyState === 'function') syncMyState(true);
+      } else {
+        showToast('🐵 무료 체험은 끝났어요. 보물 퀴즈 20개를 달성하면 보상에서 원숭이 변신(2분)을 고를 수 있어요!');
+      }
     }
 
     // V49: Giant-ONLY jump landing ground quake (regardless of role)
@@ -3728,7 +3781,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
         giant: '🦖 거인화 발동! 2분(120초) 동안 1.85배 변신!',
         mini: '🐜 소인화 발동! 2분(120초) 동안 0.55배 변신!',
         fly: '🕊️ 하늘 날기 발동! 2분(120초) 동안 자유 비행! (PC: Space/C/Q)',
-        orangutan: '🦧 오랑우탄 변신! 2분(120초) 동안 정글의 왕!'
+        orangutan: '🦧 오랑우탄 변신! 2분(120초) 동안 정글의 왕!',
+        monkey: '🐵 원숭이 변신! 2분(120초) 동안 방패 별 원숭이!'
       };
       showToast(labelMap[type] || '특별 능력 발동!');
       playSFX('goal');
@@ -3746,7 +3800,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       if (!badge || !txt) return;
       if (rewardPower.type && Date.now() < rewardPower.until) {
         const rem = Math.max(1, Math.ceil((rewardPower.until - Date.now()) / 1000));
-        const icons = { giant: '🦖 거인화', mini: '🐜 소인화', fly: '🕊️ 비행', orangutan: '🦧 오랑우탄' };
+        const icons = { giant: '🦖 거인화', mini: '🐜 소인화', fly: '🕊️ 비행', orangutan: '🦧 오랑우탄', monkey: '🐵 원숭이' };
         txt.textContent = `${icons[rewardPower.type] || '✨ 능력'} ${rem}s`;
         badge.classList.remove('hidden');
       } else {
@@ -3761,6 +3815,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
             showToast('🕊️ 비행 시간이 끝나 안전하게 착지했어요!');
           } else if (prev === 'orangutan') {
             showToast('🦧 오랑우탄 변신 시간이 끝나 원래 모습으로 돌아왔어요!');
+          } else if (prev === 'monkey') {
+            showToast('🐵 원숭이 변신 시간이 끝나 원래 모습으로 돌아왔어요!');
           } else {
             showToast('📏 변신 시간이 끝나 원래 크기로 돌아왔어요!');
           }
@@ -3782,7 +3838,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       return 1.0;
     }
 
-    function applyHeroVisuals(mesh, isHero, sizeMode, isFlying, animTime, moveSpeedNorm, isOrangutan = false) {
+    function applyHeroVisuals(mesh, isHero, sizeMode, isFlying, animTime, moveSpeedNorm, isOrangutan = false, isMonkey = false) {
       if (!mesh || !mesh.userData) return;
       const ud = mesh.userData;
       const isT = !!ud.isTeacher;
@@ -3791,6 +3847,27 @@ Check your Browserslist config to be sure that your targets are set up correctly
       const mul = getSizeMultiplier(sizeMode || 'normal');
       mesh.scale.set(baseX * mul, baseY * mul, baseX * mul);
       const showO = !!isOrangutan && !!ud.orangutanGroup;
+      if (isMonkey && !ud.monkeyGroup && typeof createMonkeyGroup === 'function') {
+        const _mk = createMonkeyGroup();
+        ud.monkeyGroup = _mk.group;
+        ud.monkeyParts = _mk.parts;
+        if (ud.bodyGroup) ud.bodyGroup.add(_mk.group);
+      }
+      const showM = !!isMonkey && !!ud.monkeyGroup;
+      if (ud.monkeyGroup) {
+        ud.monkeyGroup.visible = showM && !showO;
+        if (showM && ud.monkeyParts) {
+          const mp = ud.monkeyParts;
+          if (mp.lArm && ud.leftArmPivot) mp.lArm.rotation.x = ud.leftArmPivot.rotation.x;
+          if (mp.rArm && ud.rightArmPivot) mp.rArm.rotation.x = ud.rightArmPivot.rotation.x;
+          if (mp.lLeg && ud.leftLegPivot) mp.lLeg.rotation.x = ud.leftLegPivot.rotation.x;
+          if (mp.rLeg && ud.rightLegPivot) mp.rLeg.rotation.x = ud.rightLegPivot.rotation.x;
+          if (mp.head && ud.headGroup) {
+            mp.head.rotation.x = ud.headGroup.rotation.x;
+            mp.head.rotation.y = ud.headGroup.rotation.y;
+          }
+        }
+      }
       if (ud.orangutanGroup) {
         ud.orangutanGroup.visible = showO;
         if (showO && ud.orangutanParts) {
@@ -3808,17 +3885,18 @@ Check your Browserslist config to be sure that your targets are set up correctly
       if (ud.bodyGroup) {
         ud.bodyGroup.children.forEach((child) => {
           if (child === ud.orangutanGroup) return;
-          if (child === ud.heroGroup) { child.visible = !showO && !!(isT && isHero); return; }
-          child.visible = !showO;
+          if (child === ud.monkeyGroup) return;
+          if (child === ud.heroGroup) { child.visible = !showO && !showM && !!(isT && isHero); return; }
+          child.visible = !showO && !showM;
         });
       }
-      if (ud.heroCapePivot && isHero && !showO) {
+      if (ud.heroCapePivot && isHero && !showO && !showM) {
         const wave = isFlying
           ? 0.92 + Math.sin(animTime * 18) * 0.28
           : 0.16 + moveSpeedNorm * 0.52 + Math.sin(animTime * (6 + moveSpeedNorm * 10)) * (0.08 + moveSpeedNorm * 0.14);
         ud.heroCapePivot.rotation.x = wave;
       }
-      if (ud.heroAuraRing && isHero && !showO) {
+      if (ud.heroAuraRing && isHero && !showO && !showM) {
         ud.heroAuraRing.rotation.z = animTime * 2.2;
       }
     }
@@ -3882,8 +3960,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
       setTxt('tbar-flight', flightLabel);
       setTxt('tbar-freeze', freezeLabel);
       setTxt('tbar-size', sizeLabel);
-      setTxt('tbar-orangutan', teacherPowers.orangutanMode ? '🦧 변신 해제' : '🦧 오랑우탄');
-      setTxt('btn-gm-orangutan', teacherPowers.orangutanMode ? '🦧 오랑우탄 해제' : '🦧 오랑우탄 변신 ON/OFF');
+      setTxt('tbar-orangutan', teacherPowers.orangutanMode ? '🐵 변신 해제' : '🐵 원숭이');
+      setTxt('btn-gm-orangutan', teacherPowers.orangutanMode ? '🐵 원숭이 해제' : '🐵 원숭이 변신 ON/OFF');
       setTxt('btn-gm-hero', teacherPowers.heroMode ? '🦸 변신 해제' : '🦸 슈퍼히어로 변신');
       setTxt('btn-gm-flight', teacherPowers.flying ? '🛬 비행 종료(착지)' : '🪽 하늘 날기 ON/OFF');
       setTxt('btn-gm-freeze', timeFreezeActive ? '▶ 시간 재개하기' : '⏸ 시간 멈추기');
@@ -3897,7 +3975,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       teacherPowers.orangutanMode = !teacherPowers.orangutanMode;
       playHeroSFX('transform');
       if (typeof spawnConfetti === 'function') spawnConfetti(playerPos, 24);
-      showToast(teacherPowers.orangutanMode ? '🦧 오랑우탄 변신! 정글의 왕 선생님 등장!' : '일반 선생님 복장으로 돌아왔어요!');
+      showToast(teacherPowers.orangutanMode ? '🐵 원숭이 변신! 방패 별 선생님 등장!' : '일반 선생님 복장으로 돌아왔어요!');
       updateTeacherPowerButtons();
       if (typeof syncMyState === 'function') syncMyState(true);
     }
@@ -4174,11 +4252,15 @@ Check your Browserslist config to be sure that your targets are set up correctly
       const heroFlying = isEffectiveFlying();
       const heroSize = getEffectiveSizeMode();
       const isOrangutan = isEffectiveOrangutan();
+      const isMonkey = isEffectiveMonkey();
+      const monkeyUntil = Math.max(
+        (rewardPower.type === 'monkey' && Date.now() < rewardPower.until) ? rewardPower.until : 0,
+        Date.now() < monkeyTrial.until ? monkeyTrial.until : 0);
       const orangutanUntil = (rewardPower.type === 'orangutan' && Date.now() < rewardPower.until) ? rewardPower.until : 0;
       const rewardPowerUntil = (rewardPower.type && Date.now() < rewardPower.until) ? rewardPower.until : 0;
       const activeCostumes = normalizeCostumesList(state.costumes, state.costume);
       const costumesSig = activeCostumes.join(',');
-      const sig = `${state.roomId}|${state.zone}|${rx}|${ry}|${rz}|${rRot}|${state.nickname}|${state.role}|${state.color}|${state.costume}|${costumesSig}|${state.selectedTitle}|${state.petEquipped}|${heroMode}|${heroFlying}|${heroSize}|${isOrangutan}|${orangutanUntil}|${rewardPowerUntil}`;
+      const sig = `${state.roomId}|${state.zone}|${rx}|${ry}|${rz}|${rRot}|${state.nickname}|${state.role}|${state.color}|${state.costume}|${costumesSig}|${state.selectedTitle}|${state.petEquipped}|${heroMode}|${heroFlying}|${heroSize}|${isOrangutan}|${orangutanUntil}|${rewardPowerUntil}|${isMonkey}|${monkeyUntil}`;
 
       // Skip redundant writes when nothing changed (saves RTDB bandwidth)
       if (!force && !hasExtra && sig === lastSyncSig && now - lastSyncTime < 18000) return;
@@ -4199,6 +4281,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
         heroSize,
         isOrangutan,
         orangutanUntil,
+        isMonkey,
+        monkeyUntil,
         rewardPowerUntil,
         zone: state.zone,
         x: rx,
@@ -4554,6 +4638,161 @@ Check your Browserslist config to be sure that your targets are set up correctly
       makeBoxFn(0.12, 0.12, 0.06, 0x0F172A, 0.17, 0.08, 0.48, head);  // right eye
       makeBoxFn(0.18, 0.09, 0.08, 0x451A03, 0, -0.09, 0.54, head);    // nose
       makeBoxFn(0.28, 0.06, 0.06, 0x7C2D12, 0, -0.22, 0.54, head);    // mouth
+
+      return { group: grp, parts: { lArm, rArm, lLeg, rLeg, head } };
+    }
+
+    // V65: Monkey character (code-primitive recreation of monkey_character_render.png)
+    // Orange-brown fur, cream face/belly, big eyes, spiky hair, round ears,
+    // brown shoulder straps, back shield (gray rim, red top / navy bottom, gold star + 1).
+    // Parts are merged by color per pivot to keep draw calls low.
+    let _monkeyShieldTex = null;
+    function getMonkeyShieldTexture() {
+      if (_monkeyShieldTex) return _monkeyShieldTex;
+      try {
+        const c = document.createElement('canvas');
+        c.width = 256; c.height = 300;
+        const x = c.getContext('2d');
+        const shieldPath = (inset) => {
+          const w = 256 - inset * 2, h = 300 - inset * 2, ox = inset, oy = inset;
+          x.beginPath();
+          x.moveTo(ox + w * 0.08, oy + h * 0.04);
+          x.lineTo(ox + w * 0.92, oy + h * 0.04);
+          x.lineTo(ox + w * 0.92, oy + h * 0.52);
+          x.quadraticCurveTo(ox + w * 0.92, oy + h * 0.82, ox + w * 0.5, oy + h * 0.98);
+          x.quadraticCurveTo(ox + w * 0.08, oy + h * 0.82, ox + w * 0.08, oy + h * 0.52);
+          x.closePath();
+        };
+        shieldPath(2); x.fillStyle = '#9AA7B4'; x.fill();
+        shieldPath(16);
+        x.save(); x.clip();
+        x.fillStyle = '#D63A2F'; x.fillRect(0, 0, 256, 150);
+        x.fillStyle = '#24406E'; x.fillRect(0, 150, 256, 150);
+        x.restore();
+        shieldPath(16); x.lineWidth = 4; x.strokeStyle = '#7C8A99'; x.stroke();
+        x.fillStyle = '#F5B81E';
+        x.beginPath();
+        const cx = 128, cy = 118, R = 52, r = 21;
+        for (let i = 0; i < 10; i++) {
+          const ang = -Math.PI / 2 + i * Math.PI / 5;
+          const rad = i % 2 === 0 ? R : r;
+          const px = cx + Math.cos(ang) * rad, py = cy + Math.sin(ang) * rad;
+          if (i === 0) x.moveTo(px, py); else x.lineTo(px, py);
+        }
+        x.closePath(); x.fill();
+        x.lineWidth = 3; x.strokeStyle = '#C98F0A'; x.stroke();
+        x.fillStyle = '#F5B81E';
+        x.font = '900 74px sans-serif';
+        x.textAlign = 'center'; x.textBaseline = 'middle';
+        x.fillText('1', 128, 218);
+        _monkeyShieldTex = new THREE.CanvasTexture(c);
+      } catch (e) { _monkeyShieldTex = null; }
+      return _monkeyShieldTex;
+    }
+
+    function createMonkeyGroup() {
+      const grp = new THREE.Group();
+      grp.visible = false;
+      const fur = 0xD95D26, furDark = 0xB84A1F, cream = 0xF3D9B8, strap = 0x7A5230;
+      // collector: parent -> color -> geometries
+      const buckets = new Map();
+      const push = (parent, geo, col, x, y, z, sx = 1, sy = 1, sz = 1, rx = 0, ry = 0, rz = 0) => {
+        const g = geo.index ? geo.toNonIndexed() : geo;
+        const m = new THREE.Matrix4().compose(
+          new THREE.Vector3(x, y, z),
+          new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)),
+          new THREE.Vector3(sx, sy, sz));
+        g.applyMatrix4(m);
+        if (!buckets.has(parent)) buckets.set(parent, new Map());
+        const byCol = buckets.get(parent);
+        if (!byCol.has(col)) byCol.set(col, []);
+        byCol.get(col).push(g);
+      };
+      const ball = (parent, r, col, x, y, z, sx = 1, sy = 1, sz = 1) =>
+        push(parent, new THREE.SphereGeometry(r, 18, 14), col, x, y, z, sx, sy, sz);
+      const flush = () => {
+        buckets.forEach((byCol, parent) => {
+          byCol.forEach((geos, col) => {
+            let total = 0;
+            geos.forEach(g => { total += g.attributes.position.count; });
+            const pos = new Float32Array(total * 3), nor = new Float32Array(total * 3);
+            let off = 0;
+            geos.forEach(g => {
+              pos.set(g.attributes.position.array, off * 3);
+              nor.set(g.attributes.normal.array, off * 3);
+              off += g.attributes.position.count;
+            });
+            const merged = new THREE.BufferGeometry();
+            merged.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+            merged.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+            const mesh = new THREE.Mesh(merged, getCachedColorMat(col));
+            mesh.castShadow = true; mesh.receiveShadow = true;
+            parent.add(mesh);
+          });
+        });
+        buckets.clear();
+      };
+
+      // Legs + cream feet
+      const lLeg = new THREE.Group(); lLeg.position.set(-0.20, 0.52, 0); grp.add(lLeg);
+      const rLeg = new THREE.Group(); rLeg.position.set(0.20, 0.52, 0); grp.add(rLeg);
+      [lLeg, rLeg].forEach((leg) => {
+        ball(leg, 0.17, fur, 0, -0.22, 0, 1, 1.55, 1);
+        ball(leg, 0.15, cream, 0, -0.47, 0.07, 1.05, 0.55, 1.5);
+      });
+
+      // Round torso + cream belly + straps + shield back
+      ball(grp, 0.52, fur, 0, 0.95, 0, 1, 1.12, 0.82);
+      ball(grp, 0.38, cream, 0, 0.90, 0.27, 0.92, 1.12, 0.55);
+      [-1, 1].forEach((side) => {
+        push(grp, new THREE.BoxGeometry(0.13, 0.62, 0.05), strap,
+          side * 0.36, 1.16, 0.38, 1, 1, 1, -0.12, 0, side * -0.28);
+      });
+      push(grp, new THREE.BoxGeometry(0.80, 0.96, 0.06), 0x8B98A8, 0, 1.04, -0.43);
+
+      // Arms + cream hands
+      const lArm = new THREE.Group(); lArm.position.set(-0.52, 1.30, 0); grp.add(lArm);
+      const rArm = new THREE.Group(); rArm.position.set(0.52, 1.30, 0); grp.add(rArm);
+      [lArm, rArm].forEach((arm) => {
+        ball(arm, 0.16, fur, 0, -0.30, 0, 1, 2.0, 1);
+        ball(arm, 0.13, cream, 0, -0.68, 0.02, 1, 1.15, 1);
+      });
+
+      // Head
+      const head = new THREE.Group(); head.position.set(0, 1.80, 0.02); grp.add(head);
+      ball(head, 0.52, fur, 0, 0, 0, 1, 1.04, 0.94);
+      ball(head, 0.40, cream, 0, -0.06, 0.28, 0.98, 1.05, 0.62);
+      [-1, 1].forEach((side) => {
+        ball(head, 0.17, fur, side * 0.52, 0.02, 0, 0.55, 1, 1);
+        ball(head, 0.11, cream, side * 0.58, 0.02, 0.03, 0.4, 1, 1);
+        ball(head, 0.088, 0x14100E, side * 0.17, 0.10, 0.52, 0.92, 1.18, 0.55);
+        ball(head, 0.030, 0xFFFFFF, side * 0.17 - 0.028, 0.155, 0.565, 1, 1, 0.5);
+        ball(head, 0.016, 0x6B4A2F, side * 0.045, -0.06, 0.565);
+      });
+      push(head, new THREE.TorusGeometry(0.17, 0.018, 8, 24, Math.PI), 0x6B3A24,
+        0, -0.13, 0.545, 1, 1, 1, 0, 0, Math.PI);
+      const spikes = [
+        [0, 0.62, 0.10, 0, -0.25], [-0.20, 0.56, 0.08, 0.55, -0.2], [0.20, 0.56, 0.08, -0.55, -0.2],
+        [-0.36, 0.44, 0.02, 0.95, -0.1], [0.36, 0.44, 0.02, -0.95, -0.1],
+        [-0.12, 0.58, -0.16, 0.3, 0.35], [0.12, 0.58, -0.16, -0.3, 0.35], [0, 0.56, -0.30, 0, 0.6]
+      ];
+      spikes.forEach(([sx, sy, sz, rz, rx]) => {
+        push(head, new THREE.ConeGeometry(0.14, 0.46, 7), furDark, sx, sy, sz, 1, 1, 1, rx, 0, rz);
+      });
+
+      flush();
+
+      // Back shield face (star + 1 texture)
+      const shieldTex = getMonkeyShieldTexture();
+      if (shieldTex) {
+        const shield = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.92, 1.08),
+          new THREE.MeshBasicMaterial({ map: shieldTex, transparent: true, side: THREE.DoubleSide })
+        );
+        shield.position.set(0, 1.04, -0.47);
+        shield.rotation.y = Math.PI;
+        grp.add(shield);
+      }
 
       return { group: grp, parts: { lArm, rArm, lLeg, rLeg, head } };
     }
@@ -11846,7 +12085,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       }
       rp.targetPos.set(data.x || 0, data.y || 0, data.z || 0);
       rp.mesh.rotation.y = data.rotY || 0;
-      applyHeroVisuals(rp.mesh, !!data.heroMode, data.heroSize || 'normal', !!data.heroFlying, clockTime, data.heroFlying ? 1 : 0.4, !!data.isOrangutan);
+      applyHeroVisuals(rp.mesh, !!data.heroMode, data.heroSize || 'normal', !!data.heroFlying, clockTime, data.heroFlying ? 1 : 0.4, !!data.isOrangutan, !!data.isMonkey);
       if (data.lastEmoji && data.lastEmojiTs && data.lastEmojiTs > rp.lastEmojiTs) {
         rp.lastEmojiTs = data.lastEmojiTs;
         showBubble(rp.labelEl, data.lastEmoji);
@@ -12086,7 +12325,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       `).join('');
     }
 
-    ['giant', 'mini', 'fly', 'orangutan'].forEach((pType) => {
+    ['giant', 'mini', 'fly', 'orangutan', 'monkey'].forEach((pType) => {
       const btn = document.getElementById(`btn-reward-${pType}`);
       if (btn) {
         btn.addEventListener('click', () => {
@@ -12095,6 +12334,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
         });
       }
     });
+
+    const _monkeyBtn = document.getElementById('btn-monkey-transform');
+    if (_monkeyBtn) _monkeyBtn.addEventListener('click', tryMonkeyTransform);
 
     document.getElementById('gb-form').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -13569,8 +13811,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
         const myEmoteKind = (typeof myEmote !== 'undefined' && myEmote) ? myEmote.kind : null;
         const myEmoteElapsed = (typeof myEmote !== 'undefined' && myEmote) ? (myEmote.duration - myEmote.timer) : 0;
         animateCharacterLimbs(playerMesh.userData, clockTime, myAnimMode, myEmoteKind, myEmoteElapsed);
-        applyHeroVisuals(playerMesh, state.role === 'teacher' && teacherPowers.heroMode, getEffectiveSizeMode(), isTeacherFlying, clockTime, moving ? (myMoveFast ? 1.0 : 0.65) : 0, isEffectiveOrangutan());
+        applyHeroVisuals(playerMesh, state.role === 'teacher' && teacherPowers.heroMode, getEffectiveSizeMode(), isTeacherFlying, clockTime, moving ? (myMoveFast ? 1.0 : 0.65) : 0, isEffectiveOrangutan(), isEffectiveMonkey());
         updateRewardPowerHUD();
+        updateMonkeyButton();
         updateQuizProgressHUD();
         playerMesh.position.copy(playerPos);
       }
