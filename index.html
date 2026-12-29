@@ -893,7 +893,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                 <span id="hud-zone-name" class="font-game text-xs sm:text-base text-slate-800 leading-tight">야외 운동장</span>
                 <span id="hud-room-tag" class="text-[10px] font-bold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-md">방 101</span>
                 <span id="hud-net-status" class="text-[10px] font-bold bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-md">연결 중</span>
-                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v63</span>
+                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v64</span>
               </div>
               <div class="text-[10px] sm:text-[11px] font-bold text-slate-500">
                 현재 구역 <span id="hud-zone-count" class="text-sky-600">1</span>명 / 방 전체 <span id="hud-total-count" class="text-emerald-600">1</span>명
@@ -5654,14 +5654,17 @@ Check your Browserslist config to be sure that your targets are set up correctly
       const c = document.createElement('canvas');
       c.width = 128; c.height = 128;
       const ctx = c.getContext('2d');
-      ctx.fillStyle = '#CBD5E1';
+      // V64: 보도 블록 한 가지로 통일 — 연한 회색 큰 사각 블록, 옅은 줄눈
+      ctx.fillStyle = '#C7D0DB';
       ctx.fillRect(0, 0, 128, 128);
-      ctx.strokeStyle = 'rgba(100,116,139,0.35)';
+      ctx.fillStyle = 'rgba(255,255,255,0.10)';
+      ctx.fillRect(0, 0, 64, 64); ctx.fillRect(64, 64, 64, 64);
+      ctx.strokeStyle = 'rgba(100,116,139,0.28)';
       ctx.lineWidth = 2;
-      for (let y = 0; y <= 128; y += 32) {
+      for (let y = 0; y <= 128; y += 64) {
         ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(128, y); ctx.stroke();
       }
-      for (let x = 0; x <= 128; x += 32) {
+      for (let x = 0; x <= 128; x += 64) {
         ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 128); ctx.stroke();
       }
       const tex = new THREE.CanvasTexture(c);
@@ -6419,7 +6422,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       // Gate Entry Paving Apron bridging Main Gate seamlessly to the Crosswalk
       const gateApron = new THREE.Mesh(
         new THREE.BoxGeometry(3.2, 0.15, 12.6),
-        new THREE.MeshLambertMaterial({ map: makePavingTexture(2, 5) })
+        new THREE.MeshLambertMaterial({ map: makeSidewalkTexture(2, 5) })
       );
       gateApron.position.set(42.6, 0.07, 2);
       gateApron.receiveShadow = true;
@@ -6433,16 +6436,16 @@ Check your Browserslist config to be sure that your targets are set up correctly
       g.add(eastRoad);
 
       // White Solid Road Edge Lines on Both Sides
-      makeBox(0.22, 0.12, 150, 0xF8FAFC, 44.65, 0.05, 0, g, false, true);
-      makeBox(0.22, 0.12, 150, 0xF8FAFC, 54.35, 0.05, 0, g, false, true);
+      const roadMarkSpecs = []; // V64: 도로 표시 전부 한 메시로 병합
+      roadMarkSpecs.push([0.18, 0.1, 150, 0xF8FAFC, 44.65, 0.09, 0]);
+      roadMarkSpecs.push([0.18, 0.1, 150, 0xF8FAFC, 54.35, 0.09, 0]);
 
-      // Double Yellow Center Line (Breaks cleanly at Crosswalk & South Intersection)
-      [[-74, -2.8], [6.8, 34.8], [44.2, 74]].forEach(([zStart, zEnd]) => {
-        const segLen = zEnd - zStart;
-        const midZ = (zStart + zEnd) / 2;
-        makeBox(0.18, 0.12, segLen, 0xFACC15, 49.36, 0.05, midZ, g, false, true);
-        makeBox(0.18, 0.12, segLen, 0xFACC15, 49.64, 0.05, midZ, g, false, true);
-      });
+      // V64: 중앙선은 얇은 노란 점선 하나로 절제 (횡단보도·학원 사이 길 입구·남쪽 교차로에서 끊김)
+      for (let z = -72; z <= 72; z += 4.4) {
+        if (z > -8.5 && z < 8.5) continue;   // 횡단보도 + 학원 사이 길 입구
+        if (z > 33 && z < 46) continue;      // 남쪽 교차로
+        roadMarkSpecs.push([0.16, 0.1, 2.2, 0xFACC15, 49.5, 0.09, z]);
+      }
 
       // School Zone (어린이보호구역 30) Red Anti-Skid Road Markings North & South of Crosswalk
       const szMat = new THREE.MeshLambertMaterial({ map: makeSchoolZoneRoadTexture() });
@@ -6457,17 +6460,17 @@ Check your Browserslist config to be sure that your targets are set up correctly
       g.add(szSouth);
 
       // Properly Oriented Zebra Crosswalk (횡단보도: Stripes parallel to traffic / arrayed across road width X)
+      // V64: 얼룩말 횡단보도 — 줄무늬 사이 간격을 두고 도로 폭(x 44.2~54.8) 안에 정렬
       for (let i = 0; i < 7; i++) {
-        const cx = 45.6 + i * 1.3;
-        makeBox(0.68, 0.12, 4.8, 0xFFFFFF, cx, 0.055, 2.0, g, false, true);
-        // V51: 깨끗하고 선명한 횡단보도 (마모 표현 제거) + 노란 대기 발자국 유지
+        const cx = 45.7 + i * 1.42;
+        roadMarkSpecs.push([0.62, 0.08, 3.8, 0xFFFFFF, cx, 0.1, 2.0]);
       }
       [[43.9, 0.6], [43.9, 3.4], [55.1, 0.6], [55.1, 3.4]].forEach(([fx, fz]) => {
-        makeBox(0.42, 0.13, 0.95, 0xFACC15, fx, 0.06, fz, g, false, true);
+        roadMarkSpecs.push([0.42, 0.13, 0.95, 0xFACC15, fx, 0.06, fz]);
       });
       // White Stop Lines (정지선) for Southbound (West Lane) & Northbound (East Lane)
-      makeBox(4.4, 0.12, 0.48, 0xFFFFFF, 46.95, 0.055, -2.2, g, false, true);
-      makeBox(4.4, 0.12, 0.48, 0xFFFFFF, 52.05, 0.055, 6.2, g, false, true);
+      roadMarkSpecs.push([4.4, 0.08, 0.42, 0xFFFFFF, 46.95, 0.1, -2.2]);
+      roadMarkSpecs.push([4.4, 0.08, 0.42, 0xFFFFFF, 52.05, 0.1, 6.2]);
 
       // Pedestrian Crosswalk Signals (보행자 신호등) on Both Sides of Crosswalk
       [[43.6, -2.6, Math.PI / 2], [55.3, 6.6, -Math.PI / 2]].forEach(([sx, sz, rot]) => {
@@ -6499,8 +6502,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
       // Dashed Center Line on South Road
       for (let rx = -76; rx <= 76; rx += 6) {
         if (rx > 42 && rx < 57) continue;
-        makeBox(3.0, 0.11, 0.22, 0xFACC15, rx, 0.045, 39.5, g, false, true);
+        roadMarkSpecs.push([2.4, 0.08, 0.16, 0xFACC15, rx, 0.08, 39.5]);
       }
+      v60SpecsMesh(roadMarkSpecs, g); // V64: 가장자리선·중앙 점선·횡단보도·정지선 병합
 
       // Brick & Granite Gate Pillars + Overhead School Signboard
       makeBox(1.8, 5.2, 1.8, 0xB45309, 41.5, 2.6, -4.5, g);
@@ -16322,7 +16326,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
     const V60_SAVE_KEY = 'kyungwoon_v60_save_v1';
     let v60Save = { nature: {}, stamps: {}, treasureDay: '', treasures: [], relayBest: 0, season: 'spring',
       cleanupDay: '', cleanupDone: 0, errandDay: '', errandDone: 0, trafficDay: '', trafficDone: 0,
-      photoDay: '', mapDay: '', quizDay: '', hideBest: 0, leafDay: '', leafDone: 0, workoutDay: '', workoutDone: 0 };
+      photoDay: '', mapDay: '', quizDay: '', hideBest: 0, leafDay: '', leafDone: 0, workoutDay: '', workoutDone: 0,
+      swingBest: 0, parkRunBest: 0, funDay: '', funDone: 0 };
     try {
       const _raw60 = localStorage.getItem(V60_SAVE_KEY);
       if (_raw60) { const _d = JSON.parse(_raw60); if (_d && typeof _d === 'object') v60Save = Object.assign(v60Save, _d); }
@@ -16357,7 +16362,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       canopyMesh: null, leaves: null, leafData: [], leafCaught: 0,
       treasures: [], trash: [], trashCarry: 0, cat: null, catNextAt: Date.now() + 25000,
       traffic: null, mapQuest: null, errand: null, relay: null, quizWalk: null,
-      hide: null, buddy: null, fieldTrip: null, workout: null, picnicUntil: 0
+      hide: null, buddy: null, fieldTrip: null, workout: null, picnicUntil: 0, parkRun: null, slideCombo: 0, slideLastAt: 0
     };
     function v60SetGuide(x, z, label) { v60.guide = (x === null) ? null : v60W(x, z); v60.guideLabel = label || ''; }
     function v60AddInteract(kind, label, x, z, radius, extra) {
@@ -16481,7 +16486,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         box(2.3, 0.05, 1.7, (Math.round(z) % 4 === 0) ? 0xEFE0B8 : 0xDFC795, 143.2, 0.155, z);
       }
       // 입구 앞 포장 앞마당 + 환영 매트 패턴
-      box(7.5, 0.1, 11, 0xD8D2C4, 102.2, 0.03, -29);
+      box(7.5, 0.1, 11, 0xC7D0DB, 102.2, 0.03, -29);
       for (let i = 0; i < 5; i++) box(0.9, 0.06, 9.6, i % 2 ? 0xC9BFA8 : 0xE4DCC8, 99.4 + i * 1.4, 0.1, -29);
       box(3.4, 0.07, 5.6, 0x15803D, 107.6, 0.13, -29);
       box(2.8, 0.08, 4.8, 0xFDE68A, 107.6, 0.14, -29);
@@ -16687,25 +16692,46 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
     // V61: 골목·공원 디테일 + 배경 건물 (전부 병합 스펙)
     function v61DetailSpecs(box, v60Sign, g, setSpecs, getS) {
-      // ---- V61 학원 사이 길 (z=-4.1) + 공원 연결로 (x=101) ----
-      box(46, 0.1, 3.8, 0x3F4756, 81, 0.05, -4.1);            // 도로
-      box(46, 0.14, 0.9, 0xCFC9BB, 81, 0.07, -6.05);          // 북쪽 인도
-      box(46, 0.14, 0.9, 0xCFC9BB, 81, 0.07, -2.15);          // 남쪽 인도
-      for (let x = 62; x <= 100; x += 4) box(2.0, 0.12, 0.2, 0xFACC15, x, 0.11, -4.1);
-      box(4.6, 0.1, 26, 0x3F4756, 101, 0.05, -16.5);          // 북쪽 연결로
-      box(0.9, 0.14, 26, 0xCFC9BB, 98.9, 0.07, -16.5);
-      box(0.9, 0.14, 26, 0xCFC9BB, 103.1, 0.07, -16.5);
-      for (let z = -26; z <= -7; z += 4) box(0.2, 0.12, 2.0, 0xFACC15, 101, 0.11, z);
+      // ---- V64 길 디자인 시스템: 아스팔트 0x3B4252 / 보도 0xC7D0DB / 연석 0x9AA5B1 ----
+      // 학원 사이 길 (z=-4.1) + 공원 연결로 (x=101). 도로·인도 겹침 없이 경계 정렬.
+      box(46, 0.1, 3.6, 0x3B4252, 81, 0.05, -4.1);            // 도로 (z -5.9~-2.3)
+      box(46, 0.14, 0.9, 0xC7D0DB, 81, 0.07, -6.35);          // 북쪽 인도
+      box(46, 0.14, 0.9, 0xC7D0DB, 81, 0.07, -1.85);          // 남쪽 인도
+      box(46, 0.18, 0.22, 0x9AA5B1, 81, 0.09, -5.95);         // 연석
+      box(46, 0.18, 0.22, 0x9AA5B1, 81, 0.09, -2.25);
+      box(46, 0.06, 0.16, 0xF8FAFC, 81, 0.11, -5.65);         // 가장자리선
+      box(46, 0.06, 0.16, 0xF8FAFC, 81, 0.11, -2.55);
+      for (let x = 62; x <= 100; x += 4.4) { if (x > 96) continue; box(1.8, 0.06, 0.14, 0xFACC15, x, 0.11, -4.1); }
+      box(4.2, 0.1, 26, 0x3B4252, 101, 0.05, -16.5);          // 북쪽 연결로 (x 98.9~103.1)
+      box(0.9, 0.14, 26, 0xC7D0DB, 98.45, 0.07, -16.5);
+      box(0.9, 0.14, 26, 0xC7D0DB, 103.55, 0.07, -16.5);
+      box(0.22, 0.18, 26, 0x9AA5B1, 98.85, 0.09, -16.5);
+      box(0.22, 0.18, 26, 0x9AA5B1, 103.15, 0.09, -16.5);
+      box(0.16, 0.06, 26, 0xF8FAFC, 99.2, 0.11, -16.5);
+      box(0.16, 0.06, 26, 0xF8FAFC, 102.8, 0.11, -16.5);
+      for (let z = -25; z <= -8; z += 4.4) box(0.14, 0.06, 1.8, 0xFACC15, 101, 0.11, z);
+      // 연결로·학원길 가로등 (골목과 같은 스타일)
+      [[98.4, -12], [103.6, -20], [70, -6.4], [88, -1.8]].forEach(([lx, lz]) => {
+        box(0.18, 4.6, 0.18, 0x475569, lx, 2.3, lz);
+        box(0.55, 0.22, 0.55, 0xFEF08A, lx, 4.68, lz);
+        box(0.7, 0.14, 0.7, 0x334155, lx, 4.86, lz);
+      });
       // 입구 안내 간판 (두 학원 사이)
-      box(0.18, 3.0, 0.18, 0x475569, 58.6, 1.5, -6.0);
-      v60Sign('🌳 경운공원 가는 길 →', '#15803D', '#FEF08A', 5.4, 1.0, 58.6, 3.3, -6.0, g, -Math.PI / 2);
-      box(0.18, 3.0, 0.18, 0x475569, 99.2, 1.5, -2.4);
-      v60Sign('🌳 경운공원 ↑', '#15803D', '#FFFFFF', 4.4, 1.0, 99.2, 3.3, -2.4, g);
+      // V64: 안내 간판은 갈림길마다 1개씩, 기둥은 보도 가장자리
+      box(0.18, 3.7, 0.18, 0x475569, 58.6, 1.85, -6.55);
+      v60Sign('🌳 경운공원 가는 길 →', '#15803D', '#FEF08A', 4.6, 0.9, 58.6, 4.0, -6.55, g, -Math.PI / 2);
+      box(0.18, 3.7, 0.18, 0x475569, 98.35, 1.85, -2.6);
+      v60Sign('🌳 경운공원 ↑', '#15803D', '#FFFFFF', 4.0, 0.9, 98.35, 4.0, -2.6, g);
       // ---- 골목 도로 표시 ----
-      box(62, 0.1, 0.22, 0xFFFFFF, 75, 0.1, -30.85); // 가장자리선
-      box(62, 0.1, 0.22, 0xFFFFFF, 75, 0.1, -27.15);
+      // V64: 골목 가장자리선은 횡단보도·연결로 교차 구간에서 끊고, 연석 통일
+      [[44, 69.5], [74.5, 98.5]].forEach(([x1, x2]) => {
+        box(x2 - x1, 0.06, 0.16, 0xF8FAFC, (x1 + x2) / 2, 0.11, -30.7);
+        box(x2 - x1, 0.06, 0.16, 0xF8FAFC, (x1 + x2) / 2, 0.11, -27.3);
+      });
+      box(62, 0.18, 0.22, 0x9AA5B1, 75, 0.09, -30.95);
+      box(62, 0.18, 0.22, 0x9AA5B1, 75, 0.09, -27.05);
       // 입구 횡단보도 (두 학원 사이, x=46.5)
-      for (let i = 0; i < 4; i++) box(2.4, 0.12, 0.62, 0xFFFFFF, 46.5, 0.11, -30.4 + i * 0.95);
+      for (let i = 0; i < 4; i++) box(2.2, 0.06, 0.55, 0xFFFFFF, 46.5, 0.11, -30.35 + i * 0.9);
       // 과속방지턱 (노랑/검정)
       [57, 84].forEach(bx => {
         for (let i = 0; i < 6; i++) box(0.9, 0.22, 0.66, i % 2 ? 0x1F2937 : 0xFACC15, bx, 0.16, -30.6 + i * 0.64);
@@ -16715,11 +16741,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         box(0.95, 0.08, 0.95, 0x4B5563, mx, 0.12, mz, Math.PI / 4);
         box(0.6, 0.09, 0.6, 0x6B7280, mx, 0.12, mz);
       });
-      // 주차 구획선 (남쪽 인도 앞)
-      for (let x = 68; x <= 100; x += 5.4) {
-        box(0.16, 0.1, 1.5, 0xFFFFFF, x, 0.1, -26.9);
-      }
-      box(34, 0.1, 0.16, 0xFFFFFF, 84, 0.1, -26.2);
+      // V64: 주차 구획선 제거 (가장자리선과 겹쳐 지저분했음)
       // 전봇대 전선 (처짐 흉내: 구간별 얇은 박스)
       [[58, 78], [78, 98]].forEach(([x1, x2]) => {
         for (let i = 0; i < 4; i++) {
@@ -16854,9 +16876,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
       box(41.4, 0.16, 41.4, 0x7CB95C, 126, 0.0, -32);
       for (let i = 0; i < 8; i++) if (i % 2 === 0) box(5.1, 0.05, 40.8, 0x86C468, 108.6 + i * 5.1, 0.1, -32);
       // 골목 건물 앞 포장 앞마당 (지면 구멍 방지)
-      box(66, 0.1, 3.2, 0xD8D2C4, 75, 0.02, -34.2);
-      box(66, 0.1, 3.2, 0xD8D2C4, 75, 0.02, -23.8);
-      box(4.6, 0.1, 20, 0xD8D2C4, 56.9, 0.01, -24);
+      box(66, 0.1, 3.2, 0xC7D0DB, 75, 0.02, -34.2);
+      box(66, 0.1, 3.2, 0xC7D0DB, 75, 0.02, -23.8);
+      // V64: 동쪽 인도 위 겹쳐 깔리던 앞마당 평면 제거 (z-fighting 원인)
 
       // 골목길 도로 + 인도 (x 44~106, 도로 z -31~-27)
       const alleyRoad = new THREE.Mesh(new THREE.BoxGeometry(62, 0.1, 4.0),
@@ -16871,18 +16893,14 @@ Check your Browserslist config to be sure that your targets are set up correctly
         sw.receiveShadow = true;
         g.add(sw);
       });
-      // 동쪽 도로 북쪽 연장 인도 (기존 인도 x54.8~59, z -32.6~-16)
-      const eastSwExt = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.14, 17),
-        new THREE.MeshLambertMaterial({ map: makeSidewalkTexture(2, 6) }));
-      eastSwExt.position.set(56.9, 0.06, -24);
-      eastSwExt.receiveShadow = true;
-      g.add(eastSwExt);
+      // V64: 기존 동쪽 인도와 겹치던 연장 인도 제거 (같은 자리에 두 장이 깔려 있었음)
       // 도로 중앙선 대시 + 횡단보도 (골목 x=72, 공원 앞 x=101)
-      for (let x = 46; x <= 104; x += 4) { if (Math.abs(x - 72) < 3 || Math.abs(x - 101) < 3) continue; box(2.0, 0.12, 0.2, 0xFACC15, x, 0.06, -29); }
+      for (let x = 46; x <= 104; x += 4.4) { if (Math.abs(x - 72) < 3.4 || Math.abs(x - 101) < 3.4) continue; box(1.8, 0.06, 0.14, 0xFACC15, x, 0.11, -29); }
       [72, 101].forEach(cx => {
-        for (let i = 0; i < 4; i++) box(2.6, 0.12, 0.62, 0xFFFFFF, cx, 0.06, -30.4 + i * 0.95);
-        box(0.5, 0.13, 0.9, 0xFACC15, cx - 1.8, 0.07, -25.9);
-        box(0.5, 0.13, 0.9, 0xFACC15, cx + 1.8, 0.07, -32.1);
+        // V64: 얼룩말 횡단보도 (줄무늬 간격 확보, 도로 폭 z -31~-27 안에 정렬)
+        for (let i = 0; i < 4; i++) box(2.4, 0.06, 0.55, 0xFFFFFF, cx, 0.11, -30.35 + i * 0.9);
+        box(0.5, 0.07, 0.9, 0xFACC15, cx - 1.8, 0.12, -25.9);
+        box(0.5, 0.07, 0.9, 0xFACC15, cx + 1.8, 0.12, -32.1);
       });
       // 가로등 + 전봇대 (골목)
       for (let x = 50; x <= 104; x += 13.5) {
@@ -16898,11 +16916,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         box(2.4, 0.18, 0.18, 0x6B5138, x, 6.7, -32.3);
         box(2.4, 0.07, 0.07, 0x334155, x + 10, 6.85, -32.3);
       });
-      // 길 안내 표지판 (정문 앞 + 골목 꺾이는 곳)
-      box(0.2, 3.0, 0.2, 0x475569, 56.2, 1.5, -17.5);
-      v60Sign('🌳 경운공원 →', '#15803D', '#FFFFFF', 4.6, 1.0, 56.2, 3.2, -17.5, g);
-      box(0.2, 3.0, 0.2, 0x475569, 60, 1.5, -25.7);
-      v60Sign('경운공원 가는 길 →', '#15803D', '#FEF08A', 5.2, 1.0, 60, 3.2, -25.7, g);
+      // V64: 중복 안내 간판 2개 제거 — 갈림길(학원 사이 길 입구·연결로 꺾이는 곳)에만 1개씩
 
       // ---- 빌라/단독주택 ----
       const villaPalette = [0xE8DCC8, 0xDCC7AC, 0xE5E0D8, 0xD8B4A0, 0xCFC4B0, 0xE2D3BE];
@@ -17441,24 +17455,63 @@ Check your Browserslist config to be sure that your targets are set up correctly
     function v60StartRide(kind) {
       if (v60.ride) { v60EndRide(); return true; }
       if (kind === 'pslide') {
-        v60.ride = { type: kind, t: 0, dur: 1.6, startedAt: Date.now(), from: v60W(121, -34.2), to: v60W(121, -28.2) };
+        // V64: 연속 타기 콤보 (20초 안에 다시 타면 콤보 누적)
+        const nowMs = Date.now();
+        v60.slideCombo = (nowMs - v60.slideLastAt < 20000) ? v60.slideCombo + 1 : 1;
+        v60.slideLastAt = nowMs;
+        v60.ride = { type: kind, t: 0, dur: 1.6, startedAt: nowMs, from: v60W(121, -34.2), to: v60W(121, -28.2) };
         v60.ride.from.y = 2.85 * OUTDOOR_SCALE;
         v60.ride.to.y = 0.25 * OUTDOOR_SCALE;
-        showToast('🛝 경운공원 파란 미끄럼틀 출발~!');
+        showToast(v60.slideCombo >= 2 ? `🛝 미끄럼틀 ${v60.slideCombo}연속 콤보!` : '🛝 경운공원 파란 미끄럼틀 출발~!');
       } else if (kind === 'pswing') {
-        v60.ride = { type: kind, t: 0, dur: 9, startedAt: Date.now(), exit: v60W(129, -32.6) };
-        showToast('🎠 그네 타는 중! [E]를 누르면 내려요.');
+        v60.ride = { type: kind, t: 0, dur: 11, startedAt: Date.now(), exit: v60W(129, -32.6), maxH: 0 };
+        showToast('🎠 그네 높이 기록 도전! 점점 높이 올라가요. [E]를 누르면 내려요.');
       } else if (kind === 'pseesaw') {
-        v60.ride = { type: kind, t: 0, dur: 7, exit: v60W(123.8, -27.5) };
-        showToast('🎢 시소 타는 중! [E]를 누르면 내려요.');
+        v60.ride = { type: kind, t: 0, dur: 10, exit: v60W(123.8, -27.5), balance: 0 };
+        showToast('🎢 시소 균형 맞추기! 수평이 될 때 [Space]를 눌러 점수를 모아요. [E] 내리기');
+      } else if (kind === 'phorse') {
+        v60.ride = { type: kind, t: 0, dur: 8, startedAt: Date.now(), exit: v60W(118.6, -27.8), rocks: 0 };
+        showToast('🐴 스프링 흔들말 출발! [E]를 누르면 내려요.');
       }
       playSFX('boost');
       return true;
     }
+    // V64: 시소 균형 — 수평 타이밍에 Space
+    window.addEventListener('keydown', (e) => {
+      if (e.code !== 'Space' || e.repeat) return;
+      if (!v60.ride || v60.ride.type !== 'pseesaw') return;
+      const tag = e.target && e.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      e.preventDefault();
+      const tilt = Math.abs(Math.sin((Date.now() / 1000) * 2.2));
+      if (tilt < 0.22) {
+        v60.ride.balance++;
+        playSFX('correct');
+        showToast(`⚖️ 균형 성공! (${v60.ride.balance}점)`);
+      } else {
+        playSFX('kick');
+        showToast('⚖️ 아직 기울어 있어요. 수평일 때 눌러 보세요!');
+      }
+    });
     function v60EndRide() {
       const r = v60.ride;
       if (!r) return;
       v60.ride = null;
+      // V64: 기존 시설 기록·보상 (하루 상한 안에서만 별)
+      if (r.type === 'pswing' && r.maxH > 0) {
+        const h = Math.round(r.maxH * 10) / 10;
+        const isBest = h > (v60Save.swingBest || 0);
+        if (isBest) { v60Save.swingBest = h; v60Persist(); }
+        if (isBest && v60DailyReward('funDay', 'funDone', 4)) addStars(2, '그네 높이 기록');
+        setTimeout(() => showToast(`🎠 그네 최고 높이 ${h}m! (내 기록 ${v60Save.swingBest}m)`), 350);
+      } else if (r.type === 'pseesaw' && r.balance > 0) {
+        if (r.balance >= 3 && v60DailyReward('funDay', 'funDone', 4)) addStars(2, '시소 균형 맞추기');
+        setTimeout(() => showToast(`⚖️ 시소 균형 ${r.balance}점!`), 350);
+      } else if (r.type === 'pslide' && v60.slideCombo >= 3) {
+        if (v60DailyReward('funDay', 'funDone', 4)) { addStars(2, '미끄럼틀 콤보'); v60.slideCombo = 0; }
+      } else if (r.type === 'phorse') {
+        if (v60DailyReward('funDay', 'funDone', 4)) addStars(1, '스프링 흔들말');
+      }
       if (r.exit) { playerPos.copy(r.exit); playerPos.y = 0; }
       else if (r.to) { playerPos.set(r.to.x, 0, r.to.z + 1.2); }
       playerVelY = 0;
@@ -17523,6 +17576,81 @@ Check your Browserslist config to be sure that your targets are set up correctly
           if (first) addStars(1, '자연 관찰 도감');
           if (total >= V60_NATURE.length && first) setTimeout(() => showToast('🏆 자연 관찰 도감을 모두 채웠어요!'), 500);
         } }]);
+      return true;
+    }
+    // V64: 지금 있는 공원 시설 더 즐기기 (새 구조물 없이 상호작용 강화)
+    function v64DuckFeed() {
+      spawnHearts(v60W(140, -44), 10);
+      spawnConfetti(v60W(140, -43), 12);
+      playSFX('pickup');
+      if (v60DailyReward('funDay', 'funDone', 4)) addStars(1, '오리 먹이 주기');
+      v60Modal('🦆', '연못 오리 먹이 주기', '오리들이 쪼르르 헤엄쳐 와서 먹이를 먹어요. 빵 대신 오리 전용 먹이를 주는 게 오리 건강에 좋아요!',
+        [{ label: '🦆 오리야, 맛있게 먹어!', onClick: () => { v60CloseModal(); if (typeof playEmote === 'function') playEmote('wave', false); } }]);
+      return true;
+    }
+    function v64TreeFruit() {
+      spawnConfetti(v60W(118, -42), 22);
+      playSFX('chest');
+      const got = Math.random() < 0.55;
+      if (got) v53GrantItem('pettoy', 1);
+      if (v60DailyReward('funDay', 'funDone', 4)) addStars(1, '나무 열매·잎 잡기');
+      v60Modal('🌳', '느티나무 흔들기', got ? '우수수! 열매와 잎이 떨어졌어요. 펫 간식·장난감을 얻었어요!' : '잎사귀가 눈처럼 날려요. 한 장 잡아 보세요!',
+        [{ label: '🍃 잎 잡았다!', onClick: () => v60CloseModal() }]);
+      return true;
+    }
+    function v64GazeboStory() {
+      const p = v60W(137, -40);
+      playerPos.set(p.x, 0, p.z);
+      playerMesh.position.copy(playerPos);
+      const v = v53NearestVillager(30);
+      const stories = [
+        '옛날에 이 공원 느티나무 아래에서 마을 사람들이 모여 이야기를 나눴대요.',
+        '경운공원 연못 오리들은 겨울에도 여기서 지낸대요. 물이 얼면 미끄럼을 타요!',
+        '공원 놀이터 미끄럼틀은 비 온 뒤에 더 빨리 내려간다는 소문이 있어요.'
+      ];
+      const story = stories[Math.floor(Math.random() * stories.length)];
+      playSFX('pickup');
+      if (v) {
+        const key = 'gazebo_' + v.id;
+        if (v52Save.giftDay[key] !== v52Today()) {
+          v52Save.giftDay[key] = v52Today();
+          v52Save.hearts[v.id] = (v52Save.hearts[v.id] || 0) + 1;
+          v52Persist();
+          spawnHearts(v.pos, 12);
+        }
+      }
+      v60Modal('🏯', '정자에서 이야기 듣기', `${v ? v.icon + ' ' + v.name + '와 함께 정자에 앉았어요.\n' : ''}“${story}”`,
+        [{ label: '😊 재미있는 이야기예요!', onClick: () => v60CloseModal() }]);
+      return true;
+    }
+    function v64SkyWatch() {
+      const shapes = [['☁️', '토끼'], ['☁️', '배'], ['☁️', '고래'], ['☁️', '아이스크림']];
+      const pick = shapes[Math.floor(Math.random() * shapes.length)];
+      playSFX('pickup');
+      v60Modal('🪑', '벤치에 앉아 하늘 보기', `구름이 천천히 흘러가요. 저 구름, ${pick[1]} 모양 같지 않나요?`,
+        [{ label: `${pick[0]} ${pick[1]} 닮았어요!`, onClick: () => {
+            v60CloseModal();
+            if (v60DailyReward('funDay', 'funDone', 4)) addStars(1, '하늘 구름 찾기');
+          } },
+         { label: '☁️ 다른 모양 같아요', onClick: () => v60CloseModal() }]);
+      return true;
+    }
+    function v64SandDig() {
+      spawnConfetti(playerPos, 14);
+      playSFX('chest');
+      const found = Math.random() < 0.5;
+      if (found) v53GrantItem('card', 1);
+      if (v60DailyReward('funDay', 'funDone', 4)) addStars(1, '모래놀이 보물 파기');
+      v60Modal('🏖️', '모래놀이터 파기', found ? '모래 속에서 반짝이는 퀴즈 카드를 찾았어요!' : '조개껍데기 모양 돌을 찾았어요. 모래성을 쌓아 볼까요?',
+        [{ label: '🏰 모래성 완성!', onClick: () => v60CloseModal() }]);
+      return true;
+    }
+    const V64_PARKRUN_CPS = [[126, -14.8], [143.2, -29], [126, -49.2], [108.8, -29]];
+    function v64StartParkRun() {
+      v60.parkRun = { idx: 0, startedAt: Date.now() };
+      v60SetGuide(V64_PARKRUN_CPS[0][0], V64_PARKRUN_CPS[0][1], '🏃 산책로 달리기 1/4');
+      showToast('🏃 산책로 한 바퀴 달리기 시작! 표시를 따라 달려 보세요.');
+      playSFX('boost');
       return true;
     }
     // ⑨ 피크닉·벤치 쉼터
@@ -17801,6 +17929,14 @@ Check your Browserslist config to be sure that your targets are set up correctly
       v60AddInteract('season', '[E] 🍂 공원 계절 바꾸기', 126, -46.8, 4.4);
       v60AddInteract('relay', '[E] 🏃 학교→공원 릴레이 시작', 41, 6.5, 4.4);
       v60AddInteract('quizwalk', '[E] ❓ 길 위 퀴즈 산책 시작', 56.2, -15.4, 4.2);
+      // V64: 기존 시설 즐길거리 강화
+      v60AddInteract('ride', '[E] 🐴 스프링 흔들말 타기', 118.6, -27.6, 3.8, { rideKind: 'phorse' });
+      v60AddInteract('duckfeed', '[E] 🦆 연못 오리 먹이 주기', 137.5, -40.5, 4.2);
+      v60AddInteract('treefruit', '[E] 🌳 느티나무 흔들어 열매·잎 잡기', 118, -39.8, 4.2);
+      v60AddInteract('gazebo', '[E] 🏯 정자에서 주민과 이야기하기', 137, -36.2, 4.4);
+      v60AddInteract('skywatch', '[E] 🪑 벤치에 앉아 하늘 보기', 138, -27.2, 3.8);
+      v60AddInteract('sanddig', '[E] 🏖️ 모래놀이터에서 보물 파기', 123.8, -38.6, 3.8);
+      v60AddInteract('parkrun', '[E] 🏃 산책로 한 바퀴 달리기 시작', 108.8, -26.4, 4.2);
     }
     function v60HandleInteract(item) {
       if (!item || !item.type || !item.type.startsWith('v60_')) return false;
@@ -17821,6 +17957,12 @@ Check your Browserslist config to be sure that your targets are set up correctly
       else if (kind === 'season') v60OpenSeason();
       else if (kind === 'relay') v60StartRelay();
       else if (kind === 'quizwalk') v60StartQuizWalk();
+      else if (kind === 'duckfeed') v64DuckFeed();
+      else if (kind === 'treefruit') v64TreeFruit();
+      else if (kind === 'gazebo') v64GazeboStory();
+      else if (kind === 'skywatch') v64SkyWatch();
+      else if (kind === 'sanddig') v64SandDig();
+      else if (kind === 'parkrun') v64StartParkRun();
       return true;
     }
     function v60GuideBanner() {
@@ -17907,8 +18049,10 @@ Check your Browserslist config to be sure that your targets are set up correctly
       const t = nowMs / 1000;
       v61UpdateOccluders(rdt);
       // 놀이기구 애니메이션
+      const _swingAmp = (v60.ride && v60.ride.type === 'pswing')
+        ? Math.min(0.95, 0.35 + (Date.now() - v60.ride.startedAt) / 1000 * 0.07) : 0.08;
       if (v60.swingPivot) v60.swingPivot.rotation.x = (v60.ride && v60.ride.type === 'pswing')
-        ? Math.sin(t * 2.4) * 0.62 : Math.sin(t * 1.1) * 0.08;
+        ? Math.sin(t * 2.4) * _swingAmp : Math.sin(t * 1.1) * 0.08;
       if (v60.seesawPivot) v60.seesawPivot.rotation.z = (v60.ride && v60.ride.type === 'pseesaw')
         ? Math.sin(t * 2.2) * 0.24 : Math.sin(t * 0.7) * 0.05;
       if (v60.walkerL) v60.walkerL.rotation.x = Math.sin(t * 2.6) * 0.42;
@@ -17929,11 +18073,20 @@ Check your Browserslist config to be sure that your targets are set up correctly
           playerMesh.position.copy(playerPos);
           if (p >= 1) { v60EndRide(); showToast('🛝 미끄럼틀 도착!'); }
         } else if (r.type === 'pswing') {
-          const ang = Math.sin(t * 2.4) * 0.62;
+          const amp = Math.min(0.95, 0.35 + r.t * 0.07);
+          const ang = Math.sin(t * 2.4) * amp;
           const seat = v60W(129, -35);
           playerPos.set(seat.x, 3.65 * OUTDOOR_SCALE - Math.cos(ang) * 2.72 * OUTDOOR_SCALE, seat.z + Math.sin(ang) * 2.72 * OUTDOOR_SCALE);
           playerMesh.position.copy(playerPos);
+          r.maxH = Math.max(r.maxH || 0, playerPos.y / OUTDOOR_SCALE);
           if (r.t >= r.dur) v60EndRide();
+        } else if (r.type === 'phorse') {
+          const c = v60W(118.6, -29.6);
+          const rock = Math.sin(t * 3.4) * 0.22;
+          playerPos.set(c.x, 1.45 * OUTDOOR_SCALE + Math.abs(Math.sin(t * 3.4)) * 0.18 * OUTDOOR_SCALE, c.z);
+          playerMesh.position.copy(playerPos);
+          playerMesh.rotation.x = rock;
+          if (r.t >= r.dur) { playerMesh.rotation.x = 0; v60EndRide(); }
         } else if (r.type === 'pseesaw') {
           const ang = Math.sin(t * 2.2) * 0.24;
           const c = v60W(126, -27.5);
@@ -17987,6 +18140,32 @@ Check your Browserslist config to be sure that your targets are set up correctly
           v53GrantItem(Math.random() < 0.5 ? 'hint' : 'pettoy', 1);
         }
         showToast(`🛍️ ${e.item} 배달 완료! ${e.toName}에서 고맙다고 전해 달래요.`);
+      }
+      // V64: 산책로 달리기 체크포인트
+      if (v60.parkRun) {
+        const cp = V64_PARKRUN_CPS[v60.parkRun.idx];
+        const elapsed = (Date.now() - v60.parkRun.startedAt) / 1000;
+        if (cp && v60DistL(cp[0], cp[1]) < 6) {
+          v60.parkRun.idx++;
+          playSFX('pickup');
+          if (v60.parkRun.idx >= V64_PARKRUN_CPS.length) {
+            const secs = Math.round(elapsed * 10) / 10;
+            v60.parkRun = null;
+            v60SetGuide(null);
+            if (!v60Save.parkRunBest || secs < v60Save.parkRunBest) { v60Save.parkRunBest = secs; v60Persist(); }
+            spawnConfetti(playerPos, 26);
+            if (v60DailyReward('funDay', 'funDone', 4)) addStars(2, '산책로 한 바퀴 달리기');
+            showToast(`🏃 산책로 한 바퀴 완주! ${secs}초 (최고 ${v60Save.parkRunBest}초)`);
+          } else {
+            const ncp = V64_PARKRUN_CPS[v60.parkRun.idx];
+            v60SetGuide(ncp[0], ncp[1], `🏃 산책로 달리기 ${v60.parkRun.idx + 1}/4`);
+            showToast(`🏃 체크포인트 통과! (${elapsed.toFixed(1)}초)`);
+          }
+        } else if (elapsed > 240) {
+          v60.parkRun = null;
+          v60SetGuide(null);
+          showToast('🏃 산책로 달리기가 끝났어요. 다시 도전해 보세요!');
+        }
       }
       // 릴레이 체크포인트
       if (v60.relay) {
