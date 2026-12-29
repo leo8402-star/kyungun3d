@@ -904,7 +904,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                 <span id="hud-zone-name" class="font-game text-xs sm:text-base text-slate-800 leading-tight">야외 운동장</span>
                 <span id="hud-room-tag" class="text-[10px] font-bold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-md">방 101</span>
                 <span id="hud-net-status" class="text-[10px] font-bold bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-md">연결 중</span>
-                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v73</span>
+                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v74</span>
               </div>
               <div class="text-[10px] sm:text-[11px] font-bold text-slate-500">
                 현재 구역 <span id="hud-zone-count" class="text-sky-600">1</span>명 / 방 전체 <span id="hud-total-count" class="text-emerald-600">1</span>명
@@ -3859,7 +3859,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
       const isT = !!ud.isTeacher;
       const baseX = isT ? 1.50 : 1.12; // V72: 캐릭터 크기 약 12% 확대
       const baseY = isT ? 1.51 : 1.12;
-      const mul = getSizeMultiplier(sizeMode || 'normal');
+      let mul = getSizeMultiplier(sizeMode || 'normal');
+      if (isT && sizeMode === 'giant') mul *= 1.3; // V74: 선생님 거인화만 현재의 1.3배
       mesh.scale.set(baseX * mul, baseY * mul, baseX * mul);
       const showO = !!isOrangutan && !!ud.orangutanGroup;
       if (isMonkey && !ud.monkeyGroup && typeof createMonkeyGroup === 'function') {
@@ -3870,6 +3871,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       }
       const showM = !!isMonkey && !!ud.monkeyGroup;
       if (ud.monkeyGroup) {
+        ud.monkeyGroup.scale.setScalar((1.15 / 1.12) * (isT ? 1.3 : 1)); // V74: 선생님 오랑우탄 변신만 1.3배 (학생·오랑이 주민 그대로)
         ud.monkeyGroup.visible = showM && !showO;
         if (showM && ud.monkeyParts) {
           const mp = ud.monkeyParts;
@@ -4358,7 +4360,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     const canvas = document.getElementById('game-canvas');
     let renderer;
     try {
-      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'default' });
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', stencil: false }); // V74
     } catch (e) {
       if (window.__kwShowLoadError) window.__kwShowLoadError();
       throw e;
@@ -9116,17 +9118,20 @@ Check your Browserslist config to be sure that your targets are set up correctly
       const fps = _v50FpsFrames * 1000 / elapsed;
       _v50FpsSince = nowMs;
       _v50FpsFrames = 0;
-      if (fps >= 28) { _v50LowWindows = 0; return; }
+      if (fps >= 24) { _v50LowWindows = 0; return; } // V74: 그래픽 유지 우선, 쉽게 하향하지 않음
       _v50LowWindows++;
-      if (fps >= 15 && _v50LowWindows < 2) return; // V51: 연속 2회 낮을 때만 하향
+      if (_v50LowWindows < 2) return; // V74: 연속 2회(6초) 낮을 때만 하향
       _v50LowWindows = 0;
       _v50PerfStage++;
       const caps = [1.0, 0.85, 0.7];
       window.__v50PrCap = caps[_v50PerfStage - 1];
       if (_v50PerfStage >= 2) window.__v50LowFx = true;
       try {
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.__v50PrCap));
-        renderer.setSize(window.innerWidth, window.innerHeight);
+        const _newPr = Math.min(window.devicePixelRatio || 1, window.__v50PrCap);
+        if (Math.abs(renderer.getPixelRatio() - _newPr) > 0.001) { // V74: 같은 비율이면 캔버스 재할당(버벅임) 생략
+          renderer.setPixelRatio(_newPr);
+          renderer.setSize(window.innerWidth, window.innerHeight);
+        }
       } catch (e) {}
       if (!_v50PerfToasted) {
         _v50PerfToasted = true;
@@ -9141,7 +9146,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     // V51: 정적 배경 메시 병합 (디테일 유지, 메시/드로우콜 절감)
     // 동적 오브젝트(캐릭터·동물·공·포털·보물·놀이기구·피아노 건반·마커 등)는 제외
     // =========================================================================
-    function v51MergeStaticMeshes(detailMeshes) {
+    function v51MergeStaticMeshes(detailMeshes, extraDynamicRoots, opaqueOnly) { // V74: 2차 병합 옵션
       const dynamicRoots = new Set();
       const addRoot = (o) => { if (o) dynamicRoots.add(o); };
       animatedObjects.forEach(o => addRoot(o.mesh));
@@ -9158,6 +9163,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       if (dogObj) addRoot(dogObj.mesh);
       if (catObj) addRoot(catObj.mesh);
       addRoot(gymRedBot); addRoot(outdoorSoccerBall); addRoot(gymBall);
+      if (extraDynamicRoots) extraDynamicRoots.forEach(addRoot); // V74
       const isDynamic = (mesh) => {
         for (let p = mesh; p; p = p.parent) {
           if (dynamicRoots.has(p)) return true;
@@ -9179,19 +9185,23 @@ Check your Browserslist config to be sure that your targets are set up correctly
       scene.updateMatrixWorld(true);
       const groups = new Map();
       candidates.forEach(mesh => {
-        if (!mesh.isMesh || isDynamic(mesh)) return;
+        if (!mesh.isMesh || mesh.isInstancedMesh || isDynamic(mesh)) return; // V74: 인스턴스는 병합 제외
         const mat = mesh.material;
         if (!mat || Array.isArray(mat) || mat.map) return;
+        if (opaqueOnly && mat.transparent) return; // V74: 2차 병합은 불투명만 (정렬·페이드 보존)
+        if (typeof v61Occluders !== 'undefined' && v61Occluders.some(o => o.mats.includes(mat))) return; // V74: 페이드 재질 보존
+        if (window.__v74SecondMerge && typeof v60 !== 'undefined' && v60 && ((v60.canopyMats && v60.canopyMats.includes(mat)) || (v60.canopyMesh && v60.canopyMesh.material === mat) || (v60.leaves && v60.leaves.material === mat))) return; // V74: 계절 색 재질 보존
         if (!mat.isMeshLambertMaterial && !mat.isMeshBasicMaterial) return;
         if (mat.isMeshLambertMaterial && mat.emissive && mat.emissive.getHex() !== 0) return;
         const geo = mesh.geometry;
-        if (!geo || !geo.attributes.position || !geo.attributes.normal || !geo.attributes.uv) return;
+        if (!geo || !geo.attributes.position || !geo.attributes.normal) return; // V74: uv 없는 병합 스펙도 허용
         const parent = mergeParentOf(mesh);
         if (!parent) return;
         // 공간 구획별로 나눠 병합해 화면 밖 덩어리는 컬링되게 한다
         const _rel = new THREE.Matrix4().multiplyMatrices(
           new THREE.Matrix4().copy(parent.matrixWorld).invert(), mesh.matrixWorld);
-        const _chunk = Math.floor(_rel.elements[12] / 20) + ',' + Math.floor(_rel.elements[14] / 20);
+        const _cs = opaqueOnly ? 4 : 20; // V74: 2차 병합은 작은 청크로 컬링 유지
+        const _chunk = Math.floor(_rel.elements[12] / _cs) + ',' + Math.floor(_rel.elements[14] / _cs);
         const key = [parent.uuid, _chunk, mat.type, mat.transparent ? 1 : 0, mat.opacity,
           mat.depthWrite ? 1 : 0, mat.side, mesh.renderOrder,
           mesh.castShadow ? 1 : 0, mesh.receiveShadow ? 1 : 0].join('|');
@@ -9209,6 +9219,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           nm.getNormalMatrix(rel);
           let geo = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry;
           const p = geo.attributes.position, n = geo.attributes.normal, t = geo.attributes.uv;
+          const vc = geo.attributes.color; // V74: 정점 색상 보존
           const c = mesh.material.color;
           const v = new THREE.Vector3(), nv = new THREE.Vector3();
           for (let i = 0; i < p.count; i++) {
@@ -9216,8 +9227,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
             pos.push(v.x, v.y, v.z);
             nv.fromBufferAttribute(n, i).applyMatrix3(nm).normalize();
             nor.push(nv.x, nv.y, nv.z);
-            uv.push(t.getX(i), t.getY(i));
-            col.push(c.r, c.g, c.b);
+            uv.push(t ? t.getX(i) : 0, t ? t.getY(i) : 0);
+            if (vc) col.push(vc.getX(i) * c.r, vc.getY(i) * c.g, vc.getZ(i) * c.b);
+            else col.push(c.r, c.g, c.b);
           }
           if (geo !== mesh.geometry) geo.dispose();
         });
@@ -12701,7 +12713,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     }
 
     const _projVec = new THREE.Vector3();
-    function projectLabel(worldPos, labelEl, visible) {
+    function projectLabel(worldPos, labelEl, visible, yOffOverride) { // V74
       if (!visible || !state.started) {
         if (labelEl._lastVisible !== false) {
           labelEl.style.display = 'none';
@@ -12709,7 +12721,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         }
         return;
       }
-      const yOff = (labelEl.dataset && labelEl.dataset.role === 'teacher') ? 4.18 : 2.95; // V72: 커진 키 반영
+      const yOff = (typeof yOffOverride === 'number') ? yOffOverride : ((labelEl.dataset && labelEl.dataset.role === 'teacher') ? 4.18 : 2.95); // V72/V74
       _projVec.set(worldPos.x, worldPos.y + yOff, worldPos.z);
       _projVec.project(camera);
       if (_projVec.z > 1) {
@@ -14679,7 +14691,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         const fx = -Math.sin(fpYaw), fz = -Math.cos(fpYaw);
         const rx = Math.cos(fpYaw), rz = -Math.sin(fpYaw);
         const effSzFp = getEffectiveSizeMode();
-        const scFp = effSzFp === 'giant' ? 1.5 : (effSzFp === 'mini' ? 0.62 : 1.0);
+        const scFp = effSzFp === 'giant' ? ((state.role === 'teacher') ? 1.8 : 1.5) : (effSzFp === 'mini' ? 0.62 : 1.0); // V74: 선생님 거인 카메라
         if (playerMesh) {
           playerMesh.visible = true;
           if (!moving) {
@@ -14752,16 +14764,16 @@ Check your Browserslist config to be sure that your targets are set up correctly
         _fpCamLook.y += (lookTY - _fpCamLook.y) * 0.22;
         _fpCamLook.z += (lookTZ - _fpCamLook.z) * 0.22;
         camera.lookAt(_fpCamLook.x, _fpCamLook.y, _fpCamLook.z);
-        projectLabel(playerPos, myLabelEl, true);
+        projectLabel(playerPos, myLabelEl, true, (state.role === 'teacher' && getEffectiveSizeMode() === 'giant') ? 9.65 : ((state.role === 'teacher' && isEffectiveMonkey()) ? 3.8 : undefined)); // V74
       } else {
         if (playerMesh && !playerMesh.visible) playerMesh.visible = true;
         const camOff = state.zone === 'outdoor' ? _tmpCamOffsetOut : _tmpCamOffsetIn;
         const effSz = getEffectiveSizeMode();
-        const camScale = effSz === 'mini' ? 0.68 : (effSz === 'giant' ? 1.22 : 1.0);
+        const camScale = effSz === 'mini' ? 0.68 : (effSz === 'giant' ? ((state.role === 'teacher') ? 1.46 : 1.22) : 1.0); // V74
         _tmpTargetCam.set(playerPos.x + camOff.x * camScale, playerPos.y + camOff.y * camScale, playerPos.z + camOff.z * camScale);
         camera.position.lerp(_tmpTargetCam, 0.08);
         camera.lookAt(playerPos.x, playerPos.y + (effSz === 'mini' ? 0.7 : 1.2), playerPos.z - 1);
-        projectLabel(playerPos, myLabelEl, true);
+        projectLabel(playerPos, myLabelEl, true, (state.role === 'teacher' && getEffectiveSizeMode() === 'giant') ? 9.65 : ((state.role === 'teacher' && isEffectiveMonkey()) ? 3.8 : undefined)); // V74
       }
       // V57: 1인칭(등뒤) 모드에서만 FOV 54로 개방감 확보, 전환 시 부드럽게 복귀
       {
@@ -14840,7 +14852,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
             }
           }
         }
-        projectLabel(rp.mesh.position, rp.labelEl, sameZone);
+        projectLabel(rp.mesh.position, rp.labelEl, sameZone, (rp.data.role === 'teacher' && rp.data.heroSize === 'giant') ? 9.65 : ((rp.data.role === 'teacher' && rp.data.isMonkey) ? 3.8 : undefined)); // V74
       });
 
       // Periodic State Sync
@@ -17064,26 +17076,28 @@ Check your Browserslist config to be sure that your targets are set up correctly
             v.bubbleUntil = nowMs + 6000;
             v.nextBubbleAt = nowMs + 42000 + Math.random() * 20000;
           }
-          if (!near || nowMs >= v.bubbleUntil) v.bubbleEl.style.display = 'none';
+          if (!near || nowMs >= v.bubbleUntil) { if (v.bubbleEl._d !== 'none') { v.bubbleEl.style.display = 'none'; v.bubbleEl._d = 'none'; } }
           else {
             _projVec.set(v.pos.x, v.pos.y + 5.1, v.pos.z).project(camera);
-            if (_projVec.z > 1 || _projVec.x < -1.05 || _projVec.x > 1.05 || _projVec.y < -1.05 || _projVec.y > 1.05) v.bubbleEl.style.display = 'none';
+            if (_projVec.z > 1 || _projVec.x < -1.05 || _projVec.x > 1.05 || _projVec.y < -1.05 || _projVec.y > 1.05) { if (v.bubbleEl._d !== 'none') { v.bubbleEl.style.display = 'none'; v.bubbleEl._d = 'none'; } }
             else {
-              v.bubbleEl.style.display = 'block';
-              v.bubbleEl.style.transform = `translate3d(${Math.round((_projVec.x * 0.5 + 0.5) * window.innerWidth)}px, ${Math.round((-_projVec.y * 0.5 + 0.5) * window.innerHeight)}px, 0) translate(-50%, -100%)`;
+              if (v.bubbleEl._d !== 'block') { v.bubbleEl.style.display = 'block'; v.bubbleEl._d = 'block'; }
+              const _bt = `translate3d(${Math.round((_projVec.x * 0.5 + 0.5) * window.innerWidth)}px, ${Math.round((-_projVec.y * 0.5 + 0.5) * window.innerHeight)}px, 0) translate(-50%, -100%)`;
+              if (v.bubbleEl._t !== _bt) { v.bubbleEl.style.transform = _bt; v.bubbleEl._t = _bt; }
             }
           }
         }
         if (v.labelEl) {
           // V53: 이름표를 머리 위(확대 반영)에, 화면 밖/뒤쪽이면 숨김
           const showLbl = outdoor && state.started && Math.hypot(playerPos.x - v.pos.x, playerPos.z - v.pos.z) < 60;
-          if (!showLbl) { v.labelEl.style.display = 'none'; }
+          if (!showLbl) { if (v.labelEl._d !== 'none') { v.labelEl.style.display = 'none'; v.labelEl._d = 'none'; } }
           else {
             _projVec.set(v.pos.x, v.pos.y + 3.9, v.pos.z).project(camera);
-            if (_projVec.z > 1 || _projVec.x < -1.05 || _projVec.x > 1.05 || _projVec.y < -1.05 || _projVec.y > 1.05) v.labelEl.style.display = 'none';
+            if (_projVec.z > 1 || _projVec.x < -1.05 || _projVec.x > 1.05 || _projVec.y < -1.05 || _projVec.y > 1.05) { if (v.labelEl._d !== 'none') { v.labelEl.style.display = 'none'; v.labelEl._d = 'none'; } }
             else {
-              v.labelEl.style.display = 'block';
-              v.labelEl.style.transform = `translate3d(${Math.round((_projVec.x * 0.5 + 0.5) * window.innerWidth)}px, ${Math.round((-_projVec.y * 0.5 + 0.5) * window.innerHeight)}px, 0) translate(-50%, -100%)`;
+              if (v.labelEl._d !== 'block') { v.labelEl.style.display = 'block'; v.labelEl._d = 'block'; }
+              const _lt = `translate3d(${Math.round((_projVec.x * 0.5 + 0.5) * window.innerWidth)}px, ${Math.round((-_projVec.y * 0.5 + 0.5) * window.innerHeight)}px, 0) translate(-50%, -100%)`;
+              if (v.labelEl._t !== _lt) { v.labelEl.style.transform = _lt; v.labelEl._t = _lt; }
             }
           }
         }
@@ -17104,11 +17118,12 @@ Check your Browserslist config to be sure that your targets are set up correctly
         }
       }
       // 곤충 비행
+      const _now52 = Date.now(); // V74: 프레임당 1회만
       v52Bugs.forEach(bug => {
-        const alive = bug.respawnAt <= Date.now();
+        const alive = bug.respawnAt <= _now52;
         bug.mesh.visible = outdoor && alive;
         if (!outdoor || !alive) return;
-        const flee = bug.fleeUntil > Date.now() ? 3.2 : 1;
+        const flee = bug.fleeUntil > _now52 ? 3.2 : 1;
         const t = nowMs / 1000 * flee + bug.phase;
         bug.pos.set(
           bug.center.x + Math.sin(t * 0.7) * 3.4,
@@ -17119,10 +17134,10 @@ Check your Browserslist config to be sure that your targets are set up correctly
         bug.wings.rotation.z = Math.sin(nowMs / 45 + bug.phase) * 0.55;
       });
       // 광석·화석 재생성 표시
-      V52_ORES.forEach(o => { if (o._wasDepleted && o.respawnAt <= Date.now()) { o._wasDepleted = false; v52OreMatrix(o, 1); } if (o.respawnAt > Date.now()) o._wasDepleted = true; });
-      V52_FOSSIL_SPOTS.forEach(s => { if (s._wasDepleted && s.respawnAt <= Date.now()) { s._wasDepleted = false; v52FossilMatrix(s); } if (s.respawnAt > Date.now()) s._wasDepleted = true; });
+      V52_ORES.forEach(o => { if (o._wasDepleted && o.respawnAt <= _now52) { o._wasDepleted = false; v52OreMatrix(o, 1); } if (o.respawnAt > _now52) o._wasDepleted = true; });
+      V52_FOSSIL_SPOTS.forEach(s => { if (s._wasDepleted && s.respawnAt <= _now52) { s._wasDepleted = false; v52FossilMatrix(s); } if (s.respawnAt > _now52) s._wasDepleted = true; });
       // 핫바·하이라이트
-      const hotbar = document.getElementById('v52-hotbar');
+      const hotbar = v52Tick._hotbar || (v52Tick._hotbar = document.getElementById('v52-hotbar')); // V74: 캐시
       const showBar = !!(state.started && outdoor && v52InBuildArea(2.5));
       if (hotbar && hotbar.classList.contains('hidden') === showBar) hotbar.classList.toggle('hidden', !showBar);
       if (v52Highlight) {
@@ -19019,6 +19034,14 @@ Check your Browserslist config to be sure that your targets are set up correctly
       ctx.beginPath(); ctx.arc(px, pz, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
     const _v60Dummy = (typeof THREE !== 'undefined') ? new THREE.Object3D() : null;
+    // V74: 모달 열림 여부 200ms 캐시 (매 프레임 querySelector 방지)
+    let _v74ModalAt = 0, _v74ModalOpen = false;
+    function v74ModalOpen() {
+      const n = performance.now();
+      if (n - _v74ModalAt > 200) { _v74ModalAt = n; _v74ModalOpen = !!document.querySelector('.modal-backdrop.is-open'); }
+      return _v74ModalOpen;
+    }
+
     function v60Tick(nowMs, dt) {
       const _nowReal = Date.now();
       const rdt = Math.min(0.25, Math.max(0.001, (_nowReal - (v60.lastReal || _nowReal)) / 1000));
@@ -19173,7 +19196,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         }
       }
       // 퀴즈 산책 지점 도착
-      if (v60.quizWalk && !document.querySelector('.modal-backdrop.is-open')) {
+      if (v60.quizWalk && !v74ModalOpen()) {
         const p = v60.quizWalk.points[v60.quizWalk.idx];
         if (p && v60DistL(p[0], p[1]) < 5.5) v60QuizWalkQuestion();
       }
@@ -19231,7 +19254,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       // 길고양이: 랜덤 등장 + 따라오기
       const cat = v60.cat;
       if (cat) {
-        if (!cat.active && (v60InAlley() || v60InPark()) && Date.now() > v60.catNextAt && !document.querySelector('.modal-backdrop.is-open')) {
+        if (!cat.active && (v60InAlley() || v60InPark()) && Date.now() > v60.catNextAt && !v74ModalOpen()) {
           if (v60SpawnCat(false)) v60.catNextAt = Date.now() + 120000 + Math.random() * 120000;
         }
         if (cat.active) {
@@ -19360,6 +19383,52 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
     try { v52Init(); } catch (e) { console.warn('V52 init skipped:', e); }
     try { v60Init(); } catch (e) { console.warn('V60 init skipped:', e); }
+
+    // V74: 그래픽 유지 최적화 — v52/v60 정적 메시 2차 병합 + 정적 행렬 고정
+    try {
+      const _dyn = [];
+      const _addDyn = (o) => { if (o) _dyn.push(o); };
+      V52_VILLAGERS.forEach(v => _addDyn(v.mesh));
+      v52Bugs.forEach(b => _addDyn(b.mesh));
+      if (v60.cat) _addDyn(v60.cat.mesh);
+      v60.treasures.forEach(t => _addDyn(t.mesh));
+      v60.trash.forEach(t => _addDyn(t.group || t.mesh));
+      _addDyn(v60.leaves); _addDyn(v60.swingPivot); _addDyn(v60.seesawPivot);
+      _addDyn(v60.walkerL); _addDyn(v60.walkerR); _addDyn(v60.twister);
+      _addDyn(v52Highlight); _addDyn(v54PlotBorders); _addDyn(v54MyPlotFrame);
+      if (typeof v58Enc !== 'undefined' && v58Enc) _addDyn(v58Enc.group);
+      _addDyn(playerMesh); _addDyn(petSparrow);
+      window.__v74SecondMerge = true;
+      const _merged2 = v51MergeStaticMeshes([], _dyn, true);
+      // 정적 서브트리 행렬 고정: 동적 루트를 포함하지 않는 노드는 매 프레임 행렬 재계산 생략
+      const _dynSet = new Set(_dyn);
+      animatedObjects.forEach(o => _dynSet.add(o.mesh));
+      pianoKeyMeshes.forEach(m => _dynSet.add(m));
+      trackCheckpointRings.forEach(cp => _dynSet.add(cp.mesh));
+      activeTreasureSpots.forEach(t => _dynSet.add(t.mesh));
+      trashItems.forEach(t => _dynSet.add(t.group));
+      if (playgroundRefs.swingPivot) _dynSet.add(playgroundRefs.swingPivot);
+      if (playgroundRefs.seesawPivot) _dynSet.add(playgroundRefs.seesawPivot);
+      wavingFlags.forEach(f => _dynSet.add(f.mesh));
+      driftingClouds.forEach(c => _dynSet.add(c.mesh));
+      libBookMeshes.forEach(b => _dynSet.add(b.group));
+      gymNetMeshes.forEach(m => _dynSet.add(m));
+      Object.values(zoneInteractables).forEach(list => list.forEach(it => { if (it.group) _dynSet.add(it.group); if (it.mesh) _dynSet.add(it.mesh); }));
+      if (dogObj) _dynSet.add(dogObj.mesh);
+      if (catObj) _dynSet.add(catObj.mesh);
+      _dynSet.add(gymRedBot); _dynSet.add(outdoorSoccerBall); _dynSet.add(gymBall);
+      flyingSparrows.forEach(sp => _dynSet.add(sp.mesh));
+      let _frozen = 0;
+      const _freezeWalk = (node) => {
+        let hasDyn = _dynSet.has(node) || !!(node.userData && (node.userData.bodyGroup || node.userData.head || node.userData.leftWing || node.userData.pianoNoteIdx !== undefined || node.userData.isRemotePlayer || node.userData.charKind));
+        node.children.forEach(ch => { if (_freezeWalk(ch)) hasDyn = true; });
+        if (!hasDyn && node.matrixAutoUpdate) { node.updateMatrix(); node.matrixAutoUpdate = false; _frozen++; }
+        return hasDyn;
+      };
+      Object.values(zoneGroups).forEach(g => _freezeWalk(g));
+      scene.updateMatrixWorld(true);
+      window.__v74Perf = { merged2: _merged2, frozen: _frozen };
+    } catch (e) { console.warn('V74 static optimize skipped:', e); }
 
 
     // =========================================================================
