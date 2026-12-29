@@ -882,7 +882,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                 <span id="hud-zone-name" class="font-game text-xs sm:text-base text-slate-800 leading-tight">야외 운동장</span>
                 <span id="hud-room-tag" class="text-[10px] font-bold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-md">방 101</span>
                 <span id="hud-net-status" class="text-[10px] font-bold bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-md">연결 중</span>
-                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v58</span>
+                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v59</span>
               </div>
               <div class="text-[10px] sm:text-[11px] font-bold text-slate-500">
                 현재 구역 <span id="hud-zone-count" class="text-sky-600">1</span>명 / 방 전체 <span id="hud-total-count" class="text-emerald-600">1</span>명
@@ -1634,7 +1634,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
             <button id="btn-gm-reset-soccer" type="button" class="btn-voxel py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-game text-xs">⚽ 축구 점수 초기화</button>
             <button id="btn-gm-reset-basket" type="button" class="btn-voxel py-2.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-white font-game text-xs">🏀 농구 점수 초기화</button>
           </div>
-          <button id="btn-gm-purge-ghosts" type="button" class="btn-voxel w-full py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-game text-xs mb-1.5">👻 유령 접속자 즉시 정리 (45초↑ 만료)</button>
+          <button id="btn-gm-purge-ghosts" type="button" class="btn-voxel w-full py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-game text-xs mb-1.5">🧹 유령 접속자 정리 (60초↑ 만료)</button>
           <button id="btn-gm-kick-others" type="button" class="btn-voxel w-full py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-game text-xs mb-1.5">🧹 선생님 제외 전원 제거 (강제 유령 청소)</button>
           <button id="btn-gm-reset-all" type="button" class="btn-voxel w-full py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-game text-sm">🧹 방 전체 초기화</button>
           <div class="text-left text-xs font-black text-slate-600 mt-2 mb-1">🧱 건축 모드</div>
@@ -2639,6 +2639,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         if (!silent) showToast(`현재 [${state.roomId}]번 방에 연결되어 있습니다!`);
         return true;
       }
+      const _oldRoomId = state.roomId; // V59: 옛 방 노드를 지워야 유령이 남지 않는다
       state.roomId = clean;
       try {
         const u = new URL(window.location.href);
@@ -2647,7 +2648,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       } catch (e) {}
       // V27.2: Reset join timestamp and one-shot dedup trackers when switching rooms
       if (isOnline && db && dbRef && dbRemove && state.started) {
-        dbRemove(dbRef(db, `rooms/${state.roomId}/players/${mySessionId}`)).catch(() => {});
+        dbRemove(dbRef(db, `rooms/${_oldRoomId}/players/${mySessionId}`)).catch(() => {});
       }
       lastRegisteredDisconnectRoom = null;
       lastSyncSig = '';
@@ -2681,8 +2682,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
     // 2. FIREBASE INITIALIZATION + LOCAL TAB BROADCAST FALLBACK
     // =========================================================================
     // V45: Unified Ghost-Player Heartbeat, Future-Clock Guard & Orphan 3D Mesh Sweeper
-    const GHOST_TTL_MS = 45000;
-    const GHOST_FUTURE_TOLERANCE_MS = 300000; // reject timestamps > 5min in the future
+    const GHOST_TTL_MS = 60000; // V59: 하트비트 18초 x 3회 이상 끊긴 노드만 유령으로 판정
+    const GHOST_FUTURE_TOLERANCE_MS = 60000; // V59: 미래 시각 노드가 5분씩 살아남던 문제 축소 (신규 접속자는 서버 시각 사용)
     const KICK_TTL_MS = 600000; // 10-minute blacklist TTL for kicked / legacy ghost tabs
     window._kickedIds = window._kickedIds || {};
     window._kickedBlockedCount = window._kickedBlockedCount || 0;
@@ -2703,8 +2704,48 @@ Check your Browserslist config to be sure that your targets are set up correctly
       if (exp > 0) delete window._kickedIds[uid];
       return false;
     }
+    // V59: 블랙리스트를 받을 때마다 '내가 삭제 대상인지' 스스로 확인한다.
+    // 기존에는 kick 이벤트를 놓치면(15초 신선도 창/시계 오차/재접속 초기 스냅샷)
+    // 하트비트가 서버 노드를 다시 만들어 유령이 부활했다.
+    function checkSelfKicked() {
+      if (state.role === 'teacher' || state.kicked) return false;
+      if (isSessionKicked(mySessionId, Date.now())) {
+        handleKickedByTeacher();
+        return true;
+      }
+      return false;
+    }
+    function broadcastKickedIds() {
+      const map = getActiveKickedIds(Date.now());
+      if (isOnline && db && dbRef && dbUpdate && state.roomId) {
+        return dbUpdate(dbRef(db, `rooms/${state.roomId}/live`), { kickedIds: sanitizeRtdbData(map) }).catch(() => {});
+      }
+      if (localChannel) {
+        localChannel.postMessage({ type: 'kicked_ids', sender: mySessionId, payload: { kickedIds: map } });
+      }
+      return Promise.resolve();
+    }
+    // V59: 마스터 개별 삭제. 블랙리스트를 먼저 방송해 대상이 동기화를 멈추게 한 뒤 서버 노드를 지운다.
+    function kickPlayerByTeacher(pid) {
+      if (state.role !== 'teacher' || !pid || pid === mySessionId) return Promise.resolve(false);
+      window._kickedIds[pid] = Date.now() + KICK_TTL_MS;
+      if (typeof removeRemotePlayer === 'function') removeRemotePlayer(pid);
+      if (typeof localPeers === 'object' && localPeers) delete localPeers[pid];
+      const afterBroadcast = () => {
+        if (isOnline && db && dbRef && dbRemove && state.roomId) {
+          return dbRemove(dbRef(db, `rooms/${state.roomId}/players/${pid}`))
+            .then(() => { showToast('🧹 접속자 1명을 서버에서 삭제했습니다.'); return true; })
+            .catch(() => { showToast('⚠️ 서버 삭제가 거부됐어요. 블랙리스트는 적용돼 다시 나타나지 않습니다.'); return false; });
+        }
+        if (localChannel) localChannel.postMessage({ type: 'kick_player', sender: mySessionId, payload: { target: pid } });
+        showToast('🧹 접속자 1명을 삭제했습니다.');
+        return Promise.resolve(true);
+      };
+      return Promise.resolve(broadcastKickedIds()).then(afterBroadcast);
+    }
+    if (typeof window !== 'undefined') window.__v59KickPlayer = (enc) => kickPlayerByTeacher(decodeURIComponent(enc));
     function handleKickedByTeacher() {
-      if (state.role === 'teacher') return;
+      if (state.role === 'teacher' || state.kicked) return;
       state.kicked = true;
       const oldId = mySessionId;
       if (typeof clearAllRemotePlayersLocal === 'function') clearAllRemotePlayersLocal();
@@ -2815,30 +2856,33 @@ Check your Browserslist config to be sure that your targets are set up correctly
       }
       const sweptOrphans = sweepOrphanPlayerMeshes();
       removedCount += sweptOrphans;
-      if (isOnline && db && dbRef && dbRemove && state.roomId && (state.role === 'teacher' || manualToast)) {
-        ghostIds.forEach((gid) => {
-          dbRemove(dbRef(db, `rooms/${state.roomId}/players/${gid}`)).catch(() => {});
-        });
+      if (isOnline && db && dbRef && dbRemove && state.roomId && state.started) { // V59: 선생님이 없어도 접속 중인 클라이언트가 만료 노드를 서버에서 정리
+        const purgeJobs = ghostIds.map((gid) =>
+          dbRemove(dbRef(db, `rooms/${state.roomId}/players/${gid}`)).then(() => true).catch(() => false));
         if (manualToast && typeof dbGet === 'function') {
           dbGet(dbRef(db, `rooms/${state.roomId}/players`)).then((snap) => {
             if (!snap || !snap.exists()) {
-              showToast(removedCount > 0 ? `👻 유령 접속자 ${removedCount}명을 정리했습니다!` : '👻 45초 만료 유령이 없습니다. 계속 남으면 [선생님 제외 전원 제거]를 누르세요!');
+              showToast(removedCount > 0 ? `👻 유령 접속자 ${removedCount}명을 정리했습니다!` : '👻 60초 만료 유령이 없습니다. 계속 남으면 [선생님 제외 전원 제거]를 누르세요!');
               return;
             }
             const val = snap.val();
             if (!val || typeof val !== 'object') return;
-            let rtdbRemoved = 0;
+            const jobs = purgeJobs.slice();
             Object.keys(val).forEach((pid) => {
-              if (pid === mySessionId) return;
+              if (pid === mySessionId || ghostIds.includes(pid)) return;
               if (!isPlayerEntryFresh(val[pid], Date.now())) {
-                dbRemove(dbRef(db, `rooms/${state.roomId}/players/${pid}`)).catch(() => {});
-                if (!ghostIds.includes(pid)) rtdbRemoved++;
+                jobs.push(dbRemove(dbRef(db, `rooms/${state.roomId}/players/${pid}`)).then(() => true).catch(() => false));
               }
             });
-            const total = removedCount + rtdbRemoved;
-            showToast(total > 0 ? `👻 유령 접속자 ${total}명을 즉시 정리했습니다!` : '👻 45초 만료 유령이 없습니다. 계속 남으면 [선생님 제외 전원 제거]를 누르세요!');
+            Promise.all(jobs).then((res) => {
+              const ok = res.filter(Boolean).length;
+              const fail = res.length - ok;
+              if (ok > 0) showToast(`🧹 유령 접속자 ${ok}명을 서버에서 정리했습니다!${fail ? ` (삭제 거부 ${fail}명)` : ''}`);
+              else if (fail > 0) showToast('⚠️ 서버 삭제가 거부됐어요. [선생님 제외 전원 제거]를 눌러 보세요.');
+              else showToast('👻 60초 만료 유령이 없습니다. 계속 남으면 [선생님 제외 전원 제거]를 누르세요!');
+            });
           }).catch(() => {
-            showToast(removedCount > 0 ? `👻 유령 접속자 ${removedCount}명을 정리했습니다!` : '👻 45초 만료 유령이 없습니다. 계속 남으면 [선생님 제외 전원 제거]를 누르세요!');
+            showToast(removedCount > 0 ? `👻 유령 접속자 ${removedCount}명을 정리했습니다!` : '👻 60초 만료 유령이 없습니다. 계속 남으면 [선생님 제외 전원 제거]를 누르세요!');
           });
           if (typeof releaseStaleGymBallHolder === 'function') releaseStaleGymBallHolder();
           updateRoomSyncDiag();
@@ -2847,7 +2891,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       }
       if (typeof releaseStaleGymBallHolder === 'function') releaseStaleGymBallHolder();
       if (manualToast) {
-        showToast(removedCount > 0 ? `👻 유령 접속자 ${removedCount}명을 정리했습니다!` : '👻 45초 만료 유령이 없습니다. 계속 남으면 [선생님 제외 전원 제거]를 누르세요!');
+        showToast(removedCount > 0 ? `👻 유령 접속자 ${removedCount}명을 정리했습니다!` : '👻 60초 만료 유령이 없습니다. 계속 남으면 [선생님 제외 전원 제거]를 누르세요!');
       }
       updateRoomSyncDiag();
       return removedCount;
@@ -2878,10 +2922,12 @@ Check your Browserslist config to be sure that your targets are set up correctly
           if (typeof dbUpdate === 'function') {
             dbUpdate(dbRef(db, `rooms/${state.roomId}/live`), {
               reset: sanitizeRtdbData({ scope: 'kick_all_except_teacher', ts, sender: mySessionId }),
-              kickedIds: sanitizeRtdbData(window._kickedIds)
+              kickedIds: sanitizeRtdbData(getActiveKickedIds(Date.now()))
             }).catch(() => {});
           }
         };
+        // V59: 노드를 지우기 전에 블랙리스트부터 방송해 대상 클라이언트가 하트비트로 부활하지 못하게 한다
+        broadcastKickedIds();
         if (typeof dbGet === 'function') {
           dbGet(dbRef(db, playersPath)).then((snap) => {
             const val = (snap && snap.exists()) ? snap.val() : null;
@@ -2890,11 +2936,16 @@ Check your Browserslist config to be sure that your targets are set up correctly
               Object.keys(val).forEach((pid) => {
                 if (pid === mySessionId) return;
                 window._kickedIds[pid] = ts + KICK_TTL_MS;
-                removals.push(dbRemove(dbRef(db, `${playersPath}/${pid}`)).catch(() => {}));
+                removals.push(dbRemove(dbRef(db, `${playersPath}/${pid}`)).then(() => true).catch(() => false));
               });
             }
             if (removals.length > kickedCount) kickedCount = removals.length;
-            return Promise.all(removals);
+            return Promise.all(removals).then((res) => {
+              const ok = res.filter(Boolean).length;
+              const fail = res.length - ok;
+              if (fail > 0) showToast(`⚠️ 서버 삭제 거부 ${fail}명 — 블랙리스트 적용으로 화면에서는 사라집니다.`);
+              else if (ok > 0) showToast(`🧹 선생님 제외 전원(${ok}명)을 서버에서 제거했습니다!`);
+            });
           }).catch(() => {}).finally(() => {
             window._resetPurgeInProgress = false;
             if (typeof registerPlayerOnDisconnect === 'function') registerPlayerOnDisconnect(state.roomId);
@@ -2920,7 +2971,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       }
       if (typeof releaseStaleGymBallHolder === 'function') releaseStaleGymBallHolder();
       updateRoomSyncDiag();
-      showToast(`🧹 선생님 제외 전원(${kickedCount}명)을 즉시 제거했습니다!`);
+      if (!isOnline) showToast(`🧹 선생님 제외 전원(${kickedCount}명)을 즉시 제거했습니다!`); // 온라인은 서버 삭제 결과로 안내
       return kickedCount;
     }
 
@@ -2962,7 +3013,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       } else {
         rosterEl.innerHTML = roster.map(r => `
           <span class="px-2 py-0.5 rounded-full font-bold text-[11px] ${r.role === 'teacher' ? 'bg-amber-100 text-amber-800 border border-amber-300' : 'bg-sky-100 text-sky-800'}">
-            ${r.role === 'teacher' ? '👩‍🏫 [선생님] ' : ''}${escapeHtml(r.nickname)}
+            ${r.role === 'teacher' ? '👩‍🏫 [선생님] ' : ''}${escapeHtml(r.nickname)}${state.role === 'teacher' && r.uid && r.uid !== mySessionId ? `<button type="button" aria-label="이 접속자 삭제" title="이 접속자 삭제" class="ml-1 text-rose-600 font-black" onclick="window.__v59KickPlayer('${encodeURIComponent(r.uid)}')">✕</button>` : ''}
           </span>
         `).join('');
       }
@@ -3000,6 +3051,15 @@ Check your Browserslist config to be sure that your targets are set up correctly
         if (!msg || msg.sender === mySessionId) return;
         if (msg.type === 'kicked_ids' && msg.payload && msg.payload.kickedIds) {
           window._kickedIds = msg.payload.kickedIds;
+          checkSelfKicked(); // V59
+          return;
+        }
+        if (msg.type === 'kick_player' && msg.payload && msg.payload.target) {
+          if (msg.payload.target === mySessionId) { handleKickedByTeacher(); return; }
+          window._kickedIds[msg.payload.target] = Date.now() + KICK_TTL_MS;
+          delete localPeers[msg.payload.target];
+          removeRemotePlayer(msg.payload.target);
+          refreshLocalRoster();
           return;
         }
         if (msg.type === 'state') {
@@ -3233,13 +3293,13 @@ Check your Browserslist config to be sure that your targets are set up correctly
             if (!data || typeof data !== 'object' || data.offline) return;
             if (pid !== mySessionId && isSessionKicked(pid, nowMs)) {
               window._kickedBlockedCount = (window._kickedBlockedCount || 0) + 1;
-              if (state.role === 'teacher' && dbRemove && dbRef && db) {
+              if (state.started && dbRemove && dbRef && db) {
                 dbRemove(dbRef(db, `rooms/${state.roomId}/players/${pid}`)).catch(() => {});
               }
               return;
             }
             if (pid !== mySessionId && !isPlayerEntryFresh(data, nowMs)) {
-              if (state.role === 'teacher' && dbRemove && dbRef && db) {
+              if (state.started && dbRemove && dbRef && db) {
                 dbRemove(dbRef(db, `rooms/${state.roomId}/players/${pid}`)).catch(() => {});
               }
               return;
@@ -3267,6 +3327,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           if (!activeIds.has(pid)) removeRemotePlayer(pid);
         });
         sweepOrphanPlayerMeshes();
+        checkSelfKicked(); // V59: 내 노드가 블랙리스트에 있으면 즉시 동기화 중단·퇴장
 
         rtdbLastActiveCount = roster.length;
         renderRosterUI(roster, zoneCount);
@@ -3357,6 +3418,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
         } else if (d.kickedIds === null) {
           window._kickedIds = {};
         }
+        checkSelfKicked(); // V59
         if (typeof d.chatDisabled === 'boolean' && d.chatDisabled !== state.chatDisabled) {
           applyChatDisabled(d.chatDisabled, false);
           if (!isInitSnap && state.role !== 'teacher') {
@@ -4062,6 +4124,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     const r2 = (v) => Math.round((Number(v) || 0) * 100) / 100;
     function syncMyState(force = false, extra = {}) {
       if (!state.started || state.kicked) return;
+      if (checkSelfKicked()) return; // V59: 삭제된 세션은 하트비트로 노드를 재생성하지 않는다
       if (window._resetPurgeInProgress && !force) return;
       const now = Date.now();
       const hasExtra = extra && Object.keys(extra).length > 0;
@@ -4113,6 +4176,10 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
       const cleanPayload = sanitizeRtdbData(payload);
       if (isOnline && db && dbRef && dbSet) {
+        // V59: 기기 시계 오차로 유령 판정이 흔들리지 않게 서버 시각으로 기록
+        if (typeof rtdbServerTimestamp === 'function') {
+          try { cleanPayload.updatedAt = rtdbServerTimestamp(); } catch (e) {}
+        }
         if (lastRegisteredDisconnectRoom !== state.roomId) registerPlayerOnDisconnect(state.roomId);
         const pRef = dbRef(db, `rooms/${state.roomId}/players/${mySessionId}`);
         dbSet(pRef, cleanPayload)
@@ -11122,12 +11189,23 @@ Check your Browserslist config to be sure that your targets are set up correctly
           window._resetPurgeInProgress = true;
           dbRemove(dbRef(db, `rooms/${state.roomId}/chat`)).catch((err) => console.warn('RTDB chat clear failed:', err));
           dbRemove(dbRef(db, `rooms/${state.roomId}/players`))
+            .catch(async (err) => {
+              // V59: 전체 노드 삭제가 거부되면 개별 노드로 나눠 지운다 (본인 제외)
+              console.warn('RTDB players purge failed, per-node fallback:', err);
+              if (typeof dbGet !== 'function') throw err;
+              const snap = await dbGet(dbRef(db, `rooms/${state.roomId}/players`));
+              const val = (snap && snap.exists()) ? snap.val() : null;
+              if (!val || typeof val !== 'object') return;
+              const res = await Promise.all(Object.keys(val)
+                .filter((pid) => pid !== mySessionId)
+                .map((pid) => dbRemove(dbRef(db, `rooms/${state.roomId}/players/${pid}`)).then(() => true).catch(() => false)));
+              if (res.some((ok) => !ok)) showToast('⚠️ 일부 접속자 노드 삭제가 서버에서 거부됐어요.');
+            })
             .finally(() => {
               window._resetPurgeInProgress = false;
               if (typeof registerPlayerOnDisconnect === 'function') registerPlayerOnDisconnect(state.roomId);
               if (typeof syncMyState === 'function') syncMyState(true);
-            })
-            .catch((err) => console.warn('RTDB players purge failed:', err));
+            });
         }
         dbUpdate(liveRef, patch).catch((err) => console.warn('RTDB broadcastRoomResetAtomic failed:', scope, err));
       } else if (localChannel) {
@@ -16124,6 +16202,12 @@ Check your Browserslist config to be sure that your targets are set up correctly
       window.__v56 = window.__v52;
       window.__v57 = window.__v52;
       window.__v58 = window.__v52;
+      window.__v59 = {
+        kickPlayer: kickPlayerByTeacher, purgeGhosts: purgeGhostPlayers, kickAll: kickAllExceptSelf,
+        checkSelfKicked, isSessionKicked, ghostTtlMs: GHOST_TTL_MS,
+        myId: () => mySessionId, remoteIds: () => Object.keys(state.remotePlayers || {}),
+        syncNow: () => syncMyState(true), stateRef: () => state
+      };
     }
     try { v52Init(); } catch (e) { console.warn('V52 init skipped:', e); }
 
