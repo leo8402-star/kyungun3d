@@ -882,7 +882,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                 <span id="hud-zone-name" class="font-game text-xs sm:text-base text-slate-800 leading-tight">야외 운동장</span>
                 <span id="hud-room-tag" class="text-[10px] font-bold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-md">방 101</span>
                 <span id="hud-net-status" class="text-[10px] font-bold bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-md">연결 중</span>
-                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v60</span>
+                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v61</span>
               </div>
               <div class="text-[10px] sm:text-[11px] font-bold text-slate-500">
                 현재 구역 <span id="hud-zone-count" class="text-sky-600">1</span>명 / 방 전체 <span id="hud-total-count" class="text-emerald-600">1</span>명
@@ -6167,6 +6167,13 @@ Check your Browserslist config to be sure that your targets are set up correctly
       [5.5, 10.8], [2.2, 6.0], [-1.2, 5.2], [7.2, -0.5]
     ];
 
+    // V61 오클루더 레지스트리 (야외 빌드보다 먼저 초기화)
+    const v61Occluders = [];
+    function v61RegisterOccluder(meshes, minX, maxX, minZ, maxZ, maxY) {
+      const mats = [];
+      meshes.forEach(m => { if (m && m.material) (Array.isArray(m.material) ? m.material : [m.material]).forEach(mm => mats.push(mm)); });
+      v61Occluders.push({ mats, minX, maxX, minZ, maxZ, maxY: maxY || 12, opacity: 1 });
+    }
     function buildOutdoorZone() {
       const g = new THREE.Group();
       g.name = 'outdoorCampusScaled15x';
@@ -6552,26 +6559,27 @@ Check your Browserslist config to be sure that your targets are set up correctly
         new THREE.BoxGeometry(9.0, 4.2, 10.4),
         [mathWallMat, mathFrontMat, mathRoofMat, mathWallMat, mathWallMat, mathWallMat]
       );
-      mathBldg.position.set(63.5, 2.1, -10.0);
+      mathBldg.position.set(63.5, 2.1, -11.5);
       mathBldg.castShadow = true;
       mathBldg.receiveShadow = true;
       g.add(mathBldg);
-      makeBox(9.3, 0.35, 10.7, 0x94A3B8, 63.5, 4.38, -10.0, g);
-      makeBox(1.1, 0.8, 0.65, 0xCBD5E1, 65.5, 4.9, -12.5, g); // Rooftop AC unit
+      makeBox(9.3, 0.35, 10.7, 0x94A3B8, 63.5, 4.38, -11.5, g);
+      makeBox(1.1, 0.8, 0.65, 0xCBD5E1, 65.5, 4.9, -14.0, g); // Rooftop AC unit
       // 3D Blue Fascia Signboard & Compact Projecting Sign
       const mathSign3D = new THREE.Mesh(
         new THREE.BoxGeometry(0.35, 1.1, 9.8),
         new THREE.MeshBasicMaterial({ map: makeSignTexture('📐 경운 수학클래스', '#1D4ED8', '#FFFFFF', 512, 96, 40) })
       );
-      mathSign3D.position.set(58.85, 3.65, -10.0);
+      mathSign3D.position.set(58.85, 3.65, -11.5);
       g.add(mathSign3D);
       const mathBlade = new THREE.Mesh(
         new THREE.BoxGeometry(1.1, 1.8, 0.24),
         new THREE.MeshBasicMaterial({ map: makeSignTexture('수학클래스', '#1D4ED8', '#FEF08A', 160, 220, 28) })
       );
-      mathBlade.position.set(58.35, 3.3, -5.2);
+      mathBlade.position.set(58.35, 3.3, -6.7);
       g.add(mathBlade);
-      addBoxCollider('outdoor', 63.5, -10.0, 9.2, 10.6);
+      addBoxCollider('outdoor', 63.5, -11.5, 9.2, 10.6);
+      v61RegisterOccluder([mathBldg, mathSign3D], 58.8, 68.2, -16.9, -6.1, 4.8);
 
       // 2) 줄리어드 음악학원 (1층, 노란간판) - Center Shop across Gate (x=63.5, z=1.8)
       const musicFrontMat = new THREE.MeshLambertMaterial({ map: makeMusicAcademyFacadeTexture() });
@@ -6581,26 +6589,27 @@ Check your Browserslist config to be sure that your targets are set up correctly
         new THREE.BoxGeometry(9.0, 4.2, 10.4),
         [musicWallMat, musicFrontMat, musicRoofMat, musicWallMat, musicWallMat, musicWallMat]
       );
-      musicBldg.position.set(63.5, 2.1, 1.8);
+      musicBldg.position.set(63.5, 2.1, 3.3);
       musicBldg.castShadow = true;
       musicBldg.receiveShadow = true;
       g.add(musicBldg);
-      makeBox(9.3, 0.35, 10.7, 0xB45309, 63.5, 4.38, 1.8, g);
-      makeBox(1.1, 0.8, 0.65, 0xCBD5E1, 65.5, 4.9, 4.2, g); // Rooftop AC unit
+      makeBox(9.3, 0.35, 10.7, 0xB45309, 63.5, 4.38, 3.3, g);
+      makeBox(1.1, 0.8, 0.65, 0xCBD5E1, 65.5, 4.9, 5.7, g); // Rooftop AC unit
       // 3D Yellow Fascia Signboard & Compact Projecting Sign
       const musicSign3D = new THREE.Mesh(
         new THREE.BoxGeometry(0.35, 1.1, 9.8),
         new THREE.MeshBasicMaterial({ map: makeSignTexture('🎹 줄리어드 음악학원', '#FACC15', '#1E293B', 512, 96, 38) })
       );
-      musicSign3D.position.set(58.85, 3.65, 1.8);
+      musicSign3D.position.set(58.85, 3.65, 3.3);
       g.add(musicSign3D);
       const musicBlade = new THREE.Mesh(
         new THREE.BoxGeometry(1.1, 1.8, 0.24),
         new THREE.MeshBasicMaterial({ map: makeSignTexture('음악학원', '#FACC15', '#1E293B', 160, 220, 30) })
       );
-      musicBlade.position.set(58.35, 3.3, 6.6);
+      musicBlade.position.set(58.35, 3.3, 8.1);
       g.add(musicBlade);
-      addBoxCollider('outdoor', 63.5, 1.8, 9.2, 10.6);
+      addBoxCollider('outdoor', 63.5, 3.3, 9.2, 10.6);
+      v61RegisterOccluder([musicBldg, musicSign3D], 58.8, 68.2, -2.1, 8.7, 4.8);
 
       // 3) 팬시분식 건물 (1층) - South Shop across Gate (x=63.5, z=13.6)
       const bunsikFrontMat = new THREE.MeshLambertMaterial({ map: makeFancyBunsikFacadeTexture() });
@@ -6610,27 +6619,27 @@ Check your Browserslist config to be sure that your targets are set up correctly
         new THREE.BoxGeometry(9.0, 4.0, 10.4),
         [bunsikWallMat, bunsikFrontMat, bunsikRoofMat, bunsikWallMat, bunsikWallMat, bunsikWallMat]
       );
-      bunsikBldg.position.set(63.5, 2.0, 13.6);
+      bunsikBldg.position.set(63.5, 2.0, 15.1);
       bunsikBldg.castShadow = true;
       bunsikBldg.receiveShadow = true;
       g.add(bunsikBldg);
-      makeBox(9.3, 0.35, 10.7, 0xEA580C, 63.5, 4.18, 13.6, g);
+      makeBox(9.3, 0.35, 10.7, 0xEA580C, 63.5, 4.18, 15.1, g);
       // 3D Signboard, Striped Storefront Awning & Projecting Sign
       const bunsikSign3D = new THREE.Mesh(
         new THREE.BoxGeometry(0.35, 1.05, 9.8),
         new THREE.MeshBasicMaterial({ map: makeSignTexture('🍢 팬시분식 · 문구 ✏️', '#EA580C', '#FEF08A', 512, 96, 40) })
       );
-      bunsikSign3D.position.set(58.85, 3.5, 13.6);
+      bunsikSign3D.position.set(58.85, 3.5, 15.1);
       g.add(bunsikSign3D);
       const bunsikBlade = new THREE.Mesh(
         new THREE.BoxGeometry(1.1, 1.7, 0.24),
         new THREE.MeshBasicMaterial({ map: makeSignTexture('팬시분식', '#EA580C', '#FEF08A', 160, 220, 30) })
       );
-      bunsikBlade.position.set(58.35, 3.15, 18.3);
+      bunsikBlade.position.set(58.35, 3.15, 19.8);
       g.add(bunsikBlade);
       // Striped Awning (차양막) over 1F Fancy Bunsik
       for (let s = 0; s < 10; s++) {
-        const aw = makeBox(1.4, 0.14, 0.96, s % 2 === 0 ? 0xEF4444 : 0xFFFFFF, 58.35, 2.68, 9.28 + s * 0.96, g);
+        const aw = makeBox(1.4, 0.14, 0.96, s % 2 === 0 ? 0xEF4444 : 0xFFFFFF, 58.35, 2.68, 10.78 + s * 0.96, g);
         aw.rotation.z = 0.24;
       }
       // Sidewalk Gacha / Capsule Toy Machines (뽑기 기계) & Menu Stand outside Fancy Bunsik
@@ -6645,7 +6654,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
       );
       menuStand.position.set(58.0, 0.72, 16.8);
       g.add(menuStand);
-      addBoxCollider('outdoor', 63.5, 13.6, 9.4, 10.6);
+      addBoxCollider('outdoor', 63.5, 15.1, 9.4, 10.6);
+      v61RegisterOccluder([bunsikBldg], 58.8, 68.2, 9.7, 20.5, 4.6);
 
       // Interactive: Fancy Bunsik Gacha & Snack Buffs
       zoneInteractables.outdoor.push({
@@ -6728,7 +6738,10 @@ Check your Browserslist config to be sure that your targets are set up correctly
       addCollider('outdoor', -49, -46.5, -44, 35);
       // V60: 동네 골목길 + 경운공원 확장 경계 (북쪽 골목·공원을 열고 건물/울타리만 막음)
       addCollider('outdoor', 41.5, 69, 20.5, 35);
-      addCollider('outdoor', 59, 106, -25.4, 35);
+      // V61: 경운수학클래스-줄리어드 음악학원 사이 길(z -6.3~-1.9)과 공원 연결로(x 98.5~103.5) 개방
+      addCollider('outdoor', 59, 98.5, -25.4, -6.3);
+      addCollider('outdoor', 59, 98.5, -1.9, 35);
+      addCollider('outdoor', 103.5, 106, -25.4, 35);
       addCollider('outdoor', 41.5, 106, -42, -32.6);
       addCollider('outdoor', 41.5, 106, -52, -42);
       addCollider('outdoor', 41.5, 152, -62, -52);
@@ -16362,6 +16375,203 @@ Check your Browserslist config to be sure that your targets are set up correctly
       return mesh;
     }
 
+    // V61: 카메라와 플레이어 사이를 가리는 건물·나무 반투명 페이드 (레지스트리는 buildOutdoorZone 앞)
+    function v61SegHitsBox(ax, ay, az, bx, by, bz, o) {
+      let t0 = 0, t1 = 1;
+      const axes = [[ax, bx - ax, o.minX, o.maxX], [ay, by - ay, 0, o.maxY], [az, bz - az, o.minZ, o.maxZ]];
+      for (const [p, d, lo, hi] of axes) {
+        if (Math.abs(d) < 1e-6) { if (p < lo || p > hi) return false; }
+        else {
+          let ta = (lo - p) / d, tb = (hi - p) / d;
+          if (ta > tb) { const tmp = ta; ta = tb; tb = tmp; }
+          t0 = Math.max(t0, ta); t1 = Math.min(t1, tb);
+          if (t0 > t1) return false;
+        }
+      }
+      return t1 > 0.04 && t0 < 0.94;
+    }
+    function v61UpdateOccluders(dt) {
+      if (!v61Occluders.length) return;
+      const active = state.zone === 'outdoor' && state.started;
+      const cx = camera.position.x / OUTDOOR_SCALE, cy = camera.position.y / OUTDOOR_SCALE, cz = camera.position.z / OUTDOOR_SCALE;
+      const px = playerPos.x / OUTDOOR_SCALE, py = 1.3, pz = playerPos.z / OUTDOOR_SCALE;
+      const k = Math.min(1, dt * 7);
+      v61Occluders.forEach(o => {
+        let target = 1;
+        if (active) {
+          const playerInside = px > o.minX - 0.6 && px < o.maxX + 0.6 && pz > o.minZ - 0.6 && pz < o.maxZ + 0.6;
+          if (!playerInside && v61SegHitsBox(cx, cy, cz, px, py, pz, o)) target = 0.27;
+        }
+        if (Math.abs(o.opacity - target) < 0.004 && o.opacity === target) return;
+        o.opacity += (target - o.opacity) * k;
+        if (Math.abs(o.opacity - target) < 0.01) o.opacity = target;
+        const faded = o.opacity < 0.995;
+        o.mats.forEach(m => {
+          if (m.transparent !== faded) { m.transparent = faded; m.needsUpdate = true; }
+          m.opacity = o.opacity;
+          m.depthWrite = !faded;
+        });
+      });
+    }
+
+    // V61: 나무별 수관 메시 (계절 색 + 페이드). 공원 나무만 계절 틴트 대상
+    function v61CanopyMesh(specs, parent, seasonal) {
+      const geo = v60MergedGeo(specs);
+      if (seasonal) {
+        const cc = geo.attributes.color;
+        for (let i = 0; i < cc.count; i++) {
+          const lum = 0.62 + Math.min(0.38, (cc.getX(i) + cc.getY(i) + cc.getZ(i)) * 0.42);
+          cc.setXYZ(i, lum, lum, lum);
+        }
+      }
+      const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true }));
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      parent.add(mesh);
+      if (seasonal) { if (!v60.canopyMats) v60.canopyMats = []; v60.canopyMats.push(mesh.material); }
+      return mesh;
+    }
+
+    // V61: 골목·공원 디테일 + 배경 건물 (전부 병합 스펙)
+    function v61DetailSpecs(box, v60Sign, g, setSpecs, getS) {
+      // ---- V61 학원 사이 길 (z=-4.1) + 공원 연결로 (x=101) ----
+      box(46, 0.1, 3.8, 0x3F4756, 81, 0.05, -4.1);            // 도로
+      box(46, 0.14, 0.9, 0xCFC9BB, 81, 0.07, -6.05);          // 북쪽 인도
+      box(46, 0.14, 0.9, 0xCFC9BB, 81, 0.07, -2.15);          // 남쪽 인도
+      for (let x = 62; x <= 100; x += 4) box(2.0, 0.12, 0.2, 0xFACC15, x, 0.11, -4.1);
+      box(4.6, 0.1, 26, 0x3F4756, 101, 0.05, -16.5);          // 북쪽 연결로
+      box(0.9, 0.14, 26, 0xCFC9BB, 98.9, 0.07, -16.5);
+      box(0.9, 0.14, 26, 0xCFC9BB, 103.1, 0.07, -16.5);
+      for (let z = -26; z <= -7; z += 4) box(0.2, 0.12, 2.0, 0xFACC15, 101, 0.11, z);
+      // 입구 안내 간판 (두 학원 사이)
+      box(0.18, 3.0, 0.18, 0x475569, 58.6, 1.5, -6.0);
+      v60Sign('🌳 경운공원 가는 길 →', '#15803D', '#FEF08A', 5.4, 1.0, 58.6, 3.3, -6.0, g, -Math.PI / 2);
+      box(0.18, 3.0, 0.18, 0x475569, 99.2, 1.5, -2.4);
+      v60Sign('🌳 경운공원 ↑', '#15803D', '#FFFFFF', 4.4, 1.0, 99.2, 3.3, -2.4, g);
+      // ---- 골목 도로 표시 ----
+      box(62, 0.1, 0.22, 0xFFFFFF, 75, 0.1, -30.85); // 가장자리선
+      box(62, 0.1, 0.22, 0xFFFFFF, 75, 0.1, -27.15);
+      // 입구 횡단보도 (두 학원 사이, x=46.5)
+      for (let i = 0; i < 4; i++) box(2.4, 0.12, 0.62, 0xFFFFFF, 46.5, 0.11, -30.4 + i * 0.95);
+      // 과속방지턱 (노랑/검정)
+      [57, 84].forEach(bx => {
+        for (let i = 0; i < 6; i++) box(0.9, 0.22, 0.66, i % 2 ? 0x1F2937 : 0xFACC15, bx, 0.16, -30.6 + i * 0.64);
+      });
+      // 맨홀
+      [[63, -28.2], [79, -29.8], [93, -28.4]].forEach(([mx, mz]) => {
+        box(0.95, 0.08, 0.95, 0x4B5563, mx, 0.12, mz, Math.PI / 4);
+        box(0.6, 0.09, 0.6, 0x6B7280, mx, 0.12, mz);
+      });
+      // 주차 구획선 (남쪽 인도 앞)
+      for (let x = 68; x <= 100; x += 5.4) {
+        box(0.16, 0.1, 1.5, 0xFFFFFF, x, 0.1, -26.9);
+      }
+      box(34, 0.1, 0.16, 0xFFFFFF, 84, 0.1, -26.2);
+      // 전봇대 전선 (처짐 흉내: 구간별 얇은 박스)
+      [[58, 78], [78, 98]].forEach(([x1, x2]) => {
+        for (let i = 0; i < 4; i++) {
+          const mx = x1 + (x2 - x1) * (i + 0.5) / 4;
+          const sag = 6.85 - Math.sin((i + 0.5) / 4 * Math.PI) * 0.55;
+          box((x2 - x1) / 4 + 0.1, 0.06, 0.06, 0x1F2937, mx, sag, -32.3);
+          box((x2 - x1) / 4 + 0.1, 0.05, 0.05, 0x374151, mx, sag - 0.35, -32.3);
+        }
+      });
+      // 우체통·소화전·자전거 거치대 (공원 입구 앞)
+      box(0.75, 1.15, 0.6, 0xDC2626, 102.5, 0.58, -25.9);
+      box(0.8, 0.18, 0.65, 0x991B1B, 102.5, 1.24, -25.9);
+      box(0.42, 0.85, 0.42, 0xEF4444, 59.5, 0.43, -25.9);
+      box(0.55, 0.22, 0.55, 0xFACC15, 59.5, 0.95, -25.9);
+      for (let i = 0; i < 4; i++) {
+        box(0.09, 0.85, 0.09, 0x64748B, 100.6 + i * 0.85, 0.43, -32.9);
+        box(0.85, 0.09, 0.09, 0x64748B, 101.0 + i * 0.85, 0.85, -32.9);
+      }
+      // 가로수 보호대 + 화분 (골목)
+      [[66, -24.2], [80, -33.8], [94, -24.2], [102, -33.8]].forEach(([tx, tz]) => {
+        box(1.7, 0.3, 1.7, 0x8D6E63, tx, 0.15, tz);
+        [[-0.75, -0.75], [0.75, -0.75], [-0.75, 0.75], [0.75, 0.75]].forEach(([dx, dz]) =>
+          box(0.09, 0.85, 0.09, 0x475569, tx + dx, 0.43, tz + dz));
+        box(1.6, 0.08, 0.08, 0x475569, tx, 0.82, tz - 0.75);
+        box(1.6, 0.08, 0.08, 0x475569, tx, 0.82, tz + 0.75);
+      });
+      // ---- 공원 디테일 ----
+      // 산책로 경계석
+      for (let x = 109; x <= 143; x += 2.2) {
+        box(1.9, 0.22, 0.3, 0xB8A888, x, 0.16, -47.75);
+        box(1.9, 0.22, 0.3, 0xB8A888, x, 0.16, -16.25);
+      }
+      // 정자 (동쪽 나무숲 옆)
+      const gx = 137, gz = -40;
+      box(6.4, 0.35, 6.4, 0xC9B18C, gx, 0.18, gz);
+      [[-2.6, -2.6], [2.6, -2.6], [-2.6, 2.6], [2.6, 2.6]].forEach(([dx, dz]) =>
+        box(0.42, 3.4, 0.42, 0x8D6E63, gx + dx, 1.9, gz + dz));
+      box(7.6, 0.35, 7.6, 0x3E6B5C, gx, 3.85, gz);
+      box(5.4, 0.35, 5.4, 0x2F574B, gx, 4.5, gz, Math.PI / 4);
+      box(2.6, 0.3, 2.6, 0x24463C, gx, 5.1, gz);
+      box(0.5, 0.8, 0.5, 0xF59E0B, gx, 5.6, gz);
+      box(4.6, 0.16, 0.7, 0xB45309, gx, 0.95, gz - 2.5);
+      box(4.6, 0.16, 0.7, 0xB45309, gx, 0.95, gz + 2.5);
+      box(0.7, 0.16, 4.6, 0xB45309, gx - 2.5, 0.95, gz);
+      box(0.7, 0.16, 4.6, 0xB45309, gx + 2.5, 0.95, gz);
+      addBoxCollider('outdoor', gx, gz, 5.6, 5.6);
+      // 시계 기둥 (입구 안쪽)
+      box(0.3, 4.4, 0.3, 0x334155, 108.2, 2.2, -33.8);
+      box(1.5, 1.5, 0.35, 0xF8FAFC, 108.2, 4.9, -33.8);
+      box(1.3, 1.3, 0.4, 0x1E3A5F, 108.2, 4.9, -33.8);
+      box(0.12, 0.55, 0.44, 0xFDE047, 108.2, 5.05, -33.8);
+      box(0.45, 0.12, 0.44, 0xFDE047, 108.35, 4.9, -33.8);
+      // 공원 안내판
+      box(0.18, 1.9, 0.18, 0x475569, 108.6, 0.95, -25.2);
+      box(0.18, 1.9, 0.18, 0x475569, 111.2, 0.95, -25.2);
+      v60Sign('🗺️ 공원 안내', '#0F766E', '#FFFFFF', 3.2, 1.5, 109.9, 2.2, -25.2, g, Math.PI);
+      // 음수대
+      box(1.5, 0.9, 0.8, 0x94A3B8, 124.2, 0.45, -16.2);
+      box(0.14, 0.4, 0.14, 0xE2E8F0, 123.9, 1.1, -16.2);
+      box(0.14, 0.4, 0.14, 0xE2E8F0, 124.5, 1.1, -16.2);
+      // 놀이터 울타리 (낮은 색 울타리, 입구 남쪽 개방)
+      for (let x = 117.5; x <= 134.5; x += 1.7) {
+        if (x > 124 && x < 128) continue;
+        box(0.14, 0.95, 0.14, [0xEF4444, 0xF59E0B, 0x3B82F6, 0x10B981][Math.round(x * 10) % 4], x, 0.48, -25.2);
+      }
+      box(7.2, 0.12, 0.12, 0xF8FAFC, 121, 0.92, -25.2);
+      box(7.2, 0.12, 0.12, 0xF8FAFC, 131, 0.92, -25.2);
+      // 꽃밭 테두리 돌
+      [[112, -46], [120, -46], [136, -46], [112, -18], [120, -18], [140, -18]].forEach(([fx, fz]) => {
+        for (let k = 0; k < 6; k++) box(0.42, 0.3, 0.42, 0x9AA5B1, fx - 2.2 + k * 0.88, 0.15, fz + 1.05);
+      });
+      // ---- 배경: 공원 북쪽·동쪽, 골목 남쪽 먼 건물 + 언덕 ----
+      const bgCols = [0xD8CDB8, 0xCFC4B0, 0xE2D8C8, 0xD3BBA6, 0xC9CFD6];
+      const bgRoofs = [0x8A6D5C, 0x6E7B8B, 0x9C6644];
+      const bgRows = { north: [], east: [] };
+      function bgBuilding(cx, cz, w, h, d, i, row) {
+        if (setSpecs) setSpecs(bgRows[row]);
+        box(w, h, d, bgCols[i % bgCols.length], cx, h / 2, cz);
+        box(w + 0.6, 0.6, d + 0.6, bgRoofs[i % bgRoofs.length], cx, h + 0.3, cz);
+        const cols = Math.max(2, Math.floor(w / 2.8)), rows = Math.max(2, Math.floor(h / 3));
+        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+          if ((i + r * 3 + c) % 4 === 0) continue;
+          box(1.1, 1.3, 0.14, (i + r + c) % 5 === 0 ? 0xFDE68A : 0x6B87A3,
+            cx - w / 2 + (c + 0.5) * (w / cols), 1.8 + r * 2.9, cz + d / 2 + 0.08);
+        }
+        if (setSpecs) setSpecs(getS());
+      }
+      // 공원 북쪽 줄
+      [[104, -62, 13, 11], [120, -63, 14, 13], [137, -62, 13, 10], [152, -60, 12, 12]].forEach(([x, z, w, h], i) => bgBuilding(x, z, w, h, 9, i, 'north'));
+      // 공원 동쪽 줄 (서쪽 면 창문은 생략, 실루엣 위주)
+      [[158, -44, 11, 12], [159, -28, 11, 10], [158, -13, 11, 13]].forEach(([x, z, w, h], i) => bgBuilding(x, z, w, h, 10, i + 2, 'east'));
+      if (setSpecs) {
+        v61RegisterOccluder([v60SpecsMesh(bgRows.north, g)], 96, 159, -68, -55, 14.5);
+        v61RegisterOccluder([v60SpecsMesh(bgRows.east, g)], 152, 165, -50, -7, 14.5);
+      }
+      // 먼 언덕 + 배경 나무 무리
+      box(90, 3.2, 14, 0x6FA85E, 126, 0.8, -74);
+      box(70, 5.0, 16, 0x5E9A52, 120, 1.2, -84);
+      for (let i = 0; i < 14; i++) {
+        const tx = 92 + i * 6.2, tz = -68 - (i % 3) * 3;
+        box(0.6, 2.6, 0.6, 0x6D4C2F, tx, 1.3, tz);
+        box(3.4, 2.6, 3.4, [0x3E8E4F, 0x35793B, 0x43A047][i % 3], tx, 4.2, tz, i * 0.4);
+      }
+    }
+
     // ---------------- 맵 지오메트리: 골목길 · 빌라/주택 · 경운공원 ----------------
     function v60BuildMap() {
       const g = new THREE.Group();
@@ -16369,18 +16579,24 @@ Check your Browserslist config to be sure that your targets are set up correctly
       g.scale.set(OUTDOOR_SCALE, OUTDOOR_SCALE, OUTDOOR_SCALE);
       zoneGroups.outdoor.add(g);
       const S = [];       // 정적 병합 스펙
-      const CANOPY = [];  // 계절 색이 바뀌는 공원 나무 수관
-      const box = (w, h, d, color, x, y, z, ry, rx) => S.push([w, h, d, color, x, y, z, ry || 0, rx || 0]);
+      const CANOPY = [];  // 계절 색이 바뀌는 공원 나무 수관 (V61: 나무별 메시로 분리)
+      let curSpecs = S;   // V61: 건물별 스펙 분리 (페이드용)
+      const box = (w, h, d, color, x, y, z, ry, rx) => curSpecs.push([w, h, d, color, x, y, z, ry || 0, rx || 0]);
+      v60.canopyMats = [];
 
       // 확장 지면 (기존 지면보다 살짝 아래로 겹침 방지)
-      const extGround = new THREE.Mesh(new THREE.BoxGeometry(118, 0.4, 92),
-        new THREE.MeshLambertMaterial({ map: makeGrassTexture(36, 28) }));
-      extGround.position.set(96, -0.23, -14);
+      const extGround = new THREE.Mesh(new THREE.BoxGeometry(196, 0.4, 176),
+        new THREE.MeshLambertMaterial({ map: makeGrassTexture(52, 46) }));
+      extGround.position.set(82, -0.27, -18);
       extGround.receiveShadow = true;
       g.add(extGround);
-      // 공원 잔디 (연한 초록)
-      box(40.6, 0.1, 40.6, 0x7CB95C, 126, 0.02, -32);
-      box(40.6, 0.06, 40.6, 0x86C468, 126, 0.06, -32);
+      // 공원 잔디 (연한 초록) + 잔디 깎기 줄무늬
+      box(41.4, 0.16, 41.4, 0x7CB95C, 126, 0.0, -32);
+      for (let i = 0; i < 8; i++) if (i % 2 === 0) box(5.1, 0.05, 40.8, 0x86C468, 108.6 + i * 5.1, 0.1, -32);
+      // 골목 건물 앞 포장 앞마당 (지면 구멍 방지)
+      box(66, 0.1, 3.2, 0xD8D2C4, 75, 0.02, -34.2);
+      box(66, 0.1, 3.2, 0xD8D2C4, 75, 0.02, -23.8);
+      box(4.6, 0.1, 20, 0xD8D2C4, 56.9, 0.01, -24);
 
       // 골목길 도로 + 인도 (x 44~106, 도로 z -31~-27)
       const alleyRoad = new THREE.Mesh(new THREE.BoxGeometry(62, 0.1, 4.0),
@@ -16433,6 +16649,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
       const roofPalette = [0x8A6D5C, 0x6E7B8B, 0x9C6644, 0x7A8B99];
       function villa(cx, frontZ, dir, w, floors, seedI, shop) {
         // dir: +1 이면 앞면이 +z 쪽(북쪽 줄), -1 이면 앞면이 -z 쪽(남쪽 줄)
+        const mySpecs = [], mySigns = [];
+        curSpecs = mySpecs;
         const depth = 9.2, h = floors * 2.9;
         const cz = frontZ - dir * depth / 2;
         const body = villaPalette[seedI % villaPalette.length];
@@ -16446,18 +16664,36 @@ Check your Browserslist config to be sure that your targets are set up correctly
             const wx = cx - w / 2 + (ci + 0.5) * (w / cols);
             const lit = ((seedI * 7 + f * 3 + ci) % 5 === 0);
             if (f === 0 && shop && ci > 0 && ci < cols - 1) continue; // 가게 유리창 자리
+            box(1.32, 1.52, 0.1, 0xF8FAFC, wx, 1.7 + f * 2.9, faceZ - dir * 0.02); // 창틀
             box(1.15, 1.35, 0.12, lit ? 0xFDE68A : 0x5B7A99, wx, 1.7 + f * 2.9, faceZ);
+            box(0.07, 1.35, 0.14, 0xE2E8F0, wx, 1.7 + f * 2.9, faceZ); // 창살
             box(1.3, 0.14, 0.3, 0xF8FAFC, wx, 1.0 + f * 2.9, faceZ + dir * 0.08);
+            if (f > 0 && (ci + seedI) % 2 === 0) box(0.85, 0.62, 0.42, 0xCBD5E1, wx + 0.75, 1.15 + f * 2.9, frontZ + dir * 0.3); // 에어컨 실외기
           }
-          if (f > 0) box(w * 0.92, 0.16, 0.7, 0xE2E8F0, cx, 0.35 + f * 2.9, frontZ + dir * 0.35); // 베란다 슬라브
+          if (f > 0) {
+            box(w * 0.92, 0.16, 0.7, 0xE2E8F0, cx, 0.35 + f * 2.9, frontZ + dir * 0.35); // 베란다 슬라브
+            box(w * 0.92, 0.08, 0.08, 0x94A3B8, cx, 1.15 + f * 2.9, frontZ + dir * 0.68); // 난간 상단
+            box(w * 0.92, 0.06, 0.06, 0x94A3B8, cx, 0.78 + f * 2.9, frontZ + dir * 0.68);
+            for (let rx = -w * 0.44; rx <= w * 0.44; rx += 1.1) box(0.06, 0.8, 0.06, 0xA8B6C4, cx + rx, 0.78 + f * 2.9, frontZ + dir * 0.68);
+          }
         }
-        // 현관 + 차양
+        // 현관 + 차양 + 계단 + 우편함
         box(1.5, 2.4, 0.16, 0x5D4037, cx - w / 2 + 1.4, 1.2, faceZ);
         box(2.0, 0.14, 0.9, 0x94A3B8, cx - w / 2 + 1.4, 2.65, frontZ + dir * 0.45);
+        box(2.2, 0.18, 0.8, 0xCBD5E1, cx - w / 2 + 1.4, 0.09, frontZ + dir * 0.55);
+        box(1.8, 0.18, 0.55, 0xE2E8F0, cx - w / 2 + 1.4, 0.27, frontZ + dir * 0.42);
+        box(0.55, 0.75, 0.3, 0xDC2626, cx - w / 2 + 2.7, 1.05, frontZ + dir * 0.3);
+        box(0.16, h, 0.16, 0x94A3B8, cx + w / 2 - 0.35, h / 2, frontZ + dir * 0.14); // 배수관
+        // 옥상 난간
+        box(w + 0.3, 0.1, 0.1, 0x94A3B8, cx, h + 1.05, cz + dir * (depth / 2));
+        for (let rx = -w / 2; rx <= w / 2; rx += 1.6) box(0.07, 0.55, 0.07, 0xA8B6C4, cx + rx, h + 0.78, cz + dir * (depth / 2));
         if (shop) {
           box(w * 0.62, 2.1, 0.14, 0xBAE6FD, cx + w * 0.12, 1.25, faceZ);
           for (let s = 0; s < 6; s++) box(w * 0.11, 0.12, 1.1, s % 2 ? 0xFFFFFF : shop.awning, cx - w * 0.16 + s * w * 0.11, 2.55, frontZ + dir * 0.55);
-          v60Sign(shop.sign, shop.bg, '#FFFFFF', w * 0.66, 1.05, cx + w * 0.1, 3.35, frontZ + dir * 0.22, g, dir > 0 ? 0 : Math.PI);
+          mySigns.push(v60Sign(shop.sign, shop.bg, '#FFFFFF', w * 0.72, 1.15, cx + w * 0.08, 3.45, frontZ + dir * 0.24, g, dir > 0 ? 0 : Math.PI));
+          // 유리창 프레임 + 진열
+          for (let fx = -1; fx <= 1; fx++) box(0.1, 2.1, 0.16, 0x475569, cx + w * 0.12 + fx * w * 0.2, 1.25, faceZ + dir * 0.02);
+          box(w * 0.5, 0.5, 0.1, 0xFDE68A, cx + w * 0.12, 0.75, faceZ + dir * 0.04);
         }
         // 담장 + 화단
         box(w, 0.85, 0.28, 0xB08968, cx, 0.42, frontZ + dir * 0.55);
@@ -16465,6 +16701,10 @@ Check your Browserslist config to be sure that your targets are set up correctly
           box(0.55, 0.5, 0.55, 0x3E9B4F, cx + px, 0.95, frontZ + dir * 0.55);
           if ((Math.round(px * 10) + seedI) % 3 === 0) box(0.22, 0.22, 0.22, 0xF9A8D4, cx + px, 1.28, frontZ + dir * 0.55);
         }
+        const mesh = v60SpecsMesh(mySpecs, g);
+        v61RegisterOccluder([mesh, ...mySigns], cx - w / 2 - 0.5, cx + w / 2 + 0.5,
+          Math.min(frontZ, frontZ - dir * depth) - 0.5, Math.max(frontZ, frontZ - dir * depth) + 0.9, h + 1.7);
+        curSpecs = S;
       }
       // 북쪽 줄 (앞면 z=-32.6, +z 방향) — 문구점 포함
       villa(51, -32.6, 1, 11, 3, 0, null);
@@ -16474,10 +16714,17 @@ Check your Browserslist config to be sure that your targets are set up correctly
       villa(98, -32.6, 1, 10, 3, 4, null);
       // 남쪽 줄 (앞면 z=-25.4, -z 방향) — 분식집 포함
       villa(74, -25.4, -1, 10, 3, 5, null);
+      // V61: 학원 사이 길 양옆 빌라 (북쪽 줄 앞면 z=-6.6, 남쪽 줄 앞면 z=-1.6)
+      villa(77, -6.6, 1, 10, 3, 9, null);
+      villa(89, -6.6, 1, 10, 4, 10, null);
+      villa(77, -1.6, -1, 10, 4, 11, null);
+      villa(89, -1.6, -1, 10, 3, 12, null);
       villa(85, -25.4, -1, 10, 4, 6, { sign: '🍢 동네 분식집', bg: '#EA580C', awning: 0xEF4444 });
       villa(96, -25.4, -1, 10, 3, 7, null);
       // 단독주택 2채 (공원 남쪽·동쪽 배경)
       function house(cx, cz, rotY, seedI) {
+        const mySpecs = [];
+        curSpecs = mySpecs;
         const c = Math.cos(rotY), s = Math.sin(rotY);
         const L = (lx, lz) => [cx + lx * c + lz * s, cz - lx * s + lz * c];
         let p = L(0, 0); box(8, 4.6, 7, villaPalette[seedI % 6], p[0], 2.3, p[1], rotY);
@@ -16485,6 +16732,13 @@ Check your Browserslist config to be sure that your targets are set up correctly
         p = L(0, 1.8); box(8.8, 0.35, 4.6, 0xB4552F, p[0], 5.6, p[1], rotY, -0.62);
         [-2.2, 0, 2.2].forEach(lx => { p = L(lx, 3.56); box(1.2, 1.3, 0.12, 0x5B7A99, p[0], 2.2, p[1], rotY); });
         p = L(0, 5.2); box(8.6, 0.8, 0.28, 0xB08968, p[0], 0.4, p[1], rotY);
+        // 굴뚝·현관·화분 디테일
+        p = L(2.6, -1.2); box(0.7, 1.6, 0.7, 0x9C6644, p[0], 6.2, p[1], rotY);
+        p = L(-2.8, 3.56); box(1.3, 2.3, 0.14, 0x5D4037, p[0], 1.15, p[1], rotY);
+        [-3.4, 3.4].forEach(lx => { p = L(lx, 4.4); box(0.6, 0.55, 0.6, 0xB45309, p[0], 0.28, p[1], rotY); box(0.55, 0.5, 0.55, 0x3E9B4F, p[0], 0.8, p[1], rotY); });
+        const mesh = v60SpecsMesh(mySpecs, g);
+        v61RegisterOccluder([mesh], cx - 5.2, cx + 5.2, cz - 5.2, cz + 5.2, 7.2);
+        curSpecs = S;
       }
       house(118, -6, Math.PI, 2);
       house(134, -6, Math.PI, 4);
@@ -16535,11 +16789,16 @@ Check your Browserslist config to be sure that your targets are set up correctly
         box(1.0, 1.25, 1.0, col, bx, 0.63, -24.2);
         box(1.1, 0.16, 1.1, 0x334155, bx, 1.32, -24.2);
       });
+      box(0.16, 2.1, 0.16, 0x475569, 109.4, 1.05, -24.2);
+      box(0.16, 2.1, 0.16, 0x475569, 112.0, 1.05, -24.2);
       v60Sign('♻️ 분리수거', '#15803D', '#FFFFFF', 3.4, 0.8, 110.7, 2.1, -24.2, g, Math.PI);
       addBoxCollider('outdoor', 110.7, -24.2, 3.8, 1.2);
 
       // ---- 놀이터 (가운데, 파란 미끄럼틀) ----
       box(17, 0.12, 13, 0xF2D492, 126, 0.12, -32); // 모래 바닥
+      box(6.4, 0.06, 8.6, 0x60A5FA, 121, 0.2, -32.6);   // 미끄럼틀 안전매트
+      box(6.6, 0.06, 4.4, 0x34D399, 130, 0.2, -35);    // 그네 안전매트
+      box(6.4, 0.06, 3.2, 0xFBBF24, 126, 0.2, -27.5);  // 시소 안전매트
       // 미끄럼틀 타워 (x121, z-35) + 파란 chute 남쪽으로
       [[-1.1, -1.1], [1.1, -1.1], [-1.1, 1.1], [1.1, 1.1]].forEach(([px, pz]) =>
         box(0.26, 4.6, 0.26, 0xF59E0B, 121 + px, 2.3, -35 + pz));
@@ -16651,8 +16910,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
       box(0.18, 2.0, 0.18, 0x475569, 140.8, 1.0, -15.2);
 
       // ---- 포토존 (입구 안쪽) ----
-      box(0.4, 3.6, 0.4, 0x8D6E63, 109, 1.8, -34.6);
-      box(0.4, 3.6, 0.4, 0x8D6E63, 109, 1.8, -23.4);
+      box(0.4, 4.5, 0.4, 0x8D6E63, 109, 2.25, -31.55);
+      box(0.4, 4.5, 0.4, 0x8D6E63, 109, 2.25, -26.45);
       v60Sign('📸 경운공원 인증샷', '#7C3AED', '#FFFFFF', 5.6, 1.1, 109, 3.9, -29, g, -Math.PI / 2);
       box(2.2, 0.1, 2.2, 0xFDE68A, 111.5, 0.12, -29);
 
@@ -16669,36 +16928,31 @@ Check your Browserslist config to be sure that your targets are set up correctly
         box(0.55 * sc, 2.4 * sc, 0.55 * sc, 0x78350F, tx, 1.2 * sc, tz);
         box(1.3, 0.22, 1.3, 0xCBD5E1, tx, 0.11, tz);
         const inPark = tx >= 106;
-        const target = inPark ? CANOPY : S;
+        const target = [];
         const greens = [0x2E7D32, 0x388E3C, 0x43A047, 0x35793B];
         target.push([3.0 * sc, 1.6 * sc, 3.0 * sc, greens[i % 4], tx, 3.1 * sc, tz, 0, 0]);
         target.push([2.3 * sc, 1.4 * sc, 2.3 * sc, greens[(i + 1) % 4], tx, 4.3 * sc, tz, 0.4, 0]);
         target.push([1.5 * sc, 1.1 * sc, 1.5 * sc, greens[(i + 2) % 4], tx, 5.3 * sc, tz, 0, 0]);
         target.push([1.4 * sc, 1.0 * sc, 1.4 * sc, greens[(i + 3) % 4], tx + 1.2 * sc, 3.7 * sc, tz + 0.5, 0, 0]);
         target.push([1.3 * sc, 0.95 * sc, 1.3 * sc, greens[i % 4], tx - 1.25 * sc, 3.9 * sc, tz - 0.4, 0, 0]);
+        // 가지 디테일
+        box(0.22, 1.5, 0.22, 0x6D4C2F, tx + 0.55 * sc, 2.6 * sc, tz, 0, 0.5);
+        box(0.22, 1.5, 0.22, 0x6D4C2F, tx - 0.55 * sc, 2.6 * sc, tz, 0, -0.5);
+        const canopyMesh = v61CanopyMesh(target, g, inPark);
+        v61RegisterOccluder([canopyMesh], tx - 2.3 * sc, tx + 2.3 * sc, tz - 2.3 * sc, tz + 2.3 * sc, 6.1 * sc);
         if (inPark) addBoxCollider('outdoor', tx, tz, 1.0, 1.0);
       });
       // 큰 느티나무 (자연 관찰 포인트)
       box(1.0, 3.6, 1.0, 0x6D4C2F, 118, 1.8, -44);
-      CANOPY.push([5.2, 2.2, 5.2, 0x2E7D32, 118, 5.0, -44, 0, 0]);
-      CANOPY.push([3.8, 1.8, 3.8, 0x388E3C, 118, 6.6, -44, 0.4, 0]);
-      CANOPY.push([2.4, 1.4, 2.4, 0x43A047, 118, 7.9, -44, 0, 0]);
+      const bigCanopy = v61CanopyMesh([
+        [5.2, 2.2, 5.2, 0x2E7D32, 118, 5.0, -44, 0, 0],
+        [3.8, 1.8, 3.8, 0x388E3C, 118, 6.6, -44, 0.4, 0],
+        [2.4, 1.4, 2.4, 0x43A047, 118, 7.9, -44, 0, 0]], g, true);
+      v61RegisterOccluder([bigCanopy], 115.2, 120.8, -46.8, -41.2, 8.8);
       addBoxCollider('outdoor', 118, -44, 1.4, 1.4);
 
+      v61DetailSpecs(box, v60Sign, g, (arr) => { curSpecs = arr; }, () => S);
       v60SpecsMesh(S, g);
-      // 수관: 지오메트리 공유, 계절마다 재질 색 교체 (정점색 x 재질색)
-      const canopyGeo = v60MergedGeo(CANOPY);
-      // 정점색을 밝기 음영으로 바꿔 계절 재질색이 그대로 드러나게
-      const _cc = canopyGeo.attributes.color;
-      for (let i = 0; i < _cc.count; i++) {
-        const lum = 0.62 + Math.min(0.38, (_cc.getX(i) + _cc.getY(i) + _cc.getZ(i)) * 0.42);
-        _cc.setXYZ(i, lum, lum, lum);
-      }
-      const canopy = new THREE.Mesh(canopyGeo, new THREE.MeshLambertMaterial({ vertexColors: true }));
-      canopy.castShadow = true;
-      canopy.receiveShadow = true;
-      g.add(canopy);
-      v60.canopyMesh = canopy;
       v60ApplySeason(v60Save.season || 'spring', true);
 
       // 떨어지는 잎 (인스턴스 36개, 계절 이벤트용)
@@ -16725,6 +16979,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       v60Persist();
       const s = V60_SEASONS[season];
       if (v60.canopyMesh) v60.canopyMesh.material.color.setHex(s.tint);
+      if (v60.canopyMats) v60.canopyMats.forEach(m => m.color.setHex(s.tint));
       if (v60.leaves) v60.leaves.material.color.setHex(s.leaf);
       if (!silent) showToast(`${s.icon} 경운공원에 ${s.name} 계절이 왔어요! 떨어지는 잎을 모아 보세요.`);
     }
@@ -17385,6 +17640,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       v60.lastReal = _nowReal;
       const outdoor = state.zone === 'outdoor';
       const t = nowMs / 1000;
+      v61UpdateOccluders(rdt);
       // 놀이기구 애니메이션
       if (v60.swingPivot) v60.swingPivot.rotation.x = (v60.ride && v60.ride.type === 'pswing')
         ? Math.sin(t * 2.4) * 0.62 : Math.sin(t * 1.1) * 0.08;
