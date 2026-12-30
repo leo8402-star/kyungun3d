@@ -904,7 +904,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                 <span id="hud-zone-name" class="font-game text-xs sm:text-base text-slate-800 leading-tight">야외 운동장</span>
                 <span id="hud-room-tag" class="text-[10px] font-bold bg-sky-100 text-sky-700 px-1.5 py-0.5 rounded-md">방 101</span>
                 <span id="hud-net-status" class="text-[10px] font-bold bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-md">연결 중</span>
-                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v74</span>
+                <span id="hud-version-badge" title="현재 실행 버전" class="text-[9px] font-bold bg-slate-200/80 text-slate-600 px-1 py-0.5 rounded leading-none">v75</span>
               </div>
               <div class="text-[10px] sm:text-[11px] font-bold text-slate-500">
                 현재 구역 <span id="hud-zone-count" class="text-sky-600">1</span>명 / 방 전체 <span id="hud-total-count" class="text-emerald-600">1</span>명
@@ -967,8 +967,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
           <button id="btn-toggle-bgm" type="button" aria-label="배경음악 토글" title="배경음악 켜기/끄기" class="btn-voxel whitespace-nowrap bg-white/90 hover:bg-white text-slate-700 px-2 py-1.5 sm:py-2 rounded-2xl font-bold text-xs sm:text-sm border-2 border-slate-300 shrink-0">
             🎵
           </button>
-          <button id="btn-toggle-view" type="button" aria-label="시점 전환" title="1인칭/3인칭 시점 전환 (O)" class="btn-voxel bg-indigo-100 hover:bg-indigo-200 text-indigo-900 px-2.5 py-1.5 sm:py-2 rounded-2xl font-bold text-xs sm:text-sm border-2 border-indigo-400 shrink-0 whitespace-nowrap">
-            👁️ 3인칭
+          <button id="btn-toggle-view" type="button" aria-label="시점 전환" title="1인칭/3인칭 시점 전환 (O)" class="btn-voxel bg-indigo-600 hover:bg-indigo-200 text-white px-2.5 py-1.5 sm:py-2 rounded-2xl font-bold text-xs sm:text-sm border-2 border-indigo-300 shrink-0 whitespace-nowrap">
+            👁️ 1인칭
           </button>
           <button id="btn-toggle-mute" type="button" aria-label="음소거 토글" title="전체 소리 켜기/끄기" class="btn-voxel bg-white/90 hover:bg-white text-slate-700 px-2.5 py-1.5 sm:py-2 rounded-2xl font-bold text-xs sm:text-sm border-2 border-slate-300 shrink-0">
             🔊
@@ -4197,7 +4197,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
     }
 
     // V44: 1st-Person <-> 3rd-Person Camera Mode (KeyO + HUD toggle)
-    let firstPersonMode = false;
+    let firstPersonMode = true; // V75: 1인칭(등뒤) 시점이 기본
     let fpYaw = 0;
     let fpPitch = 0;
     let fpDragging = false;
@@ -13873,6 +13873,16 @@ Check your Browserslist config to be sure that your targets are set up correctly
       window._roomJoinedAt = Date.now();
       window._isInitialRoomSnap = true;
       state.started = true;
+      // V75: 매 입장 1인칭(등뒤) 시점 기본 (저장된 시점 선택 없음, 토스트 없이 초기화)
+      firstPersonMode = true;
+      fpYaw = (playerMesh ? playerMesh.rotation.y : 0) + Math.PI;
+      fpPitch = 0;
+      fpDragging = false;
+      fpPointerId = null;
+      _fpCamLook.init = false;
+      _fpCamLook.dist = 0;
+      _fpCamLook.zone = undefined;
+      updateViewToggleUI();
 
       scene.remove(playerMesh);
       playerMesh = createVoxelCharacter(state.color, normalizeCostumesList(state.costumes, state.costume), state.gender, state.role);
